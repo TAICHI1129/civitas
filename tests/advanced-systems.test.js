@@ -43,6 +43,10 @@ test("advanced systems connect people, households, services, mobility and urban 
   assert.ok(summary.averageCommuteKm > 0, "commute distance calculated");
   assert.ok(summary.roadConnectivity > 0, "road network connectivity calculated");
   assert.ok(summary.greenSpacePerResident > 0, "green space per resident calculated");
+  assert.ok(summary.averageAssetCondition < 1, "asset deterioration calculated");
+  assert.ok(summary.annualMaintenanceEstimateCents > 0, "maintenance estimate calculated");
+  assert.ok(summary.policeResponseMinutes > 0, "police response estimate calculated");
+  assert.ok(society.people.some((person) => person.memories?.length), "personal memories recorded");
   assert.ok(summary.turnout > 0, "expected civic participation calculated");
   assert.ok(state.history.length === 1, "daily history recorded");
   assert.equal(validateAdvancedState(state), state, "state can be validated after a tick");
