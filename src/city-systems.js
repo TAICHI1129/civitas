@@ -21,7 +21,7 @@ export function createSystemsState() {
       spentThisYearCents: 0,
       revenueThisYearCents: 0,
       taxRates: { property: 0.012, income: 0.01, sales: 0.02, business: 0.015 },
-      appropriations: { administration: 90000000, roads: 150000000, water: 100000000, sanitation: 70000000, education: 150000000, health: 100000000, safety: 100000000, parks: 50000000, housing: 50000000, utilities: 110000000, contingency: 30000000 },
+      appropriations: { administration: 50000000, business: 100000000, roads: 150000000, water: 100000000, sanitation: 70000000, education: 150000000, health: 100000000, safety: 100000000, parks: 50000000, housing: 50000000, utilities: 110000000, contingency: 20000000 },
       accounts: []
     },
     land: { parcels: [], zoning: { residential: true, commercial: true, industrial: true, public: true, agricultural: true }, buildingRules: { maxHeight: 60, maxCoverage: 0.7, maxFloorAreaRatio: 3 }, ownership: "municipal-unassigned" },
@@ -108,7 +108,7 @@ export function setZoning(state, zone, enabled) {
 
 export function addCityFacility(state, object, definition) {
   const zone = definition.landUse || object.type;
-  const parcel = { id: object.id, x: object.x, z: object.z, width: definition.size[0], depth: definition.size[2], zone, owner: "municipality", assessedValueCents: definition.constructionCostCents, objectType: object.type };
+  const parcel = { id: object.id, x: object.x, z: object.z, width: definition.size[0], depth: definition.size[2], zone, owner: "municipality", assessedValueCents: definition.constructionCostCents, objectType: object.type, electricitySupply: Number(definition.electricitySupply || 0), waterSupply: Number(definition.waterSupply || 0), sewageCapacity: Number(definition.sewageCapacity || 0), wasteCapacity: Number(definition.wasteCapacity || 0), serviceCapacity: Number(definition.capacity || 0), residentialUnits: units };
   state.land.parcels.push(parcel);
   const units = Math.max(0, Math.floor(definition.residentialUnits || (object.type === "residential" ? 1 : 0)));
   state.housing.units += units;
@@ -166,6 +166,16 @@ export function removeCityFacility(state, objectId) {
   }
   if (parcel.objectType === "road") state.transport.roadCapacity = Math.max(0, state.transport.roadCapacity - 1200);
   if (parcel.objectType === "park") state.services.parkArea = Math.max(0, state.services.parkArea - parcel.width * parcel.depth);
+  if (parcel.objectType === "transit") state.transport.transitCapacity = Math.max(0, state.transport.transitCapacity - 3000);
+  state.utilities.electricityCapacity = Math.max(0, state.utilities.electricityCapacity - (parcel.electricitySupply || 0));
+  state.utilities.waterCapacity = Math.max(0, state.utilities.waterCapacity - (parcel.waterSupply || 0));
+  state.utilities.sewageCapacity = Math.max(0, state.utilities.sewageCapacity - (parcel.sewageCapacity || 0));
+  state.utilities.wasteCapacity = Math.max(0, state.utilities.wasteCapacity - (parcel.wasteCapacity || 0));
+  if (parcel.objectType === "school") state.services.schoolSeats = Math.max(0, state.services.schoolSeats - parcel.serviceCapacity);
+  if (parcel.objectType === "hospital") state.services.hospitalBeds = Math.max(0, state.services.hospitalBeds - parcel.serviceCapacity);
+  if (parcel.objectType === "clinic") state.services.clinicCapacity = Math.max(0, state.services.clinicCapacity - parcel.serviceCapacity);
+  if (parcel.objectType === "police") state.services.policeCapacity = Math.max(0, state.services.policeCapacity - parcel.serviceCapacity);
+  if (parcel.objectType === "fire-station") state.services.fireCapacity = Math.max(0, state.services.fireCapacity - parcel.serviceCapacity);
 }
 
 function weatherStep(state, date, random) {
