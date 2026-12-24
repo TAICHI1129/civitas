@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <title>Civitas — 3D Urban & Society Simulation</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Civitas home">
+        <span class="brand-mark">C</span>
+        <span><strong>Civitas</strong><small>3D Urban &amp; Society Simulation</small></span>
+      </a>
+      <div class="top-actions">
+        <span id="save-status" class="save-status" role="status">Not saved</span>
+        <button id="save-button" class="button button-quiet" type="button">Save</button>
+        <button id="export-button" class="button button-quiet" type="button">Export</button>
+        <label class="button button-quiet import-label" for="import-input">Import</label>
+        <input id="import-input" type="file" accept="application/json,.json" hidden>
+        <select id="language-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="ja">日本語</option>
+        </select>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar">
+        <section class="panel">
+          <div class="panel-heading"><span data-i18n="city">City</span><span class="eyebrow">01</span></div>
+          <label class="field-label" for="city-name" data-i18n="cityName">City name</label>
+          <div class="city-name-row">
+            <input id="city-name" type="text" maxlength="48" value="New City" autocomplete="off">
+            <span class="city-suffix">City</span>
+          </div>
+          <p class="hint" data-i18n="cityNameHint">Use Latin letters. “City” is added automatically.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading"><span data-i18n="build">Build</span><span class="eyebrow">02</span></div>
+          <p class="section-description" data-i18n="buildDescription">Choose an object, then click the terrain to place it.</p>
+          <div class="tool-grid">
+            <button class="tool-button active" data-tool="select" type="button"><span class="tool-icon">⌖</span><span data-i18n="select">Select</span></button>
+            <button class="tool-button" data-tool="residential" type="button"><span class="tool-icon">⌂</span><span data-i18n="residential">Residential</span></button>
+            <button class="tool-button" data-tool="commercial" type="button"><span class="tool-icon">▤</span><span data-i18n="commercial">Commercial</span></button>
+            <button class="tool-button" data-tool="industrial" type="button"><span class="tool-icon">▥</span><span data-i18n="industrial">Industrial</span></button>
+            <button class="tool-button" data-tool="road" type="button"><span class="tool-icon">━</span><span data-i18n="road">Road</span></button>
+            <button class="tool-button" data-tool="park" type="button"><span class="tool-icon">♧</span><span data-i18n="park">Park</span></button>
+          </div>
+          <div class="tool-note" id="tool-note" data-i18n="selectHint">Select an object to inspect it.</div>
+        </section>
+
+        <section class="panel" id="object-panel">
+          <div class="panel-heading"><span data-i18n="inspector">Inspector</span><span class="eyebrow">03</span></div>
+          <div id="inspector-content" class="empty-state" data-i18n="nothingSelected">Nothing selected</div>
+        </section>
+
+        <section class="panel simulation-panel">
+          <div class="panel-heading"><span data-i18n="simulation">Simulation</span><span class="eyebrow">04</span></div>
+          <div class="sim-row"><span data-i18n="population">Population</span><strong id="population-value">0</strong></div>
+          <div class="sim-row"><span data-i18n="date">Date</span><strong id="date-value">2026-01-01</strong></div>
+          <div class="sim-controls">
+            <button id="pause-button" class="button button-quiet" type="button" data-i18n="paused">Paused</button>
+            <select id="speed-select" aria-label="Simulation speed">
+              <option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option>
+            </select>
+          </div>
+          <p class="hint" data-i18n="simulationHint">One real hour represents one simulation day. The simulation starts paused.</p>
+        </section>
+      </aside>
+
+      <section class="viewport-shell" aria-label="3D city viewport">
+        <div class="viewport-top">
+          <div><span class="live-dot"></span><span data-i18n="worldView">WORLD VIEW</span></div>
+          <span id="coordinates">X: 0 · Z: 0</span>
+        </div>
+        <div id="viewport"></div>
+        <div class="viewport-help" data-i18n="viewportHelp">Drag to orbit · Scroll to zoom · Right-drag to pan</div>
+        <div class="viewport-bottom">
+          <span data-i18n="emptyLand">EMPTY LAND</span>
+          <span id="object-count">0 OBJECTS</span>
+        </div>
+      </section>
+    </main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>
