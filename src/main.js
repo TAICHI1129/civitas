@@ -951,7 +951,14 @@ function bindMunicipalControls() {
   $("#create-party").addEventListener("click", () => {
     const name = $("#party-name").value.trim();
     if (!name) return showToast("Enter a party name.");
-    addPoliticalParty(citySystems, name, []);
+    const platform = [
+      ["public-services", "platform-public-services"],
+      ["low-tax", "platform-low-tax"],
+      ["environment", "platform-environment"],
+      ["balanced-budget", "platform-balanced-budget"]
+    ].filter(([, id]) => $("#" + id).checked).map(([tag]) => tag);
+    addPoliticalParty(citySystems, name, platform);
+    for (const id of ["platform-public-services", "platform-low-tax", "platform-environment", "platform-balanced-budget"]) $("#" + id).checked = false;
     $("#party-name").value = "";
     markDirty(true);
     showToast("Political party created.");
