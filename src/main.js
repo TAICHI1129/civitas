@@ -147,7 +147,8 @@ function initScene() {
 
   renderer.domElement.addEventListener("pointerdown", (event) => {
     if (event.button === 0) pointerStart = { x: event.clientX, y: event.clientY };
-  });\n  renderer.domElement.addEventListener("pointerup", onViewportPointerUp);
+  });
+  renderer.domElement.addEventListener("pointerup", onViewportPointerUp);
   renderer.domElement.addEventListener("pointermove", onViewportPointerMove);
   window.addEventListener("resize", resizeRenderer);
   resizeRenderer();
@@ -194,8 +195,11 @@ function onViewportPointerMove(event) {
   if (hit) $("#coordinates").textContent = `X: ${hit.point.x.toFixed(1)} · Z: ${hit.point.z.toFixed(1)}`;
 }
 
-function onViewportPointerDown(event) {
-  if (event.button !== 0) return;
+function onViewportPointerUp(event) {
+  if (event.button !== 0 || !pointerStart) return;
+  const moved = Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y);
+  pointerStart = null;
+  if (moved > 5) return;
   const raycaster = pointerIntersection(event);
   const objectMeshes = city.objects.map((item) => item.mesh).filter(Boolean);
   const objectHit = raycaster.intersectObjects(objectMeshes, false)[0];
@@ -420,8 +424,9 @@ async function saveCity(manual = false) {
     if (manual) showToast(t("saveError"));
   } finally {
     saveInProgress = false;
-    if (dirtyRevision !== savedRevision && !manual) {
-      // A change made during the write remains dirty and will be saved on the next cycle.
+    if (saveRequested || dirtyRevision !== savedRevision) {
+      saveRequested = false;
+      queueMicrotask(() => saveCity(false));
     }
   }
 }
@@ -443,8 +448,10 @@ function simulationLoop() {
   lastTick = now;
   if (simulationRunning) {
     // One simulation day per real hour: 24 simulation seconds per real second.
+    const previousDay = simulationDate.toISOString().slice(0, 10);
     simulationDate = new Date(simulationDate.getTime() + elapsed * 24 * simulationSpeed * 1000);
     updateClockDisplay();
+    if (simulationDate.toISOString().slice(0, 10) !== previousDay) markDirty(false);
   }
   requestAnimationFrame(simulationLoop);
 }
@@ -563,7 +570,9 @@ async function init() {
   updateObjectCount();
   updateClockDisplay();
   setInterval(() => {
-    if (db && dirtyRevision !== savedRevision) saveCity(false);
+    if (!db) return;
+    if (simulationRunning && dirtyRevision === savedRevision) markDirty(false);
+    if (dirtyRevision !== savedRevision) saveCity(false);
   }, 5 * 60 * 1000);
   simulationLoop();
 }
