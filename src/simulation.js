@@ -85,12 +85,12 @@ function assignJobs(state) {
   for (const person of jobseekers) {
     if (!vacancies.length) break;
     const business = vacancies.shift();
-    person.employerId = business.id;
     const occupation = occupationDefinitions.find((item) => item.sector === business.sector
       && person.age >= (item.minimumAge ?? 18)
       && person.age < (item.retirementAge ?? 67)
       && (!item.education || item.education === "any" || person.education === item.education || person.education === "higher"));
     if (!occupation && occupationDefinitions.length) continue;
+    person.employerId = business.id;
     const fallbackId = business.sector === "industrial" ? "production-worker" : "service-worker";
     person.occupationId = occupation?.id || fallbackId;
     person.incomeCents = occupation?.monthlyWageCents ?? (business.sector === "industrial" ? 320000 : 280000);
