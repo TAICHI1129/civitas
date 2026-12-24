@@ -844,6 +844,11 @@ async function importSave(file) {
 
 
 function bindMunicipalControls() {
+  $("#budget-proposal").value = String(citySystems.finance.annualBudgetCents / 100);
+  $("#tax-rate").value = String((citySystems.finance.taxRates[$("#tax-type").value] ?? 0) * 100);
+  $("#tax-type").addEventListener("change", () => {
+    $("#tax-rate").value = String((citySystems.finance.taxRates[$("#tax-type").value] ?? 0) * 100);
+  });
   $("#propose-budget").addEventListener("click", () => {
     const dollars = Number($("#budget-proposal").value);
     if (!Number.isFinite(dollars) || dollars < 100000 || dollars > 1000000000
