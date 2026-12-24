@@ -39,6 +39,8 @@ const city = {
 let definitions = {};
 let society = createSimulationState();
 let citySystems = createSystemsState();
+let interiorView = null;
+let previousView = null;
 
 async function loadFacilityDefinitions() {
   const manifestResponse = await fetch(new URL("../data/facilities/index.json", import.meta.url));
@@ -467,6 +469,78 @@ function placeObject(type, x, z) {
   showToast(t("placed"));
 }
 
+
+function toggleInteriorView(item) {
+  if (interiorView?.objectId === item.id) {
+    closeInteriorView();
+    renderInspector();
+    return;
+  }
+  closeInteriorView();
+  const definition = definitions[item.type];
+  const [width, height, depth] = definition.size;
+  const floorY = item.y - height / 2;
+  const group = new THREE.Group();
+  group.position.set(item.x, floorY, item.z);
+  const roomHeight = Math.min(3.2, Math.max(2.4, height * 0.55));
+  const wallMaterial = new THREE.MeshStandardMaterial({ color: 0xd5d0c4, roughness: 0.95 });
+  const floorMaterial = new THREE.MeshStandardMaterial({ color: 0x8b887e, roughness: 1 });
+  const addBox = (w, h, d, x, y, z, material) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  };
+  addBox(width - 0.35, 0.12, depth - 0.35, 0, 0.12, 0, floorMaterial);
+  addBox(width, roomHeight, 0.18, 0, roomHeight / 2, -depth / 2, wallMaterial);
+  addBox(width, roomHeight, 0.18, 0, roomHeight / 2, depth / 2, wallMaterial);
+  addBox(0.18, roomHeight, depth, -width / 2, roomHeight / 2, 0, wallMaterial);
+  addBox(0.18, roomHeight, depth, width / 2, roomHeight / 2, 0, wallMaterial);
+  const partition = new THREE.MeshStandardMaterial({ color: 0xb9b6ad, roughness: 1 });
+  if (width > 6) addBox(0.12, roomHeight * 0.8, depth * 0.48, width * 0.12, roomHeight * 0.4, -depth * 0.22, partition);
+  const furniture = new THREE.MeshStandardMaterial({ color: item.type === "hospital" || item.type === "clinic" ? 0x9db7bd : 0x8a765d, roughness: 0.85 });
+  if (item.type === "residential") {
+    addBox(1.7, 0.65, 1.1, -width * 0.18, 0.48, 0, furniture);
+    addBox(0.8, 0.7, 0.8, width * 0.2, 0.47, -depth * 0.2, furniture);
+  } else if (item.type === "commercial") {
+    for (let i = -1; i <= 1; i++) addBox(0.8, 0.9, 1.1, i * width * 0.22, 0.57, 0, furniture);
+  } else if (item.type === "hospital" || item.type === "clinic") {
+    for (let i = -1; i <= 1; i++) addBox(1.1, 0.55, 2, i * width * 0.24, 0.4, 0, furniture);
+  } else if (item.type === "school") {
+    for (let i = -1; i <= 1; i++) addBox(1.1, 0.75, 0.55, i * width * 0.23, 0.5, 0, furniture);
+  } else {
+    addBox(1.2, 0.8, 1.2, 0, 0.52, 0, furniture);
+  }
+  scene.add(group);
+  item.mesh.visible = false;
+  previousView = { cameraPosition: camera.position.clone(), target: controls.target.clone() };
+  camera.position.set(item.x + width * 1.5, floorY + roomHeight * 1.8, item.z + depth * 1.5);
+  controls.target.set(item.x, floorY + roomHeight * 0.45, item.z);
+  controls.minDistance = 2;
+  controls.maxDistance = 40;
+  controls.update();
+  interiorView = { objectId: item.id, group };
+  renderInspector();
+}
+
+function closeInteriorView() {
+  if (!interiorView) return;
+  const item = city.objects.find((object) => object.id === interiorView.objectId);
+  if (item) item.mesh.visible = true;
+  scene.remove(interiorView.group);
+  disposeObjectMesh(interiorView.group);
+  interiorView = null;
+  if (previousView) {
+    camera.position.copy(previousView.cameraPosition);
+    controls.target.copy(previousView.target);
+    controls.minDistance = 12;
+    controls.maxDistance = 900;
+    controls.update();
+    previousView = null;
+  }
+}
+
 function renderInspector() {
   const host = $("#inspector-content");
   const item = city.objects.find((object) => object.id === selectedObjectId);
@@ -494,6 +568,14 @@ function renderInspector() {
     row.append(left, right);
     host.appendChild(row);
   }
+  if (item.type !== "road" && item.type !== "park") {
+    const interior = document.createElement("button");
+    interior.className = "button button-quiet full-button";
+    interior.type = "button";
+    interior.textContent = interiorView?.objectId === item.id ? t("closeInterior") : t("viewInterior");
+    interior.addEventListener("click", () => toggleInteriorView(item));
+    host.appendChild(interior);
+  }
   const remove = document.createElement("button");
   remove.className = "delete-button";
   remove.type = "button";
@@ -503,6 +585,7 @@ function renderInspector() {
 }
 
 function demolishSelected() {
+  if (interiorView?.objectId === selectedObjectId) closeInteriorView();
   const index = city.objects.findIndex((item) => item.id === selectedObjectId);
   if (index < 0) return;
   removeCityFacility(citySystems, city.objects[index].id, society);
@@ -620,6 +703,7 @@ function restoreCity(data) {
     const checkbox = $("#zone-" + zone);
     if (checkbox) checkbox.checked = citySystems.land.zoning[zone] !== false;
   }
+  closeInteriorView();
   for (const item of [...city.objects]) {
     scene.remove(item.mesh);
     disposeObjectMesh(item.mesh);
