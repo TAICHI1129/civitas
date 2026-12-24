@@ -83,5 +83,14 @@
   "industrialZone": "Industrial",
   "publicZone": "Instalaciones públicas",
   "projectTitle": "Proyecto de obras públicas",
-  "startProject": "Autorizar proyecto público"
+  "startProject": "Autorizar proyecto público",
+  "raiseTerrain": "Elevar terreno",
+  "lowerTerrain": "Bajar terreno",
+  "flattenTerrain": "Aplanar terreno",
+  "terrainRaiseHint": "Haz clic para elevar el terreno localmente.",
+  "terrainLowerHint": "Haz clic para bajar el terreno localmente.",
+  "terrainFlattenHint": "Haz clic para aplanar el área cercana.",
+  "terrainRaised": "Terreno elevado.",
+  "terrainLowered": "Terreno bajado.",
+  "terrainFlattened": "Terreno aplanado."
 }
