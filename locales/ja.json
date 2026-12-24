@@ -92,5 +92,15 @@
   "terrainFlattenHint": "クリックした地点の周囲を平坦化する。",
   "terrainRaised": "地形を上げた。",
   "terrainLowered": "地形を下げた。",
-  "terrainFlattened": "地形を平坦化した。"
+  "terrainFlattened": "地形を平坦化した。",
+  "taxType": "税目",
+  "taxProperty": "固定資産税",
+  "taxIncome": "所得税",
+  "taxSales": "売上税",
+  "taxBusiness": "法人税",
+  "taxRate": "税率（%）",
+  "electionSystem": "選挙制度",
+  "electionProportional": "比例代表制",
+  "electionPlurality": "多数決制",
+  "councilSeats": "議席数"
 }
