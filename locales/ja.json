@@ -47,5 +47,6 @@
   "toolCommercial": "地形をクリックして商業施設を配置。",
   "toolIndustrial": "地形をクリックして工業施設を配置。",
   "toolRoad": "地形をクリックして道路を配置。",
-  "toolPark": "地形をクリックして公園を配置。"
+  "toolPark": "地形をクリックして公園を配置。",
+  "placeFacility": "地形をクリックして{facility}を配置。"
 }
