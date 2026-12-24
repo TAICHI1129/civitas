@@ -111,5 +111,11 @@
   "unemployment": "Desempleo",
   "ecosystem": "Salud del ecosistema",
   "council": "Consejo / partidos",
-  "worldRegions": "Regiones externas"
+  "worldRegions": "Regiones externas",
+  "eventTitle": "Programar evento cívico",
+  "eventFestival": "Festival",
+  "eventHoliday": "Día festivo",
+  "eventHearing": "Audiencia pública",
+  "eventDrill": "Simulacro de emergencia",
+  "scheduleEvent": "Programar evento"
 }
