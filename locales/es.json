@@ -186,5 +186,10 @@
   "toastResearchUnavailable": "No se cumplen los requisitos tecnológicos o no hay fondos para investigar.",
   "toastResearchComplete": "Tecnología investigada.",
   "toastPartyName": "Introduce el nombre del partido.",
-  "toastPartyCreated": "Partido político creado."
+  "toastPartyCreated": "Partido político creado.",
+  "placeholderOrdinance": "Título de la ordenanza",
+  "placeholderPetition": "Asunto de la petición",
+  "placeholderProject": "Título del proyecto",
+  "placeholderEvent": "Título del evento",
+  "placeholderParty": "Nombre del partido"
 }
