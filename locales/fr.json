@@ -140,5 +140,8 @@
   "techTransit": "Transports publics",
   "techRenewable": "Électricité renouvelable",
   "research": "Rechercher",
-  "buildingSafety": "Code de sécurité des bâtiments"
+  "buildingSafety": "Code de sécurité des bâtiments",
+  "solarFarm": "Centrale solaire",
+  "researchTransitFirst": "Recherchez les transports publics avant de construire des équipements de transport.",
+  "researchRenewableFirst": "Recherchez l’électricité renouvelable avant de construire des centrales solaires."
 }
