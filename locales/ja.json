@@ -134,5 +134,10 @@
   "platformServices": "公共サービス",
   "platformLowTax": "低税率",
   "platformEnvironment": "環境",
-  "platformBudget": "均衡財政"
+  "platformBudget": "均衡財政",
+  "technologies": "技術",
+  "researchTechnology": "技術を研究",
+  "techTransit": "公共交通",
+  "techRenewable": "再生可能エネルギー",
+  "research": "研究"
 }
