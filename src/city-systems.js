@@ -17,6 +17,7 @@ export function createSystemsState() {
       currency: "USD",
       treasuryCents: 1000000000,
       annualBudgetCents: 1000000000,
+      budgetProposalCents: null,
       committedCents: 0,
       spentThisYearCents: 0,
       revenueThisYearCents: 0,
@@ -49,6 +50,42 @@ export function validateSystemsState(state) {
   if (!state.finance.appropriations || !state.finance.taxRates) throw new Error("Invalid municipal finance state");
   state.finance.spentByDepartment ??= {};
   return state;
+}
+
+
+export function proposeAnnualBudget(state, amountCents) {
+  if (!Number.isSafeInteger(amountCents) || amountCents < 10000000 || amountCents > 100000000000) return false;
+  state.finance.budgetProposalCents = amountCents;
+  state.history.push({ date: state.lastDate, type: "budget-proposed", amountCents });
+  return true;
+}
+
+export function voteOnBudget(state) {
+  const proposal = state.finance.budgetProposalCents;
+  if (!Number.isSafeInteger(proposal)) return { passed: false, reason: "no-proposal" };
+  const votes = state.government.council.map((member) => {
+    const party = state.government.parties.find((item) => item.id === member.partyId);
+    const supports = member.partyId === state.government.mayor.partyId
+      || (party?.platform || []).includes("balanced-budget") && proposal <= state.finance.annualBudgetCents;
+    return { seat: member.seat, partyId: member.partyId, yes: Boolean(supports) };
+  });
+  const yes = votes.filter((vote) => vote.yes).length;
+  const passed = yes > votes.length / 2;
+  if (passed) {
+    const oldTotal = Object.values(state.finance.appropriations).reduce((sum, value) => sum + value, 0) || 1;
+    const keys = Object.keys(state.finance.appropriations);
+    let allocated = 0;
+    for (const key of keys) {
+      const amount = Math.floor(proposal * state.finance.appropriations[key] / oldTotal);
+      state.finance.appropriations[key] = amount;
+      allocated += amount;
+    }
+    state.finance.appropriations.contingency += proposal - allocated;
+    state.finance.annualBudgetCents = proposal;
+  }
+  state.finance.accounts.push({ date: state.lastDate, type: "budget-vote", amountCents: proposal, passed, yesVotes: yes, totalVotes: votes.length });
+  state.finance.budgetProposalCents = null;
+  return { passed, yesVotes: yes, totalVotes: votes.length };
 }
 
 export function authorizeConstruction(state, costCents, department = "roads") {
