@@ -51,5 +51,20 @@
   "placeFacility": "Coloca {facility} en el terreno.",
   "households": "Hogares",
   "businesses": "Empresas",
-  "employment": "Empleados"
+  "employment": "Empleados",
+  "municipal": "Gobierno municipal",
+  "treasury": "Tesorería",
+  "annualBudget": "Presupuesto anual",
+  "congestion": "Congestión del tráfico",
+  "airQuality": "Calidad del aire",
+  "wellbeing": "Bienestar",
+  "homeless": "Personas sin hogar",
+  "alerts": "Alertas activas",
+  "propertyTax": "Impuesto sobre la propiedad (%)",
+  "apply": "Aplicar",
+  "ordinanceTitle": "Nueva ordenanza",
+  "passOrdinance": "Aprobar ordenanza",
+  "partyName": "Crear partido político",
+  "create": "Crear",
+  "municipalHint": "La construcción está limitada por los fondos disponibles y las partidas presupuestarias."
 }
