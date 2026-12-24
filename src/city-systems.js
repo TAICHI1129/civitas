@@ -229,6 +229,14 @@ function runElection(state, society, date, random) {
   const winner = ranked[0];
   state.government.mayor = { name: "Elected Mayor", partyId: winner.id };
   const totalVotes = [...votes.values()].reduce((a, b) => a + b, 0) || 1;
+  if (state.government.elections.system === "plurality") {
+    state.government.council = Array.from({ length: state.government.elections.seats }, (_, i) => ({
+      seat: i + 1, member: "Council Member " + (i + 1), partyId: winner.id
+    }));
+    state.government.elections.lastDate = date;
+    state.history.push({ date, type: "election", system: "plurality", votes: Object.fromEntries(votes), mayorPartyId: winner.id });
+    return;
+  }
   const allocations = ranked.map((party) => {
     const exact = votes.get(party.id) / totalVotes * state.government.elections.seats;
     return { party, seats: Math.floor(exact), remainder: exact % 1 };
