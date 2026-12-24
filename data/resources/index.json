@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "resources": [
+    { "id": "electricity", "unit": "kWh", "renewable": false },
+    { "id": "fresh-water", "unit": "m3", "renewable": true },
+    { "id": "construction-materials", "unit": "tonne", "renewable": false },
+    { "id": "food", "unit": "tonne", "renewable": true }
+  ]
+}
