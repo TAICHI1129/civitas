@@ -150,5 +150,6 @@
   "review": "Revisar",
   "referenda": "Referendos",
   "noOrdinances": "No hay ordenanzas activas",
-  "mortgageRate": "Tipo de interés hipotecario (%)"
+  "mortgageRate": "Tipo de interés hipotecario (%)",
+  "rotateObject": "Girar 90°"
 }
