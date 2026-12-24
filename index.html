@@ -95,6 +95,17 @@
           <button id="pass-ordinance" class="button button-quiet full-button" type="button" data-i18n="passOrdinance">Pass ordinance</button>
           <label class="field-label" for="party-name" data-i18n="partyName">Create political party</label>
           <div class="control-row"><input id="party-name" type="text" maxlength="60" placeholder="Party name"><button id="create-party" class="button button-quiet" type="button" data-i18n="create">Create</button></div>
+          <div class="zoning-controls">
+            <span class="field-label" data-i18n="zoning">Zoning permissions</span>
+            <label><input type="checkbox" id="zone-residential" checked> <span data-i18n="residentialZone">Residential</span></label>
+            <label><input type="checkbox" id="zone-commercial" checked> <span data-i18n="commercialZone">Commercial</span></label>
+            <label><input type="checkbox" id="zone-industrial" checked> <span data-i18n="industrialZone">Industrial</span></label>
+            <label><input type="checkbox" id="zone-public" checked> <span data-i18n="publicZone">Public facilities</span></label>
+          </div>
+          <label class="field-label" for="project-title" data-i18n="projectTitle">Public works project</label>
+          <input id="project-title" type="text" maxlength="100" placeholder="Project title">
+          <div class="control-row"><input id="project-cost" type="number" min="1" step="1000" value="250000" aria-label="Project cost in dollars"><input id="project-days" type="number" min="1" max="3650" value="30" aria-label="Project duration in days"></div>
+          <button id="start-project" class="button button-quiet full-button" type="button" data-i18n="startProject">Authorize public project</button>
           <p class="hint" data-i18n="municipalHint">Construction is restricted by available treasury funds and departmental appropriations.</p>
         </section>
       </aside>
