@@ -33,7 +33,7 @@ test("advanced systems connect people, households, services, mobility and urban 
     { id: "road-b", type: "road", x: 10, z: 10 },
     { id: "park-a", type: "park", x: 20, z: 10 }
   ];
-  stepAdvancedSystems(state, society, citySystems, facilities, new Date("2026-01-02T00:00:00Z"), () => 0.1);
+  stepAdvancedSystems(state, society, citySystems, facilities, new Date("2026-01-02T00:00:00Z"), () => 0);
   const summary = getAdvancedSummary(state);
   assert.ok(summary.relationships >= 1, "family relationship created");
   assert.ok(summary.activeCases >= 1, "health cases updated");
