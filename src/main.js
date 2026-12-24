@@ -143,9 +143,9 @@ function initScene() {
   const host = $("#viewport");
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x18252d);
-  scene.fog = new THREE.Fog(0x18252d, 95, 230);
+  scene.fog = new THREE.Fog(0x18252d, 260, 1450);
 
-  camera = new THREE.PerspectiveCamera(45, 1, 0.1, 500);
+  camera = new THREE.PerspectiveCamera(45, 1, 0.1, 2200);
   camera.position.set(48, 42, 52);
 
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -161,10 +161,46 @@ function initScene() {
   controls.dampingFactor = 0.06;
   controls.maxPolarAngle = Math.PI * 0.48;
   controls.minDistance = 12;
-  controls.maxDistance = 150;
+  controls.maxDistance = 900;
   controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
   controls.mouseButtons.MIDDLE = THREE.MOUSE.DOLLY;
   controls.mouseButtons.RIGHT = THREE.MOUSE.PAN;
+
+
+  const outerGeometry = new THREE.PlaneGeometry(1600, 1600, 48, 48);
+  outerGeometry.rotateX(-Math.PI / 2);
+  const outerPositions = outerGeometry.attributes.position;
+  for (let i = 0; i < outerPositions.count; i++) {
+    const x = outerPositions.getX(i);
+    const z = outerPositions.getZ(i);
+    const relief = Math.sin(x * 0.006) * Math.cos(z * 0.008) * 7
+      + Math.sin((x + z) * 0.003) * 5
+      + Math.cos(z * 0.012) * 1.5;
+    outerPositions.setY(i, -7 + relief);
+  }
+  outerGeometry.computeVertexNormals();
+  const outerTerrain = new THREE.Mesh(outerGeometry, new THREE.MeshStandardMaterial({ color: 0x526b5d, roughness: 1 }));
+  outerTerrain.receiveShadow = true;
+  scene.add(outerTerrain);
+
+  const regionMaterial = new THREE.MeshStandardMaterial({ color: 0x77847d, roughness: 0.9 });
+  for (const center of [[-310, -270], [360, 320], [-520, 410]]) {
+    const count = 22;
+    const blocks = new THREE.InstancedMesh(new THREE.BoxGeometry(5, 5, 5), regionMaterial, count);
+    const matrix = new THREE.Matrix4();
+    for (let i = 0; i < count; i++) {
+      const angle = i * 2.399963;
+      const radius = 12 + (i % 6) * 8;
+      const x = center[0] + Math.cos(angle) * radius;
+      const z = center[1] + Math.sin(angle) * radius;
+      const h = 3 + (i % 5) * 2;
+      matrix.makeScale(0.8 + (i % 3) * 0.2, h / 5, 0.8 + (i % 4) * 0.15);
+      matrix.setPosition(x, -5 + h / 2, z);
+      blocks.setMatrixAt(i, matrix);
+    }
+    blocks.instanceMatrix.needsUpdate = true;
+    scene.add(blocks);
+  }
 
   scene.add(new THREE.HemisphereLight(0xc8dce5, 0x52604e, 2.0));
   const sun = new THREE.DirectionalLight(0xffe5bd, 2.1);
@@ -206,7 +242,7 @@ function initScene() {
     new THREE.MeshStandardMaterial({ color: 0x537b8b, transparent: true, opacity: 0.16, roughness: 0.3 })
   );
   water.rotation.x = -Math.PI / 2;
-  water.position.set(0, -5.5, 0);
+  water.position.set(0, -8, 0);
   scene.add(water);
 
   renderer.domElement.addEventListener("pointerdown", (event) => {
