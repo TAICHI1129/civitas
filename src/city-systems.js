@@ -515,8 +515,10 @@ export function stepCitySystems(state, society, objects, date, random) {
           state.housing.transactions++;
         }
       }
-      const housingPayment = household.tenure === "owner"
-        ? Math.round((household.mortgageBalanceCents || 0) * state.housing.mortgageRate / 12 * 1.08)
+      const mortgageRate = state.housing.mortgageRate / 12;
+      const mortgageFactor = Math.pow(1 + mortgageRate, 360);
+      const housingPayment = household.tenure === "owner" && household.mortgageBalanceCents > 0
+        ? Math.round(household.mortgageBalanceCents * mortgageRate * mortgageFactor / (mortgageFactor - 1))
         : state.housing.averageMonthlyRentCents;
       if (household.homeObjectId && household.savingsCents === 0 && household.incomeCents < housingPayment) {
         household.homeObjectId = null;
