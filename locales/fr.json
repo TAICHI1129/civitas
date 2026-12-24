@@ -149,5 +149,6 @@
   "judicialReview": "Demander un contrôle judiciaire",
   "review": "Examiner",
   "referenda": "Référendums",
-  "noOrdinances": "Aucune ordonnance active"
+  "noOrdinances": "Aucune ordonnance active",
+  "mortgageRate": "Taux d’intérêt hypothécaire (%)"
 }
