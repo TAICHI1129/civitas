@@ -127,5 +127,7 @@
   "travelTime": "Tiempo medio de viaje",
   "temperature": "Temperatura",
   "viewInterior": "Ver interior",
-  "closeInterior": "Cerrar interior"
+  "closeInterior": "Cerrar interior",
+  "constructionStatus": "Construcción",
+  "completed": "Completado"
 }
