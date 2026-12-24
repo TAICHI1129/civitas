@@ -125,5 +125,7 @@
   "welfareRecipients": "Bénéficiaires de l’aide sociale",
   "monthlyRent": "Loyer mensuel moyen",
   "travelTime": "Temps de trajet moyen",
-  "temperature": "Température"
+  "temperature": "Température",
+  "viewInterior": "Voir l’intérieur",
+  "closeInterior": "Fermer l’intérieur"
 }
