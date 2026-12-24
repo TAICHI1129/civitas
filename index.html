@@ -121,6 +121,10 @@
           <input id="project-title" type="text" maxlength="100" placeholder="Project title">
           <div class="control-row"><input id="project-cost" type="number" min="1" step="1000" value="250000" aria-label="Project cost in dollars"><input id="project-days" type="number" min="1" max="3650" value="30" aria-label="Project duration in days"></div>
           <button id="start-project" class="button button-quiet full-button" type="button" data-i18n="startProject">Authorize public project</button>
+          <label class="field-label" for="event-title" data-i18n="eventTitle">Schedule civic event</label>
+          <input id="event-title" type="text" maxlength="100" placeholder="Event title">
+          <div class="control-row"><select id="event-category" class="full-select"><option value="festival" data-i18n="eventFestival">Festival</option><option value="public-holiday" data-i18n="eventHoliday">Public holiday</option><option value="public-hearing" data-i18n="eventHearing">Public hearing</option><option value="emergency-drill" data-i18n="eventDrill">Emergency drill</option></select><input id="event-days" type="number" min="1" max="30" value="1" aria-label="Event duration in days"></div>
+          <button id="schedule-event" class="button button-quiet full-button" type="button" data-i18n="scheduleEvent">Schedule event</button>
           <p class="hint" data-i18n="municipalHint">Construction is restricted by available treasury funds and departmental appropriations.</p>
         </section>
       </aside>
