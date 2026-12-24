@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState, removeFacilityFromSimulation, nextSimulationRandom } from "./simulation.js";
-import { createSystemsState, validateSystemsState, authorizeConstruction, addCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent } from "./city-systems.js";
+import { createSystemsState, validateSystemsState, authorizeConstruction, addCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent, proposeAnnualBudget, voteOnBudget } from "./city-systems.js";
 
 const APP_VERSION = 1;
 const DB_NAME = "civitas-local";
@@ -672,6 +672,23 @@ async function importSave(file) {
 
 
 function bindMunicipalControls() {
+  $("#propose-budget").addEventListener("click", () => {
+    const dollars = Number($("#budget-proposal").value);
+    if (!Number.isFinite(dollars) || dollars < 100000 || dollars > 1000000000
+      || !proposeAnnualBudget(citySystems, Math.round(dollars * 100))) {
+      showToast("Enter a proposed annual budget from $100,000 to $1,000,000,000.");
+      return;
+    }
+    markDirty(true);
+    showToast("Annual budget proposal submitted to the council.");
+  });
+  $("#vote-budget").addEventListener("click", () => {
+    const result = voteOnBudget(citySystems);
+    if (result.reason === "no-proposal") return showToast("There is no budget proposal to vote on.");
+    markDirty(true);
+    showToast(result.passed ? "Budget approved by council." : "Budget proposal rejected by council.");
+    updatePopulationDisplay();
+  });
   $("#apply-tax").addEventListener("click", () => {
     const rate = Number($("#tax-rate").value) / 100;
     if (!Number.isFinite(rate) || !Number.isFinite(Number($("#tax-rate").value)) || !setTaxRate(citySystems, $("#tax-type").value, rate)) {
