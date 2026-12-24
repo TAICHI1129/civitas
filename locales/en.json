@@ -120,5 +120,10 @@
   "scheduleEvent": "Schedule event",
   "budgetProposal": "Proposed annual budget ($)",
   "propose": "Propose",
-  "councilVote": "Council vote"
+  "councilVote": "Council vote",
+  "courtCases": "Pending court cases",
+  "welfareRecipients": "Welfare recipients",
+  "monthlyRent": "Average monthly rent",
+  "travelTime": "Average travel time",
+  "temperature": "Temperature"
 }
