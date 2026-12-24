@@ -111,5 +111,11 @@
   "unemployment": "失業率",
   "ecosystem": "生態系の健全性",
   "council": "議会 / 政党",
-  "worldRegions": "市外地域"
+  "worldRegions": "市外地域",
+  "eventTitle": "市民イベントを予定",
+  "eventFestival": "祭り",
+  "eventHoliday": "祝日",
+  "eventHearing": "公聴会",
+  "eventDrill": "防災訓練",
+  "scheduleEvent": "イベントを予定"
 }
