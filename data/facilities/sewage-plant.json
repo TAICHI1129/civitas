@@ -1,0 +1,17 @@
+{
+  "id": "sewage-plant",
+  "labelKey": "sewagePlant",
+  "category": "utility",
+  "color": 7829367,
+  "constructionCostCents": 92000000,
+  "size": [
+    10,
+    3,
+    10
+  ],
+  "height": 3,
+  "landUse": "industrial",
+  "employment": 22,
+  "sewageCapacity": 5000,
+  "icon": "≋"
+}
