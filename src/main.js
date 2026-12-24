@@ -451,6 +451,14 @@ function disposeObjectMesh(mesh) {
 function placeObject(type, x, z) {
   const definition = definitions[type];
   if (!definition) return;
+  if (type === "transit" && !citySystems.technologies.includes("public-transit")) {
+    showToast(t("researchTransitFirst"));
+    return;
+  }
+  if (type === "solar-farm" && !citySystems.technologies.includes("renewable-electricity")) {
+    showToast(t("researchRenewableFirst"));
+    return;
+  }
   const landUse = definition.landUse || type;
   if (citySystems.land.zoning[landUse] === false) {
     showToast("This land use is currently prohibited by zoning.");
@@ -459,7 +467,7 @@ function placeObject(type, x, z) {
   const department = type === "residential" ? "housing" : type === "park" ? "parks" : type === "road" ? "roads"
     : type === "school" ? "education" : type === "hospital" || type === "clinic" ? "health"
     : type === "police" || type === "fire-station" ? "safety"
-    : ["power-plant", "waterworks", "sewage-plant", "waste-facility"].includes(type) ? "utilities"
+    : ["power-plant", "solar-farm", "waterworks", "sewage-plant", "waste-facility"].includes(type) ? "utilities"
     : type === "transit" ? "roads" : type === "commercial" || type === "industrial" ? "business" : "administration";
   const [width, height, depth] = definition.size;
   if (height > citySystems.land.buildingRules.maxHeight) { showToast("Building height exceeds the current code."); return; }
