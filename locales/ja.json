@@ -127,5 +127,7 @@
   "travelTime": "平均移動時間",
   "temperature": "気温",
   "viewInterior": "内部を見る",
-  "closeInterior": "内部表示を閉じる"
+  "closeInterior": "内部表示を閉じる",
+  "constructionStatus": "建設状況",
+  "completed": "完成"
 }
