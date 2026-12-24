@@ -118,6 +118,13 @@
           <input id="council-seats" type="number" min="3" max="25" step="2" value="5">
           <label class="field-label" for="party-name" data-i18n="partyName">Create political party</label>
           <div class="control-row"><input id="party-name" type="text" maxlength="60" placeholder="Party name"><button id="create-party" class="button button-quiet" type="button" data-i18n="create">Create</button></div>
+          <div class="zoning-controls party-platform">
+            <span class="field-label" data-i18n="partyPlatform">Party platform</span>
+            <label><input type="checkbox" id="platform-public-services"> <span data-i18n="platformServices">Public services</span></label>
+            <label><input type="checkbox" id="platform-low-tax"> <span data-i18n="platformLowTax">Low taxes</span></label>
+            <label><input type="checkbox" id="platform-environment"> <span data-i18n="platformEnvironment">Environment</span></label>
+            <label><input type="checkbox" id="platform-balanced-budget"> <span data-i18n="platformBudget">Balanced budget</span></label>
+          </div>
           <div class="zoning-controls">
             <span class="field-label" data-i18n="zoning">Zoning permissions</span>
             <label><input type="checkbox" id="zone-residential" checked> <span data-i18n="residentialZone">Residential</span></label>
