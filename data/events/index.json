@@ -1,8 +1,49 @@
 {
   "schemaVersion": 1,
   "events": [
-    { "id": "public-holiday", "category": "calendar", "durationDays": 1, "effects": ["work-hours", "visitor-activity"] },
-    { "id": "local-festival", "category": "social", "durationDays": 3, "effects": ["visitor-activity", "local-commerce"] },
-    { "id": "severe-rainfall", "category": "weather", "durationDays": 2, "effects": ["traffic", "flood-risk"] }
+    {
+      "id": "festival",
+      "category": "festival",
+      "durationDays": 3,
+      "effects": [
+        "visitor-activity",
+        "local-commerce",
+        "social-trust"
+      ]
+    },
+    {
+      "id": "public-holiday",
+      "category": "public-holiday",
+      "durationDays": 1,
+      "effects": [
+        "work-hours",
+        "visitor-activity"
+      ]
+    },
+    {
+      "id": "public-hearing",
+      "category": "public-hearing",
+      "durationDays": 1,
+      "effects": [
+        "civic-participation"
+      ]
+    },
+    {
+      "id": "emergency-drill",
+      "category": "emergency-drill",
+      "durationDays": 1,
+      "effects": [
+        "emergency-preparedness"
+      ]
+    },
+    {
+      "id": "severe-rainfall",
+      "category": "weather",
+      "durationDays": 2,
+      "effects": [
+        "traffic",
+        "flood-risk"
+      ]
+    }
   ]
 }
