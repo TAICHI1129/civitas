@@ -143,5 +143,11 @@
   "buildingSafety": "建築安全基準",
   "solarFarm": "太陽光発電所",
   "researchTransitFirst": "交通施設を建設する前に公共交通を研究してな。",
-  "researchRenewableFirst": "太陽光発電所を建設する前に再生可能エネルギーを研究してな。"
+  "researchRenewableFirst": "太陽光発電所を建設する前に再生可能エネルギーを研究してな。",
+  "petitionTitle": "市民請願",
+  "submitPetition": "請願を提出",
+  "judicialReview": "司法審査を請求",
+  "review": "審査",
+  "referenda": "住民投票",
+  "noOrdinances": "有効な条例はない"
 }
