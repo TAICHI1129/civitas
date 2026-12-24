@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createAdvancedState, validateAdvancedState, stepAdvancedSystems, getAdvancedSummary } from "./advanced-systems.js";
+import { createWorldState, validateWorldState, stepWorldSystems, getWorldSummary, subdivideLandParcel, transferProperty, issueWorldLoan } from "./world-systems.js";
 import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState, removeFacilityFromSimulation, nextSimulationRandom, configureSimulationCatalogs } from "./simulation.js";
 import { createSystemsState, validateSystemsState, authorizeConstruction, authorizePrivateConstruction, addCityFacility, activateCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent, proposeAnnualBudget, voteOnBudget, configureCityCatalogs, initializeCityCatalogState, researchTechnology, setPolicy, submitPetition, requestJudicialReview } from "./city-systems.js";
 
@@ -40,6 +41,7 @@ const city = {
 let definitions = {};
 let society = createSimulationState();
 let advancedState = createAdvancedState();
+let worldState = createWorldState();
 let citySystems = createSystemsState();
 let interiorView = null;
 let previousView = null;
@@ -690,6 +692,33 @@ function updateObjectCount() {
 
 function updatePopulationDisplay() {
   $("#population-value").textContent = getPopulation(society).toLocaleString(language);
+  const world = getWorldSummary(worldState);
+  $("#land-titles-value").textContent = world.landTitles.toLocaleString(language);
+  $("#land-value-value").textContent = money(world.landValue) + "/m²";
+  $("#production-value").textContent = money(world.productionValueCents);
+  $("#shortages-value").textContent = world.shortages.toLocaleString(language);
+  $("#bank-deposits-value").textContent = money(world.bankDepositsCents);
+  $("#loans-value").textContent = money(world.loansCents);
+  $("#vehicles-value").textContent = world.vehicles.toLocaleString(language);
+  $("#vehicle-km-value").textContent = world.vehicleKm.toFixed(1) + " km";
+  $("#freight-value").textContent = world.freightTonnes.toFixed(1) + " t";
+  $("#utility-edges-value").textContent = world.utilityEdges.toLocaleString(language);
+  $("#utility-reliability-value").textContent = Math.round(world.utilityReliability * 100) + "%";
+  $("#biodiversity-value").textContent = Math.round(world.biodiversity * 100) + "%";
+  $("#carbon-value").textContent = world.carbonTonnes.toFixed(1) + " t";
+  $("#cultures-value").textContent = world.cultures.toLocaleString(language);
+  $("#organizations-value").textContent = world.organizations.toLocaleString(language);
+  $("#incidents-value").textContent = world.incidents.toLocaleString(language);
+  $("#legal-cases-value").textContent = world.legalCases.toLocaleString(language);
+  $("#literacy-value").textContent = Math.round(world.literacy * 100) + "%";
+  $("#research-value").textContent = world.researchPoints.toFixed(1);
+  $("#regional-population-value").textContent = world.regionalPopulation.toLocaleString(language);
+  $("#regional-agents-value").textContent = world.regionalAgents.toLocaleString(language);
+  $("#parcels-value").textContent = world.parcels.toLocaleString(language);
+  $("#far-value").textContent = world.floorAreaRatio.toFixed(2);
+  $("#city-score-value").textContent = world.score.toLocaleString(language);
+  $("#objectives-value").textContent = world.objectives.toLocaleString(language);
+  $("#world-alerts-value").textContent = world.alerts.toLocaleString(language);
   const advanced = getAdvancedSummary(advancedState);
   $("#relationships-value").textContent = advanced.relationships.toLocaleString(language);
   $("#cases-value").textContent = advanced.activeCases.toLocaleString(language);
@@ -809,7 +838,8 @@ function snapshotCity() {
     terrainEdits: city.terrainEdits,
     society,
     citySystems,
-    advancedState
+    advancedState,
+    worldState
   };
 }
 
@@ -826,6 +856,7 @@ function restoreCity(data) {
   society = data.society ? validateSimulationState(data.society) : createSimulationState();
   citySystems = data.citySystems ? validateSystemsState(data.citySystems) : createSystemsState();
   advancedState = data.advancedState ? validateAdvancedState(data.advancedState) : createAdvancedState();
+  worldState = data.worldState ? validateWorldState(data.worldState) : createWorldState();
   for (const zone of ["residential", "commercial", "industrial", "public"]) {
     const checkbox = $("#zone-" + zone);
     if (checkbox) checkbox.checked = citySystems.land.zoning[zone] !== false;
@@ -947,6 +978,7 @@ function simulationLoop() {
       stepSimulationDay(society, simulationDate, citySystems);
       const completed = stepCitySystems(citySystems, society, city.objects, simulationDate, () => nextSimulationRandom(society));
       stepAdvancedSystems(advancedState, society, citySystems, city.objects, simulationDate, () => nextSimulationRandom(society));
+      stepWorldSystems(worldState, society, citySystems, city.objects, simulationDate, () => nextSimulationRandom(society));
       for (const objectId of completed) {
         const object = city.objects.find((entry) => entry.id === objectId);
         if (object) {
