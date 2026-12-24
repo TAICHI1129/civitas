@@ -262,13 +262,16 @@ export function stepCitySystems(state, society, objects, date, random) {
     state.markets.priceIndex = clamp(1 + (state.markets.demandIndex - 1) * 0.22, 0.75, 1.6);
     state.markets.resourceAvailability = clamp(0.7 + state.world.regions[0].economicIndex * 0.2 - state.environment.droughtIndex * 0.1, 0.3, 1.2);
     state.banking.depositsCents = society.households.reduce((sum, household) => sum + Math.max(0, household.savingsCents || 0), 0);
-    state.banking.creditAvailableCents = Math.max(0, state.banking.depositsCents * 0.65);
+    state.banking.loansCents = society.businesses.reduce((sum, business) => sum + (business.loanBalanceCents || 0), 0);
+    state.banking.creditAvailableCents = Math.max(0, state.banking.depositsCents * 0.65 - state.banking.loansCents);
     state.resources.electricityKwh = Math.max(0, state.utilities.electricityCapacity - state.utilities.electricityDemand);
     state.resources.waterM3 = Math.max(0, state.utilities.waterCapacity - state.utilities.waterDemand);
     state.resources.foodTonnes = Math.max(0, population * 0.0008);
     state.resources.constructionMaterialsTonnes = Math.max(0, state.land.parcels.length * 0.2);
     const households = society.households;
     state.housing.vacant = Math.max(0, state.housing.units - state.housing.occupied);
+    const housingDemandRatio = population / Math.max(1, state.housing.units * 2.2);
+    state.housing.averageMonthlyRentCents = Math.round(clamp(95000 * (0.8 + housingDemandRatio * 0.2), 45000, 240000));
     for (const household of households) {
       const members = household.members.map((id) => society.people.find((person) => person.id === id)).filter((person) => person?.alive);
       if (!household.homeObjectId && state.housing.vacant > 0) {
@@ -293,8 +296,16 @@ export function stepCitySystems(state, society, objects, date, random) {
         if (person.age >= 18 && person.education === "school") person.education = "secondary";
       }
     }
+    const roadParcels = state.land.parcels.filter((parcel) => parcel.objectType === "road");
+    let connectedRoads = 0;
+    for (const road of roadParcels) {
+      const links = roadParcels.filter((other) => other.id !== road.id && Math.hypot(road.x - other.x, road.z - other.z) <= 14).length;
+      if (links > 0 || roadParcels.length === 1) connectedRoads++;
+    }
+    state.transport.networkConnectivity = roadParcels.length ? connectedRoads / roadParcels.length : 0;
+    const effectiveRoadCapacity = connectedRoads * 1200 + (roadParcels.length - connectedRoads) * 240;
     state.transport.dailyTrips = Math.round(population * 2.6 + businesses.length * 8);
-    state.transport.congestion = clamp(state.transport.dailyTrips / Math.max(1, state.transport.roadCapacity + state.transport.transitCapacity), 0, 1);
+    state.transport.congestion = clamp(state.transport.dailyTrips / Math.max(1, effectiveRoadCapacity + state.transport.transitCapacity), 0, 1);
     state.transport.averageTravelTimeMinutes = 12 + state.transport.congestion * 65;
     state.transport.freightDemand = businesses.length * 12;
     state.utilities.electricityDemand = population * 1.8 + businesses.length * 45;
