@@ -542,7 +542,7 @@ export function stepCitySystems(state, society, objects, date, random) {
     const payrollDepartments = {
       school: "education", hospital: "health", clinic: "health",
       police: "safety", "fire-station": "safety",
-      "power-plant": "utilities", waterworks: "utilities",
+      "power-plant": "utilities", "solar-farm": "utilities", waterworks: "utilities",
       "sewage-plant": "sanitation", "waste-facility": "sanitation",
       road: "roads", transit: "roads"
     };
