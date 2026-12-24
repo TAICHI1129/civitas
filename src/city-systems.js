@@ -31,6 +31,9 @@ export function createSystemsState() {
     environment: { temperatureC: 14, precipitationMm: 0, humidity: 0.55, windKph: 8, soilQuality: 0.8, waterQuality: 0.95, airQuality: 0.98, pollution: 0.02, vegetation: 0.4, floodRisk: 0.02, droughtIndex: 0, groundwater: 0.7, riverFlow: 0.6, soilMoisture: 0.55, ecosystemHealth: 0.8, seismicRisk: 0.01, landslideRisk: 0.02 },
     services: { schoolSeats: 0, hospitalBeds: 0, clinicCapacity: 0, policeCapacity: 0, fireCapacity: 0, parkArea: 0, educationCoverage: 0, healthCoverage: 0, safetyCoverage: 0 },
     society: { crimeIndex: 0.08, wellbeing: 0.65, inequality: 0.25, unemploymentRate: 0, educationLevel: 0.55, healthIndex: 0.85, socialTrust: 0.6, migrationBalance: 0 },
+    markets: { demandIndex: 1, priceIndex: 1, resourceAvailability: 1, dailyConsumerDemandCents: 0, dailySalesCents: 0, importsCents: 0, exportsCents: 0 },
+    banking: { depositsCents: 0, loansCents: 0, annualInterestRate: 0.045, creditAvailableCents: 0, defaults: 0 },
+    resources: { electricityKwh: 0, waterM3: 0, foodTonnes: 0, constructionMaterialsTonnes: 0, fuelLitres: 0 },
     world: { regions: [{ id: "nearby-region", name: "Nearby Region", distanceKm: 35, fidelity: 0.8, population: 85000, economicIndex: 1 }, { id: "distant-region", name: "Distant Region", distanceKm: 420, fidelity: 0.35, population: 620000, economicIndex: 1.08 }, { id: "global-market", name: "Global Market", distanceKm: 5000, fidelity: 0.08, population: 8000000000, economicIndex: 1.12 }], importsCents: 0, exportsCents: 0, migrationPressure: 0.1 },
     events: [],
     history: [],
@@ -253,6 +256,19 @@ export function stepCitySystems(state, society, objects, date, random) {
     const businesses = society.businesses.filter((b) => b.operating);
     const employed = society.statistics.employed;
     const buildings = objects.length;
+    const consumerDemand = Math.round(population * 2200 * (0.7 + state.society.wellbeing * 0.6));
+    const businessSupply = businesses.reduce((sum, business) => sum + (business.inventory?.finishedGoods || 0), 0);
+    state.markets.dailyConsumerDemandCents = consumerDemand;
+    state.markets.dailySalesCents = businesses.reduce((sum, business) => sum + (business.revenueCents || 0), 0);
+    state.markets.demandIndex = clamp(consumerDemand / Math.max(1, businessSupply * 1000), 0.55, 1.8);
+    state.markets.priceIndex = clamp(1 + (state.markets.demandIndex - 1) * 0.22, 0.75, 1.6);
+    state.markets.resourceAvailability = clamp(0.7 + state.world.regions[0].economicIndex * 0.2 - state.environment.droughtIndex * 0.1, 0.3, 1.2);
+    state.banking.depositsCents = society.households.reduce((sum, household) => sum + Math.max(0, household.savingsCents || 0), 0);
+    state.banking.creditAvailableCents = Math.max(0, state.banking.depositsCents * 0.65);
+    state.resources.electricityKwh = Math.max(0, state.utilities.electricityCapacity - state.utilities.electricityDemand);
+    state.resources.waterM3 = Math.max(0, state.utilities.waterCapacity - state.utilities.waterDemand);
+    state.resources.foodTonnes = Math.max(0, population * 0.0008);
+    state.resources.constructionMaterialsTonnes = Math.max(0, state.land.parcels.length * 0.2);
     const households = society.households;
     state.housing.vacant = Math.max(0, state.housing.units - state.housing.occupied);
     state.transport.dailyTrips = Math.round(population * 2.6 + businesses.length * 8);
@@ -279,7 +295,9 @@ export function stepCitySystems(state, society, objects, date, random) {
     state.world.migrationPressure = clamp((state.society.wellbeing - 0.5) * 0.5 + (0.5 - state.world.regions[0].economicIndex) * 0.2, -0.5, 0.5);
     const tradeDemand = businesses.reduce((sum, business) => sum + Math.max(0, business.revenueCents || 0), 0);
     state.world.exportsCents += Math.round(tradeDemand * 0.08);
-    state.world.importsCents += Math.round((state.utilities.electricityDemand + state.utilities.waterDemand) * 35);
+    state.world.importsCents += Math.round((state.utilities.electricityDemand + state.utilities.waterDemand) * 35 + Math.max(0, consumerDemand - state.markets.dailySalesCents) * 0.2);
+    state.markets.exportsCents = state.world.exportsCents;
+    state.markets.importsCents = state.world.importsCents;
     for (const region of state.world.regions) {
       const distanceFactor = 1 / (1 + region.distanceKm / 250);
       region.economicIndex = clamp(region.economicIndex + (state.society.wellbeing - 0.5) * distanceFactor * 0.00001, 0.5, 2);
