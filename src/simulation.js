@@ -1,4 +1,11 @@
 const DAY_MS = 86_400_000;
+let occupationDefinitions = [];
+let industryDefinitions = [];
+
+export function configureSimulationCatalogs(catalogs) {
+  occupationDefinitions = Array.isArray(catalogs?.occupations) ? catalogs.occupations : [];
+  industryDefinitions = Array.isArray(catalogs?.industries) ? catalogs.industries : [];
+}
 
 export function createSimulationState() {
   return {
@@ -50,9 +57,12 @@ export function addFacilityToSimulation(state, facility, date) {
   }
   if (facility.type === "commercial" || facility.type === "industrial") {
     const id = state.nextBusinessId++;
+    const industry = industryDefinitions.find((item) => item.facilityType === facility.type);
     state.businesses.push({
       id, facilityObjectId: facility.id,
-      sector: facility.type, employees: [], capitalCents: facility.type === "industrial" ? 800000 : 400000,
+      sector: facility.type, employees: [],
+      targetEmployees: industry?.targetEmployees ?? (facility.type === "industrial" ? 5 : 3),
+      capitalCents: industry?.initialCapitalCents ?? (facility.type === "industrial" ? 800000 : 400000),
       revenueCents: 0, expensesCents: 0, profitCents: 0, operating: true,
       wageBillCents: 0, loanBalanceCents: 0, inventory: { rawMaterials: 100, finishedGoods: 20 }, outputPerDay: 0, priceCents: facility.type === "industrial" ? 18000 : 12000, createdAt: new Date(date).toISOString()
     });
@@ -63,7 +73,7 @@ export function addFacilityToSimulation(state, facility, date) {
 function assignJobs(state) {
   const vacancies = [];
   for (const business of state.businesses.filter((item) => item.operating)) {
-    const target = business.sector === "industrial" ? 5 : 3;
+    const target = business.targetEmployees ?? (business.sector === "industrial" ? 5 : 3);
     for (let slot = business.employees.length; slot < target; slot++) vacancies.push(business);
   }
   const jobseekers = state.people.filter((person) => person.alive && person.resident !== false && person.age >= 18 && person.age < 67 && !person.employerId);
@@ -71,8 +81,14 @@ function assignJobs(state) {
     if (!vacancies.length) break;
     const business = vacancies.shift();
     person.employerId = business.id;
-    person.occupationId = business.sector === "industrial" ? "production-worker" : "service-worker";
-    person.incomeCents = business.sector === "industrial" ? 320000 : 280000;
+    const occupation = occupationDefinitions.find((item) => item.sector === business.sector
+      && person.age >= (item.minimumAge ?? 18)
+      && person.age < (item.retirementAge ?? 67)
+      && (!item.education || item.education === "any" || person.education === item.education || person.education === "higher"));
+    if (!occupation && occupationDefinitions.length) continue;
+    const fallbackId = business.sector === "industrial" ? "production-worker" : "service-worker";
+    person.occupationId = occupation?.id || fallbackId;
+    person.incomeCents = occupation?.monthlyWageCents ?? (business.sector === "industrial" ? 320000 : 280000);
     business.employees.push(person.id);
   }
   state.statistics.employed = state.people.filter((person) => person.alive && person.resident !== false && person.employerId).length;
@@ -85,7 +101,9 @@ export function stepSimulationDay(state, date, citySystems = null) {
   for (const person of state.people) {
     if (!person.alive || person.resident === false) continue;
     person.age += 1 / 365.2425;
-    if (person.age >= 67 && person.employerId) {
+    const currentOccupation = occupationDefinitions.find((item) => item.id === person.occupationId);
+    const retirementAge = currentOccupation?.retirementAge ?? 67;
+    if (person.age >= retirementAge && person.employerId) {
       const employer = state.businesses.find((business) => business.id === person.employerId);
       if (employer) employer.employees = employer.employees.filter((id) => id !== person.id);
       person.employerId = null;
