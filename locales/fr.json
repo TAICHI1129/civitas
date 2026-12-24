@@ -134,5 +134,10 @@
   "platformServices": "Services publics",
   "platformLowTax": "Faibles impôts",
   "platformEnvironment": "Environnement",
-  "platformBudget": "Budget équilibré"
+  "platformBudget": "Budget équilibré",
+  "technologies": "Technologies",
+  "researchTechnology": "Rechercher une technologie",
+  "techTransit": "Transports publics",
+  "techRenewable": "Électricité renouvelable",
+  "research": "Rechercher"
 }
