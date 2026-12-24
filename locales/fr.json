@@ -129,5 +129,10 @@
   "viewInterior": "Voir l’intérieur",
   "closeInterior": "Fermer l’intérieur",
   "constructionStatus": "Construction",
-  "completed": "Terminé"
+  "completed": "Terminé",
+  "partyPlatform": "Programme du parti",
+  "platformServices": "Services publics",
+  "platformLowTax": "Faibles impôts",
+  "platformEnvironment": "Environnement",
+  "platformBudget": "Budget équilibré"
 }
