@@ -26,6 +26,7 @@ export function createSystemsState() {
       appropriations: { administration: 50000000, business: 100000000, roads: 150000000, water: 100000000, sanitation: 70000000, education: 150000000, health: 100000000, safety: 100000000, parks: 50000000, housing: 50000000, utilities: 110000000, contingency: 20000000 },
       accounts: []
     },
+    construction: [],
     land: { parcels: [], zoning: { residential: true, commercial: true, industrial: true, public: true, agricultural: true }, buildingRules: { maxHeight: 60, maxCoverage: 0.7, maxFloorAreaRatio: 3 }, ownership: "municipal-unassigned" },
     housing: { units: 0, occupied: 0, vacant: 0, homeless: 0, averageMonthlyRentCents: 95000, mortgageRate: 0.055, transactions: 0 },
     transport: { dailyTrips: 0, congestion: 0, roadCapacity: 0, transitCapacity: 0, transitRoutes: [], averageTravelTimeMinutes: 18, freightDemand: 0 },
@@ -37,7 +38,7 @@ export function createSystemsState() {
     society: { crimeIndex: 0.08, wellbeing: 0.65, inequality: 0.25, unemploymentRate: 0, educationLevel: 0.55, healthIndex: 0.85, socialTrust: 0.6, migrationBalance: 0 },
     markets: { demandIndex: 1, priceIndex: 1, resourceAvailability: 1, dailyConsumerDemandCents: 0, dailySalesCents: 0, importsCents: 0, exportsCents: 0 },
     banking: { depositsCents: 0, loansCents: 0, annualInterestRate: 0.045, creditAvailableCents: 0, defaults: 0 },
-    resources: { electricityKwh: 0, waterM3: 0, foodTonnes: 0, constructionMaterialsTonnes: 0, fuelLitres: 0 },
+    resources: { electricityKwh: 0, waterM3: 0, foodTonnes: 0, constructionMaterialsTonnes: 500, fuelLitres: 0 },
     world: { regions: [{ id: "nearby-region", name: "Nearby Region", distanceKm: 35, fidelity: 0.8, population: 85000, economicIndex: 1 }, { id: "distant-region", name: "Distant Region", distanceKm: 420, fidelity: 0.35, population: 620000, economicIndex: 1.08 }, { id: "global-market", name: "Global Market", distanceKm: 5000, fidelity: 0.08, population: 8000000000, economicIndex: 1.12 }], importsCents: 0, exportsCents: 0, migrationPressure: 0.1 },
     events: [],
     history: [],
@@ -166,45 +167,63 @@ export function setZoning(state, zone, enabled) {
 export function addCityFacility(state, object, definition) {
   const zone = definition.landUse || object.type;
   const units = Math.max(0, Math.floor(definition.residentialUnits || (object.type === "residential" ? 1 : 0)));
+  const cost = definition.constructionCostCents;
+  const durationDays = Math.max(2, Math.min(180, Math.ceil(cost / 3000000)));
   const parcel = {
     id: object.id, x: object.x, z: object.z,
     width: definition.size[0], depth: definition.size[2], zone,
     owner: object.type === "residential" ? "private" : object.type === "commercial" || object.type === "industrial" ? "corporate" : "municipality",
-    assessedValueCents: definition.constructionCostCents, objectType: object.type,
+    assessedValueCents: cost, objectType: object.type, status: "under-construction",
     electricitySupply: Number(definition.electricitySupply || 0),
     waterSupply: Number(definition.waterSupply || 0),
     sewageCapacity: Number(definition.sewageCapacity || 0),
     wasteCapacity: Number(definition.wasteCapacity || 0),
     serviceCapacity: Number(definition.capacity || 0),
-    residentialUnits: units
+    residentialUnits: units,
+    employment: Number(definition.employment || 0)
   };
   state.land.parcels.push(parcel);
-  state.housing.units += units;
-  if (object.type === "residential") {
+  state.construction.push({
+    objectId: object.id, durationDays, daysRemaining: durationDays, progress: 0,
+    requiredWorkers: Math.max(1, Math.ceil(cost / 12000000)),
+    requiredMaterialsTonnes: Math.max(2, definition.size[0] * definition.size[2] * 0.18 + definition.size[1] * 0.6),
+    materialsUsedTonnes: 0
+  });
+  state.history.push({ date: state.lastDate, type: "construction-started", objectId: object.id, durationDays, costCents: cost });
+}
+
+export function activateCityFacility(state, objectId) {
+  const parcel = state.land.parcels.find((item) => item.id === objectId);
+  if (!parcel || parcel.status === "completed") return false;
+  parcel.status = "completed";
+  const type = parcel.objectType;
+  state.housing.units += parcel.residentialUnits || 0;
+  if (type === "residential") {
     state.housing.occupied += 1;
     state.housing.vacant = Math.max(0, state.housing.units - state.housing.occupied);
   }
-  const staff = Number(definition.employment || 0);
-  state.transport.roadCapacity += object.type === "road" ? 1200 : 0;
-  state.transport.transitCapacity += object.type === "transit" ? 3000 : 0;
-  state.services.parkArea += object.type === "park" ? definition.size[0] * definition.size[2] : 0;
-  state.services.schoolSeats += object.type === "school" ? Number(definition.capacity || 300) : 0;
-  state.services.hospitalBeds += object.type === "hospital" ? Number(definition.capacity || 100) : 0;
-  state.services.clinicCapacity += object.type === "clinic" ? Number(definition.capacity || 80) : 0;
-  state.services.policeCapacity += object.type === "police" ? Number(definition.capacity || 100) : 0;
-  state.services.fireCapacity += object.type === "fire-station" ? Number(definition.capacity || 80) : 0;
+  state.transport.roadCapacity += type === "road" ? 1200 : 0;
+  state.transport.transitCapacity += type === "transit" ? 3000 : 0;
+  state.services.parkArea += type === "park" ? parcel.width * parcel.depth : 0;
+  if (type === "school") state.services.schoolSeats += parcel.serviceCapacity;
+  if (type === "hospital") state.services.hospitalBeds += parcel.serviceCapacity;
+  if (type === "clinic") state.services.clinicCapacity += parcel.serviceCapacity;
+  if (type === "police") state.services.policeCapacity += parcel.serviceCapacity;
+  if (type === "fire-station") state.services.fireCapacity += parcel.serviceCapacity;
   state.utilities.electricityCapacity += parcel.electricitySupply;
   state.utilities.waterCapacity += parcel.waterSupply;
   state.utilities.sewageCapacity += parcel.sewageCapacity;
   state.utilities.wasteCapacity += parcel.wasteCapacity;
-  state.history.push({ date: state.lastDate, type: "construction", objectId: object.id, landUse: zone, employment: staff });
+  state.history.push({ date: state.lastDate, type: "construction-completed", objectId });
+  return true;
 }
 
 export function removeCityFacility(state, objectId, society) {
   const parcel = state.land.parcels.find((item) => item.id === objectId);
   if (!parcel) return;
   state.land.parcels = state.land.parcels.filter((item) => item.id !== objectId);
-  if (parcel.objectType === "residential") {
+  state.construction = state.construction.filter((item) => item.objectId !== objectId);
+  if (parcel.status === "completed" && parcel.objectType === "residential") {
     state.housing.units = Math.max(0, state.housing.units - (parcel.residentialUnits || 1));
     const household = society?.households?.find((item) => item.homeObjectId === objectId);
     if (household) {
@@ -214,18 +233,18 @@ export function removeCityFacility(state, objectId, society) {
     }
     state.housing.vacant = Math.max(0, state.housing.units - state.housing.occupied);
   }
-  if (parcel.objectType === "road") state.transport.roadCapacity = Math.max(0, state.transport.roadCapacity - 1200);
-  if (parcel.objectType === "park") state.services.parkArea = Math.max(0, state.services.parkArea - parcel.width * parcel.depth);
-  if (parcel.objectType === "transit") state.transport.transitCapacity = Math.max(0, state.transport.transitCapacity - 3000);
-  state.utilities.electricityCapacity = Math.max(0, state.utilities.electricityCapacity - (parcel.electricitySupply || 0));
-  state.utilities.waterCapacity = Math.max(0, state.utilities.waterCapacity - (parcel.waterSupply || 0));
-  state.utilities.sewageCapacity = Math.max(0, state.utilities.sewageCapacity - (parcel.sewageCapacity || 0));
-  state.utilities.wasteCapacity = Math.max(0, state.utilities.wasteCapacity - (parcel.wasteCapacity || 0));
-  if (parcel.objectType === "school") state.services.schoolSeats = Math.max(0, state.services.schoolSeats - parcel.serviceCapacity);
-  if (parcel.objectType === "hospital") state.services.hospitalBeds = Math.max(0, state.services.hospitalBeds - parcel.serviceCapacity);
-  if (parcel.objectType === "clinic") state.services.clinicCapacity = Math.max(0, state.services.clinicCapacity - parcel.serviceCapacity);
-  if (parcel.objectType === "police") state.services.policeCapacity = Math.max(0, state.services.policeCapacity - parcel.serviceCapacity);
-  if (parcel.objectType === "fire-station") state.services.fireCapacity = Math.max(0, state.services.fireCapacity - parcel.serviceCapacity);
+  if (parcel.status === "completed" && parcel.objectType === "road") state.transport.roadCapacity = Math.max(0, state.transport.roadCapacity - 1200);
+  if (parcel.status === "completed" && parcel.objectType === "park") state.services.parkArea = Math.max(0, state.services.parkArea - parcel.width * parcel.depth);
+  if (parcel.status === "completed" && parcel.objectType === "transit") state.transport.transitCapacity = Math.max(0, state.transport.transitCapacity - 3000);
+  if (parcel.status === "completed") state.utilities.electricityCapacity = Math.max(0, state.utilities.electricityCapacity - (parcel.electricitySupply || 0));
+  if (parcel.status === "completed") state.utilities.waterCapacity = Math.max(0, state.utilities.waterCapacity - (parcel.waterSupply || 0));
+  if (parcel.status === "completed") state.utilities.sewageCapacity = Math.max(0, state.utilities.sewageCapacity - (parcel.sewageCapacity || 0));
+  if (parcel.status === "completed") state.utilities.wasteCapacity = Math.max(0, state.utilities.wasteCapacity - (parcel.wasteCapacity || 0));
+  if (parcel.status === "completed" && parcel.objectType === "school") state.services.schoolSeats = Math.max(0, state.services.schoolSeats - parcel.serviceCapacity);
+  if (parcel.status === "completed" && parcel.objectType === "hospital") state.services.hospitalBeds = Math.max(0, state.services.hospitalBeds - parcel.serviceCapacity);
+  if (parcel.status === "completed" && parcel.objectType === "clinic") state.services.clinicCapacity = Math.max(0, state.services.clinicCapacity - parcel.serviceCapacity);
+  if (parcel.status === "completed" && parcel.objectType === "police") state.services.policeCapacity = Math.max(0, state.services.policeCapacity - parcel.serviceCapacity);
+  if (parcel.status === "completed" && parcel.objectType === "fire-station") state.services.fireCapacity = Math.max(0, state.services.fireCapacity - parcel.serviceCapacity);
 }
 
 function weatherStep(state, date, random) {
@@ -330,6 +349,22 @@ export function stepCitySystems(state, society, objects, date, random) {
   for (let n = 0; n < Math.min(days, 366); n++) {
     const d = new Date(previous.getTime() + (n + 1) * DAY).toISOString();
     weatherStep(state, d, random);
+    const completedFacilities = [];
+    const activeConstruction = state.construction;
+    const availableWorkers = Math.max(1, Math.floor((state.world.regions[0]?.population || 85000) * 0.00008) + Math.floor(society.statistics.unemployed * 0.15));
+    const totalWorkersNeeded = activeConstruction.reduce((sum, item) => sum + item.requiredWorkers, 0);
+    const workerFactor = totalWorkersNeeded > 0 ? Math.min(1, availableWorkers / totalWorkersNeeded) : 1;
+    for (const project of activeConstruction) {
+      const materialPerDay = project.requiredMaterialsTonnes / project.durationDays;
+      if (state.resources.constructionMaterialsTonnes < materialPerDay) continue;
+      state.resources.constructionMaterialsTonnes -= materialPerDay;
+      project.materialsUsedTonnes += materialPerDay;
+      project.daysRemaining = Math.max(0, project.daysRemaining - workerFactor);
+      project.progress = clamp(1 - project.daysRemaining / project.durationDays, 0, 1);
+      if (project.daysRemaining <= 0) completedFacilities.push(project.objectId);
+    }
+    state.construction = state.construction.filter((project) => project.daysRemaining > 0);
+    for (const objectId of completedFacilities) activateCityFacility(state, objectId);
     const population = society.people.filter((p) => p.alive && p.resident !== false).length;
     const businesses = society.businesses.filter((b) => b.operating);
     const employed = society.statistics.employed;
@@ -347,7 +382,7 @@ export function stepCitySystems(state, society, objects, date, random) {
     state.resources.electricityKwh = Math.max(0, state.utilities.electricityCapacity - state.utilities.electricityDemand);
     state.resources.waterM3 = Math.max(0, state.utilities.waterCapacity - state.utilities.waterDemand);
     state.resources.foodTonnes = Math.max(0, population * 0.0008);
-    state.resources.constructionMaterialsTonnes = Math.max(0, state.land.parcels.length * 0.2);
+    state.resources.constructionMaterialsTonnes = Math.min(500, state.resources.constructionMaterialsTonnes + 0.8);
     const households = society.households;
     state.housing.vacant = Math.max(0, state.housing.units - state.housing.occupied);
     const housingDemandRatio = population / Math.max(1, state.housing.units * 2.2);
@@ -495,6 +530,7 @@ export function stepCitySystems(state, society, objects, date, random) {
     if (state.finance.accounts.length > 2000) state.finance.accounts.splice(0, state.finance.accounts.length - 2000);
   }
   state.lastDate = current.toISOString();
+  return state.constructionCompleted ?? [];
 }
 
 export function getSystemsSummary(state) {
