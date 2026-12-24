@@ -424,8 +424,8 @@ function renderInspector() {
 function demolishSelected() {
   const index = city.objects.findIndex((item) => item.id === selectedObjectId);
   if (index < 0) return;
+  removeCityFacility(citySystems, city.objects[index].id, society);
   removeFacilityFromSimulation(society, city.objects[index].id);
-  removeCityFacility(citySystems, city.objects[index].id);
   scene.remove(city.objects[index].mesh);
   city.objects[index].mesh.geometry.dispose();
   city.objects[index].mesh.material.dispose();
