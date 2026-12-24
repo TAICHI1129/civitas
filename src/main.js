@@ -777,7 +777,7 @@ function restoreCity(data) {
     for (const object of city.objects) {
       addCityFacility(citySystems, object, definitions[object.type]);
       activateCityFacility(citySystems, object.id);
-      if (!data.society) addFacilityToSimulation(society, { id: object.id, type: object.type }, simulationDate);
+      if (!data.society) addFacilityToSimulation(society, { id: object.id, type: object.type, employment: definitions[object.type].employment }, simulationDate);
     }
   }
   selectedObjectId = null;
@@ -846,7 +846,7 @@ function simulationLoop() {
         const object = city.objects.find((entry) => entry.id === objectId);
         if (object) {
           setConstructionAppearance(object.mesh, false);
-          addFacilityToSimulation(society, { id: object.id, type: object.type }, simulationDate);
+          addFacilityToSimulation(society, { id: object.id, type: object.type, employment: definitions[object.type].employment }, simulationDate);
         }
       }
       if (completed.length && city.objects.some((object) => object.id === selectedObjectId)) renderInspector();
