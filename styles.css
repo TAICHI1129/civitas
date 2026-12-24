@@ -5,4 +5,17 @@
 @media(max-width:760px){.workspace{height:auto;min-height:calc(100vh - 66px);grid-template-columns:1fr}.sidebar{max-height:none;overflow:visible}.viewport-shell{height:65vh;min-height:430px;order:-1}.topbar{height:auto;min-height:66px;flex-wrap:wrap;padding:12px}.top-actions{flex-wrap:wrap}.save-status{display:none}}
 
 .snap-toggle{display:flex;align-items:center;gap:7px;margin:8px 0;color:var(--muted);font-size:11px}.snap-toggle input{accent-color:var(--accent)}
-\n.advanced-panel .sim-row strong{font-variant-numeric:tabular-nums}.advanced-panel{border-top:1px solid var(--line)}\n
+
+.advanced-panel .sim-row strong{font-variant-numeric:tabular-nums}.advanced-panel{border-top:1px solid var(--line)}
+
+
+/* Usability improvements */
+.panel-heading{cursor:pointer;user-select:none;min-height:28px}
+.panel-heading:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+.panel-heading:after{content:"▾";font-size:12px;color:var(--muted);margin-left:auto;padding-left:8px;transition:transform .15s ease}
+.panel.collapsed>.panel-heading:after{transform:rotate(-90deg)}
+.panel.collapsed>:not(.panel-heading){display:none}
+.tool-button{min-height:64px;padding:8px 5px;line-height:1.35}
+.tool-button.active{box-shadow:inset 0 0 0 1px var(--accent)}
+.tool-note{background:#202e37;border-left:2px solid var(--accent);padding:9px 10px;border-radius:2px;font-size:11px;line-height:1.55}
+@media(max-width:760px){.sidebar{grid-template-columns:1fr}.simulation-panel,.municipal-panel,.world-panel,.advanced-panel{grid-column:1}.tool-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
