@@ -125,5 +125,7 @@
   "welfareRecipients": "Beneficiarios de asistencia",
   "monthlyRent": "Alquiler mensual medio",
   "travelTime": "Tiempo medio de viaje",
-  "temperature": "Temperatura"
+  "temperature": "Temperatura",
+  "viewInterior": "Ver interior",
+  "closeInterior": "Cerrar interior"
 }
