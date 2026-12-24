@@ -151,5 +151,6 @@
   "referenda": "Referenda",
   "noOrdinances": "No active ordinances",
   "mortgageRate": "Mortgage interest rate (%)",
-  "rotateObject": "Rotate 90°"
+  "rotateObject": "Rotate 90°",
+  "parcelSnap": "Snap to 10 m parcels"
 }
