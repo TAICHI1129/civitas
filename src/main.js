@@ -454,6 +454,16 @@ function updatePopulationDisplay() {
   $("#wellbeing-value").textContent = Math.round(summary.wellbeing * 100) + "%";
   $("#homeless-value").textContent = citySystems.housing.homeless.toLocaleString(language);
   $("#alert-value").textContent = summary.activeAlerts.toLocaleString(language);
+  const utilityPercent = (capacity, demand) => demand <= 0 ? 100 : Math.round(Math.min(1, capacity / demand) * 100);
+  $("#electricity-value").textContent = utilityPercent(citySystems.utilities.electricityCapacity, citySystems.utilities.electricityDemand) + "%";
+  $("#water-value").textContent = utilityPercent(citySystems.utilities.waterCapacity, citySystems.utilities.waterDemand) + "%";
+  $("#education-value").textContent = Math.round(citySystems.services.educationCoverage * 100) + "%";
+  $("#health-value").textContent = Math.round(citySystems.services.healthCoverage * 100) + "%";
+  $("#crime-value").textContent = Math.round(citySystems.society.crimeIndex * 100) + "%";
+  $("#unemployment-value").textContent = Math.round(citySystems.society.unemploymentRate * 100) + "%";
+  $("#ecosystem-value").textContent = Math.round(citySystems.environment.ecosystemHealth * 100) + "%";
+  $("#council-value").textContent = citySystems.government.council.length + " / " + citySystems.government.parties.length;
+  $("#regions-value").textContent = citySystems.world.regions.length.toLocaleString(language);
 }
 
 function openDatabase() {
