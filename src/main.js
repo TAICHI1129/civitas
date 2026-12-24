@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState, removeFacilityFromSimulation, nextSimulationRandom, configureSimulationCatalogs } from "./simulation.js";
-import { createSystemsState, validateSystemsState, authorizeConstruction, addCityFacility, activateCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent, proposeAnnualBudget, voteOnBudget, configureCityCatalogs, initializeCityCatalogState, researchTechnology, setPolicy, submitPetition, requestJudicialReview } from "./city-systems.js";
+import { createSystemsState, validateSystemsState, authorizeConstruction, authorizePrivateConstruction, addCityFacility, activateCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent, proposeAnnualBudget, voteOnBudget, configureCityCatalogs, initializeCityCatalogState, researchTechnology, setPolicy, submitPetition, requestJudicialReview } from "./city-systems.js";
 
 const APP_VERSION = 1;
 const DB_NAME = "civitas-local";
@@ -496,9 +496,12 @@ function placeObject(type, x, z) {
     const elevations = corners.map(([cx,cz]) => terrainHeight(cx,cz));
     if (Math.max(...elevations) - Math.min(...elevations) > 3.5) { showToast(t("toastTerrainSteep")); return; }
   }
-  const authorization = authorizeConstruction(citySystems, definition.constructionCostCents, department);
+  const municipalFacilities = ["road", "park", "school", "hospital", "clinic", "police", "fire-station", "power-plant", "solar-farm", "waterworks", "sewage-plant", "waste-facility", "transit"];
+  const authorization = municipalFacilities.includes(type)
+    ? authorizeConstruction(citySystems, definition.constructionCostCents, department)
+    : authorizePrivateConstruction(citySystems, definition.constructionCostCents, type);
   if (!authorization.ok) {
-    showToast(authorization.reason === "insufficient-treasury" ? t("toastFundsInsufficient") : t("toastAppropriationExceeded"));
+    showToast(authorization.reason === "insufficient-private-capital" ? t("toastPrivateCapitalInsufficient") : authorization.reason === "insufficient-treasury" ? t("toastFundsInsufficient") : t("toastAppropriationExceeded"));
     return;
   }
   const y = terrainHeight(x, z) + height / 2;
@@ -690,6 +693,7 @@ function updatePopulationDisplay() {
   $("#employment-value").textContent = society.statistics.employed.toLocaleString(language);
   const summary = getSystemsSummary(citySystems);
   $("#treasury-value").textContent = money(summary.treasuryCents);
+  $("#private-capital-value").textContent = money(citySystems.privateCapitalCents);
   $("#budget-value").textContent = money(summary.budgetCents);
   $("#congestion-value").textContent = Math.round(summary.congestion * 100) + "%";
   $("#air-value").textContent = Math.round(summary.airQuality * 100) + "%";
