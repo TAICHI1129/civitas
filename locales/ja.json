@@ -120,5 +120,10 @@
   "scheduleEvent": "イベントを予定",
   "budgetProposal": "年間予算案（$）",
   "propose": "提案",
-  "councilVote": "議会で採決"
+  "councilVote": "議会で採決",
+  "courtCases": "係属中の裁判件数",
+  "welfareRecipients": "福祉受給者",
+  "monthlyRent": "平均月額家賃",
+  "travelTime": "平均移動時間",
+  "temperature": "気温"
 }
