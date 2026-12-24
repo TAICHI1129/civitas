@@ -367,6 +367,23 @@ function setTool(tool) {
 }
 
 
+
+function setConstructionAppearance(mesh, underConstruction) {
+  mesh.traverse((node) => {
+    if (!node.material) return;
+    const materials = Array.isArray(node.material) ? node.material : [node.material];
+    for (const material of materials) {
+      if (material.color) {
+        material.userData.baseColor ??= material.color.getHex();
+        material.color.setHex(underConstruction ? 0x9aa4a2 : material.userData.baseColor);
+      }
+      material.transparent = underConstruction;
+      material.opacity = underConstruction ? 0.62 : 1;
+      material.needsUpdate = true;
+    }
+  });
+}
+
 function addVisualDetails(parent, type, definition) {
   const [width, height, depth] = definition.size;
   const add = (geometry, color, x, y, z) => {
@@ -457,6 +474,7 @@ function placeObject(type, x, z) {
   const id = crypto.randomUUID ? crypto.randomUUID() : `obj-${Date.now()}-${Math.random().toString(16).slice(2)}`;
   mesh.userData.objectId = id;
   addVisualDetails(mesh, type, definition);
+  setConstructionAppearance(mesh, true);
   scene.add(mesh);
   const item = { id, type, x, y, z, rotation: 0, mesh };
   city.objects.push(item);
@@ -734,6 +752,7 @@ function restoreCity(data) {
     );
     mesh.userData.objectId = object.id;
     addVisualDetails(mesh, object.type, definition);
+    setConstructionAppearance(mesh, citySystems.construction.some((entry) => entry.objectId === object.id));
     mesh.position.set(object.x, object.y, object.z);
     mesh.rotation.y = Number(object.rotation) || 0;
     mesh.castShadow = object.type !== "road" && object.type !== "park";
@@ -813,7 +832,10 @@ function simulationLoop() {
       const completed = stepCitySystems(citySystems, society, city.objects, simulationDate, () => nextSimulationRandom(society));
       for (const objectId of completed) {
         const object = city.objects.find((entry) => entry.id === objectId);
-        if (object) addFacilityToSimulation(society, { id: object.id, type: object.type }, simulationDate);
+        if (object) {
+          setConstructionAppearance(object.mesh, false);
+          addFacilityToSimulation(society, { id: object.id, type: object.type }, simulationDate);
+        }
       }
       if (completed.length && city.objects.some((object) => object.id === selectedObjectId)) renderInspector();
       updatePopulationDisplay();
