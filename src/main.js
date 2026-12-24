@@ -357,7 +357,7 @@ function onViewportPointerUp(event) {
 }
 
 function setTool(tool) {
-  if (interiorView && tool !== "select") closeInteriorView();
+  if (interiorView && tool !== "select") { closeInteriorView(); renderInspector(); }
   activeTool = tool;
   document.querySelectorAll(".tool-button").forEach((button) => {
     button.classList.toggle("active", button.dataset.tool === tool);
