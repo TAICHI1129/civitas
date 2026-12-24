@@ -129,5 +129,10 @@
   "viewInterior": "内部を見る",
   "closeInterior": "内部表示を閉じる",
   "constructionStatus": "建設状況",
-  "completed": "完成"
+  "completed": "完成",
+  "partyPlatform": "政党の政策",
+  "platformServices": "公共サービス",
+  "platformLowTax": "低税率",
+  "platformEnvironment": "環境",
+  "platformBudget": "均衡財政"
 }
