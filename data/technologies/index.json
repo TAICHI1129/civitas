@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "technologies": [
+    { "id": "basic-construction", "category": "construction", "prerequisites": [] },
+    { "id": "public-transit", "category": "transport", "prerequisites": ["basic-construction"] },
+    { "id": "renewable-electricity", "category": "energy", "prerequisites": ["basic-construction"] }
+  ]
+}
