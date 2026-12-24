@@ -143,5 +143,11 @@
   "buildingSafety": "Código de seguridad de edificios",
   "solarFarm": "Parque solar",
   "researchTransitFirst": "Investiga el transporte público antes de construir instalaciones de transporte.",
-  "researchRenewableFirst": "Investiga la electricidad renovable antes de construir parques solares."
+  "researchRenewableFirst": "Investiga la electricidad renovable antes de construir parques solares.",
+  "petitionTitle": "Petición ciudadana",
+  "submitPetition": "Enviar petición",
+  "judicialReview": "Solicitar revisión judicial",
+  "review": "Revisar",
+  "referenda": "Referendos",
+  "noOrdinances": "No hay ordenanzas activas"
 }
