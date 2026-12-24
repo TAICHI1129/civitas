@@ -61,7 +61,7 @@ function assignJobs(state) {
   const vacancies = [];
   for (const business of state.businesses.filter((item) => item.operating)) {
     const target = business.sector === "industrial" ? 5 : 3;
-    while (business.employees.length < target) vacancies.push(business);
+    for (let slot = business.employees.length; slot < target; slot++) vacancies.push(business);
   }
   const jobseekers = state.people.filter((person) => person.alive && person.age >= 18 && person.age < 67 && !person.employerId);
   for (const person of jobseekers) {
