@@ -56,7 +56,8 @@ export function authorizeConstruction(state, costCents, department = "roads") {
   const f = state.finance;
   const available = Math.min(f.treasuryCents - f.committedCents, f.annualBudgetCents - f.spentThisYearCents - f.committedCents);
   const appropriation = f.appropriations[department] ?? f.appropriations.contingency ?? 0;
-  const remaining = appropriation - (f.spentByDepartment?.[department] || 0);
+  const reservedForDepartment = state.events.filter((event) => event.type === "public-project" && event.department === department).reduce((sum, event) => sum + event.amountCents, 0);
+  const remaining = appropriation - (f.spentByDepartment?.[department] || 0) - reservedForDepartment;
   if (costCents > available) return { ok: false, reason: "insufficient-treasury", availableCents: available };
   if (costCents > remaining && department !== "contingency") return { ok: false, reason: "appropriation-limit", availableCents: Math.min(available, Math.max(0, remaining)) };
   f.treasuryCents -= costCents;
@@ -71,7 +72,8 @@ export function commitProject(state, project) {
   const amount = Math.round(project.amountCents);
   if (!Number.isSafeInteger(amount) || amount <= 0) return false;
   const department = project.department || "roads";
-  const remaining = (state.finance.appropriations[department] || 0) - (state.finance.spentByDepartment?.[department] || 0);
+  const reservedForDepartment = state.events.filter((event) => event.type === "public-project" && event.department === department).reduce((sum, event) => sum + event.amountCents, 0);
+  const remaining = (state.finance.appropriations[department] || 0) - (state.finance.spentByDepartment?.[department] || 0) - reservedForDepartment;
   if (state.finance.treasuryCents - state.finance.committedCents < amount || state.finance.annualBudgetCents - state.finance.spentThisYearCents - state.finance.committedCents < amount || amount > remaining) return false;
   state.finance.committedCents += amount;
   state.events.push({ id: "project-" + state.nextId++, type: "public-project", title: project.title, department: project.department || "roads", amountCents: amount, daysRemaining: Math.max(1, Math.round(project.durationDays || 30)), progress: 0 });
@@ -141,15 +143,19 @@ export function addCityFacility(state, object, definition) {
   state.history.push({ date: state.lastDate, type: "construction", objectId: object.id, landUse: zone, employment: staff });
 }
 
-export function removeCityFacility(state, objectId) {
+export function removeCityFacility(state, objectId, society) {
   const parcel = state.land.parcels.find((item) => item.id === objectId);
   if (!parcel) return;
   state.land.parcels = state.land.parcels.filter((item) => item.id !== objectId);
   if (parcel.objectType === "residential") {
-    state.housing.units = Math.max(0, state.housing.units - 1);
-    state.housing.occupied = Math.max(0, state.housing.occupied - 1);
+    state.housing.units = Math.max(0, state.housing.units - (parcel.residentialUnits || 1));
+    const household = society?.households?.find((item) => item.homeObjectId === objectId);
+    if (household) {
+      state.housing.occupied = Math.max(0, state.housing.occupied - 1);
+      const displaced = household.members.map((id) => society.people.find((person) => person.id === id)).filter((person) => person?.alive).length;
+      state.housing.homeless += displaced;
+    }
     state.housing.vacant = Math.max(0, state.housing.units - state.housing.occupied);
-    state.housing.homeless += 1;
   }
   if (parcel.objectType === "road") state.transport.roadCapacity = Math.max(0, state.transport.roadCapacity - 1200);
   if (parcel.objectType === "park") state.services.parkArea = Math.max(0, state.services.parkArea - parcel.width * parcel.depth);
@@ -271,7 +277,7 @@ export function stepCitySystems(state, society, objects, date, random) {
           household.homeObjectId = availableHome.id;
           state.housing.occupied++;
           state.housing.vacant = Math.max(0, state.housing.units - state.housing.occupied);
-          state.housing.homeless = Math.max(0, state.housing.homeless - 1);
+          state.housing.homeless = Math.max(0, state.housing.homeless - members.length);
           state.housing.transactions++;
         }
       }
