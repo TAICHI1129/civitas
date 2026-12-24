@@ -13,5 +13,7 @@
   "landUse": "public",
   "employment": 3,
   "waterSupply": 5000,
-  "icon": "◉"
+  "icon": "◉",
+  "funding": "public",
+  "department": "utilities"
 }
