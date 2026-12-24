@@ -21,6 +21,14 @@ export function createSimulationState() {
   };
 }
 
+function monthlyMortgagePayment(balanceCents, annualRate = 0.055, months = 360) {
+  if (balanceCents <= 0) return 0;
+  const monthlyRate = annualRate / 12;
+  if (monthlyRate <= 0) return balanceCents / months;
+  const factor = Math.pow(1 + monthlyRate, months);
+  return Math.round(balanceCents * monthlyRate * factor / (factor - 1));
+}
+
 function random(state) {
   state.randomSeed = (state.randomSeed ?? 918273) >>> 0;
   state.randomSeed = (1664525 * state.randomSeed + 1013904223) >>> 0;
@@ -47,7 +55,13 @@ export function addFacilityToSimulation(state, facility, date) {
   if (facility.type === "residential") {
     const householdId = state.nextHouseholdId++;
     const size = 1 + Math.floor(random(state) * 3);
-    const household = { id: householdId, members: [], homeObjectId: facility.id, incomeCents: 0, savingsCents: 0, formedAt: new Date(date).toISOString() };
+    const owner = random(state) < 0.3;
+    const household = {
+      id: householdId, members: [], homeObjectId: facility.id, incomeCents: 0,
+      savingsCents: 0, tenure: owner ? "owner" : "renter",
+      mortgageBalanceCents: owner ? Math.round((facility.constructionCostCents || 12000000) * 0.7) : 0,
+      formedAt: new Date(date).toISOString()
+    };
     for (let i = 0; i < size; i++) {
       const age = i === 0 ? 22 + Math.floor(random(state) * 45) : Math.floor(random(state) * 70);
       const person = makePerson(state, householdId, age, date);
@@ -140,7 +154,16 @@ export function stepSimulationDay(state, date, citySystems = null) {
       state.statistics.births++;
     }
     household.incomeCents = members.reduce((sum, person) => sum + (person.alive ? person.incomeCents : 0), 0);
-    household.savingsCents = Math.max(0, household.savingsCents + Math.round(household.incomeCents / 30.4369 * 0.4) - Math.round((citySystems?.housing?.averageMonthlyRentCents ?? 95000) / 30.4369) + Math.round(household.savingsCents * 0.04 / 365.2425));
+    const annualMortgageRate = citySystems?.housing?.mortgageRate ?? 0.055;
+    const monthlyHousingCost = household.tenure === "owner"
+      ? monthlyMortgagePayment(household.mortgageBalanceCents || 0, annualMortgageRate)
+      : (citySystems?.housing?.averageMonthlyRentCents ?? 95000);
+    if (household.tenure === "owner" && household.mortgageBalanceCents > 0) {
+      const dailyInterest = Math.round(household.mortgageBalanceCents * annualMortgageRate / 365.2425);
+      const dailyPayment = Math.round(monthlyHousingCost / 30.4369);
+      household.mortgageBalanceCents = Math.max(0, household.mortgageBalanceCents - Math.max(0, dailyPayment - dailyInterest));
+    }
+    household.savingsCents = Math.max(0, household.savingsCents + Math.round(household.incomeCents / 30.4369 * 0.4) - Math.round(monthlyHousingCost / 30.4369) + Math.round(household.savingsCents * 0.04 / 365.2425));
   }
 
 
@@ -186,7 +209,7 @@ export function stepSimulationDay(state, date, citySystems = null) {
       const availableHome = citySystems.land.parcels.find((parcel) => parcel.objectType === "residential" && !occupiedHomes.has(parcel.id));
       if (!availableHome) break;
       const householdId = state.nextHouseholdId++;
-      const household = { id: householdId, members: [], homeObjectId: availableHome.id, incomeCents: 0, savingsCents: Math.round(random(state) * 80000), formedAt: new Date(date).toISOString(), migration: "in" };
+      const household = { id: householdId, members: [], homeObjectId: availableHome.id, incomeCents: 0, savingsCents: Math.round(random(state) * 80000), tenure: "renter", mortgageBalanceCents: 0, formedAt: new Date(date).toISOString(), migration: "in" };
       const size = 1 + Math.floor(random(state) * 2);
       for (let j = 0; j < size; j++) {
         const person = makePerson(state, householdId, 18 + Math.floor(random(state) * 38), date);
@@ -296,6 +319,7 @@ export function validateSimulationState(state) {
     throw new Error("Invalid simulation state");
   }
   state.publicEmployers ??= [];
+  for (const household of state.households) { household.tenure ??= "renter"; household.mortgageBalanceCents ??= 0; }
   state.economy = {
     treasuryCents: 0, annualRevenueCents: 0, annualExpenseCents: 0, lastAccountingYear: 2026,
     ...(state.economy || {})
