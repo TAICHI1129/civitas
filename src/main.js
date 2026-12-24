@@ -670,6 +670,7 @@ function updatePopulationDisplay() {
   $("#unemployment-value").textContent = Math.round(citySystems.society.unemploymentRate * 100) + "%";
   $("#ecosystem-value").textContent = Math.round(citySystems.environment.ecosystemHealth * 100) + "%";
   $("#council-value").textContent = citySystems.government.council.length + " / " + citySystems.government.parties.length;
+  $("#technology-value").textContent = citySystems.technologies.length.toLocaleString(language);
   $("#regions-value").textContent = citySystems.world.regions.length.toLocaleString(language);
   $("#court-value").textContent = citySystems.justice.casesPending.toLocaleString(language);
   $("#welfare-value").textContent = citySystems.welfare.recipients.toLocaleString(language);
@@ -990,6 +991,13 @@ function bindMunicipalControls() {
     $("#project-title").value = "";
     markDirty(true);
     showToast("Public works project authorized.");
+  });
+  $("#research-tech").addEventListener("click", () => {
+    const id = $("#technology-select").value;
+    if (!researchTechnology(citySystems, id)) return showToast("Technology prerequisites or research funding are unavailable.");
+    markDirty(true);
+    updatePopulationDisplay();
+    showToast("Technology researched.");
   });
   $("#create-party").addEventListener("click", () => {
     const name = $("#party-name").value.trim();
