@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState, removeFacilityFromSimulation, nextSimulationRandom, configureSimulationCatalogs } from "./simulation.js";
-import { createSystemsState, validateSystemsState, authorizeConstruction, addCityFacility, activateCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent, proposeAnnualBudget, voteOnBudget, configureCityCatalogs } from "./city-systems.js";
+import { createSystemsState, validateSystemsState, authorizeConstruction, addCityFacility, activateCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent, proposeAnnualBudget, voteOnBudget, configureCityCatalogs, initializeCityCatalogState, researchTechnology } from "./city-systems.js";
 
 const APP_VERSION = 1;
 const DB_NAME = "civitas-local";
@@ -83,6 +83,7 @@ async function loadSimulationCatalogs() {
     resources: catalogs[2].resources, technologies: catalogs[3].technologies,
     policies: catalogs[4].policies, events: catalogs[5].events
   });
+  initializeCityCatalogState(citySystems);
 }
 
 async function loadLocale(code) {
