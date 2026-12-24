@@ -1,0 +1,15 @@
+{
+  "id": "park",
+  "labelKey": "park",
+  "category": "public_space",
+  "color": 6593392,
+  "constructionCostCents": 3000000,
+  "size": [
+    8,
+    0.18,
+    8
+  ],
+  "height": 0.18,
+  "landUse": "public",
+  "employment": []
+}
