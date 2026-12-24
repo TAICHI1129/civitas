@@ -54,7 +54,7 @@ export function validateSystemsState(state) {
 export function authorizeConstruction(state, costCents, department = "roads") {
   if (!Number.isSafeInteger(costCents) || costCents < 0) return { ok: false, reason: "invalid-cost" };
   const f = state.finance;
-  const available = f.treasuryCents - f.committedCents;
+  const available = Math.min(f.treasuryCents - f.committedCents, f.annualBudgetCents - f.spentThisYearCents - f.committedCents);
   const appropriation = f.appropriations[department] ?? f.appropriations.contingency ?? 0;
   const remaining = appropriation - (f.spentByDepartment?.[department] || 0);
   if (costCents > available) return { ok: false, reason: "insufficient-treasury", availableCents: available };
@@ -72,13 +72,8 @@ export function commitProject(state, project) {
   if (!Number.isSafeInteger(amount) || amount <= 0) return false;
   const department = project.department || "roads";
   const remaining = (state.finance.appropriations[department] || 0) - (state.finance.spentByDepartment?.[department] || 0);
-  if (state.finance.treasuryCents - state.finance.committedCents < amount || amount > remaining) return false;
-  state.finance.treasuryCents -= amount;
+  if (state.finance.treasuryCents - state.finance.committedCents < amount || state.finance.annualBudgetCents - state.finance.spentThisYearCents - state.finance.committedCents < amount || amount > remaining) return false;
   state.finance.committedCents += amount;
-  state.finance.spentThisYearCents += amount;
-  state.finance.spentByDepartment ??= {};
-  state.finance.spentByDepartment[department] = (state.finance.spentByDepartment[department] || 0) + amount;
-  state.finance.accounts.push({ date: state.lastDate, type: "capital-project", department, amountCents: -amount });
   state.events.push({ id: "project-" + state.nextId++, type: "public-project", title: project.title, department: project.department || "roads", amountCents: amount, daysRemaining: Math.max(1, Math.round(project.durationDays || 30)), progress: 0 });
   return true;
 }
@@ -111,33 +106,24 @@ export function setZoning(state, zone, enabled) {
 
 export function addCityFacility(state, object, definition) {
   const zone = definition.landUse || object.type;
-  const parcel = { id: object.id, x: object.x, z: object.z, width: definition.size[0], depth: definition.size[2], zone, owner: object.type === "residential" ? "private" : object.type === "commercial" || object.type === "industrial" ? "corporate" : "municipality", assessedValueCents: definition.constructionCostCents, objectType: object.type, electricitySupply: Number(definition.electricitySupply || 0), waterSupply: Number(definition.waterSupply || 0), sewageCapacity: Number(definition.sewageCapacity || 0), wasteCapacity: Number(definition.wasteCapacity || 0), serviceCapacity: Number(definition.capacity || 0), residentialUnits: units };
-  state.land.parcels.push(parcel);
   const units = Math.max(0, Math.floor(definition.residentialUnits || (object.type === "residential" ? 1 : 0)));
+  const parcel = {
+    id: object.id, x: object.x, z: object.z,
+    width: definition.size[0], depth: definition.size[2], zone,
+    owner: object.type === "residential" ? "private" : object.type === "commercial" || object.type === "industrial" ? "corporate" : "municipality",
+    assessedValueCents: definition.constructionCostCents, objectType: object.type,
+    electricitySupply: Number(definition.electricitySupply || 0),
+    waterSupply: Number(definition.waterSupply || 0),
+    sewageCapacity: Number(definition.sewageCapacity || 0),
+    wasteCapacity: Number(definition.wasteCapacity || 0),
+    serviceCapacity: Number(definition.capacity || 0),
+    residentialUnits: units
+  };
+  state.land.parcels.push(parcel);
   state.housing.units += units;
   if (object.type === "residential") {
     state.housing.occupied += 1;
     state.housing.vacant = Math.max(0, state.housing.units - state.housing.occupied);
-    for (const household of households) {
-      const members = household.members.map((id) => society.people.find((person) => person.id === id)).filter((person) => person?.alive);
-      if (!household.homeObjectId && state.housing.vacant > 0) {
-        const availableHome = state.land.parcels.find((parcel) => parcel.objectType === "residential" && !households.some((other) => other.homeObjectId === parcel.id));
-        if (availableHome) { household.homeObjectId = availableHome.id; state.housing.occupied++; state.housing.homeless = Math.max(0, state.housing.homeless - 1); state.housing.transactions++; }
-      }
-      if (household.homeObjectId) {
-        if (household.savingsCents === 0 && household.incomeCents < state.housing.averageMonthlyRentCents) {
-          household.homeObjectId = null;
-          state.housing.occupied = Math.max(0, state.housing.occupied - 1);
-          state.housing.homeless += 1;
-        }
-      }
-      for (const person of members) {
-        const healthChange = (state.society.healthIndex - 0.7) * 0.0005 - (person.age > 70 ? 0.00008 : 0);
-        person.health = clamp((person.health ?? 0.8) + healthChange, 0.05, 1);
-        if (person.age >= 6 && person.age < 18 && state.services.educationCoverage > 0.3) person.education = "school";
-        if (person.age >= 18 && person.education === "school") person.education = "secondary";
-      }
-    }
   }
   const staff = Number(definition.employment || 0);
   state.transport.roadCapacity += object.type === "road" ? 1200 : 0;
@@ -148,10 +134,10 @@ export function addCityFacility(state, object, definition) {
   state.services.clinicCapacity += object.type === "clinic" ? Number(definition.capacity || 80) : 0;
   state.services.policeCapacity += object.type === "police" ? Number(definition.capacity || 100) : 0;
   state.services.fireCapacity += object.type === "fire-station" ? Number(definition.capacity || 80) : 0;
-  state.utilities.electricityCapacity += Number(definition.electricitySupply || 0);
-  state.utilities.waterCapacity += Number(definition.waterSupply || 0);
-  state.utilities.sewageCapacity += Number(definition.sewageCapacity || 0);
-  state.utilities.wasteCapacity += Number(definition.wasteCapacity || 0);
+  state.utilities.electricityCapacity += parcel.electricitySupply;
+  state.utilities.waterCapacity += parcel.waterSupply;
+  state.utilities.sewageCapacity += parcel.sewageCapacity;
+  state.utilities.wasteCapacity += parcel.wasteCapacity;
   state.history.push({ date: state.lastDate, type: "construction", objectId: object.id, landUse: zone, employment: staff });
 }
 
@@ -277,6 +263,30 @@ export function stepCitySystems(state, society, objects, date, random) {
     state.resources.constructionMaterialsTonnes = Math.max(0, state.land.parcels.length * 0.2);
     const households = society.households;
     state.housing.vacant = Math.max(0, state.housing.units - state.housing.occupied);
+    for (const household of households) {
+      const members = household.members.map((id) => society.people.find((person) => person.id === id)).filter((person) => person?.alive);
+      if (!household.homeObjectId && state.housing.vacant > 0) {
+        const availableHome = state.land.parcels.find((parcel) => parcel.objectType === "residential" && !households.some((other) => other.homeObjectId === parcel.id));
+        if (availableHome) {
+          household.homeObjectId = availableHome.id;
+          state.housing.occupied++;
+          state.housing.vacant = Math.max(0, state.housing.units - state.housing.occupied);
+          state.housing.homeless = Math.max(0, state.housing.homeless - 1);
+          state.housing.transactions++;
+        }
+      }
+      if (household.homeObjectId && household.savingsCents === 0 && household.incomeCents < state.housing.averageMonthlyRentCents) {
+        household.homeObjectId = null;
+        state.housing.occupied = Math.max(0, state.housing.occupied - 1);
+        state.housing.homeless++;
+      }
+      for (const person of members) {
+        const healthChange = (state.society.healthIndex - 0.7) * 0.0005 - (person.age > 70 ? 0.00008 : 0);
+        person.health = clamp((person.health ?? 0.8) + healthChange, 0.05, 1);
+        if (person.age >= 6 && person.age < 18 && state.services.educationCoverage > 0.3) person.education = "school";
+        if (person.age >= 18 && person.education === "school") person.education = "secondary";
+      }
+    }
     state.transport.dailyTrips = Math.round(population * 2.6 + businesses.length * 8);
     state.transport.congestion = clamp(state.transport.dailyTrips / Math.max(1, state.transport.roadCapacity + state.transport.transitCapacity), 0, 1);
     state.transport.averageTravelTimeMinutes = 12 + state.transport.congestion * 65;
@@ -286,8 +296,8 @@ export function stepCitySystems(state, society, objects, date, random) {
     state.utilities.sewageDemand = state.utilities.waterDemand * 0.82;
     state.utilities.wasteGenerated = population * 0.0014 + businesses.length * 0.08;
     state.utilities.outages = (state.utilities.electricityCapacity && state.utilities.electricityDemand > state.utilities.electricityCapacity) ? 1 : 0;
-    const utilityDeficit = (state.utilities.electricityDemand > state.utilities.electricityCapacity ? 0.18 : 0) + (state.utilities.waterDemand > state.utilities.waterCapacity ? 0.15 : 0);
-    state.environment.pollution = clamp(0.015 + businesses.length * 0.001 + state.transport.dailyTrips * 0.000002, 0, 1);
+    const utilityDeficit = (state.utilities.electricityDemand > state.utilities.electricityCapacity ? 0.18 : 0) + (state.utilities.waterDemand > state.utilities.waterCapacity ? 0.15 : 0) + (state.utilities.sewageDemand > state.utilities.sewageCapacity ? 0.06 : 0) + (state.utilities.wasteGenerated > state.utilities.wasteCapacity ? 0.05 : 0);
+    state.environment.pollution = clamp(0.015 + businesses.length * 0.001 + state.transport.dailyTrips * 0.000002 - state.services.parkArea * 0.000001, 0, 1);
     state.environment.airQuality = clamp(1 - state.environment.pollution - state.transport.congestion * 0.12, 0.05, 1);
     state.services.educationCoverage = clamp(state.services.schoolSeats / Math.max(1, population * 0.18), 0, 1);
     state.services.healthCoverage = clamp((state.services.hospitalBeds * 5 + state.services.clinicCapacity) / Math.max(1, population), 0, 1);
@@ -305,6 +315,7 @@ export function stepCitySystems(state, society, objects, date, random) {
     state.markets.exportsCents = state.world.exportsCents;
     state.markets.importsCents = state.world.importsCents;
     for (const region of state.world.regions) {
+      region.population = Math.round(region.population * (1 + 0.0012 / 365.2425));
       const distanceFactor = 1 / (1 + region.distanceKm / 250);
       region.economicIndex = clamp(region.economicIndex + (state.society.wellbeing - 0.5) * distanceFactor * 0.00001, 0.5, 2);
       region.fidelity = 1 / (1 + region.distanceKm / 180);
@@ -319,7 +330,9 @@ export function stepCitySystems(state, society, objects, date, random) {
       state.finance.treasuryCents += revenue;
       state.finance.revenueThisYearCents += revenue;
     }
-    if (upkeep <= state.finance.treasuryCents) {
+    const adminRemaining = (state.finance.appropriations.administration || 0) - (state.finance.spentByDepartment?.administration || 0);
+    const annualRemaining = state.finance.annualBudgetCents - state.finance.spentThisYearCents - state.finance.committedCents;
+    if (upkeep <= state.finance.treasuryCents - state.finance.committedCents && upkeep <= adminRemaining && upkeep <= annualRemaining) {
       state.finance.treasuryCents -= upkeep;
       state.finance.spentThisYearCents += upkeep;
       state.finance.spentByDepartment ??= {};
@@ -332,7 +345,14 @@ export function stepCitySystems(state, society, objects, date, random) {
       if (event.type === "public-project" && event.daysRemaining > 0) {
         event.daysRemaining--;
         event.progress = clamp(1 - event.daysRemaining / Math.max(1, event.durationDays || 30), 0, 1);
-        if (event.daysRemaining === 0) state.finance.committedCents = Math.max(0, state.finance.committedCents - event.amountCents);
+        if (event.daysRemaining === 0) {
+          state.finance.committedCents = Math.max(0, state.finance.committedCents - event.amountCents);
+          state.finance.treasuryCents = Math.max(0, state.finance.treasuryCents - event.amountCents);
+          state.finance.spentThisYearCents += event.amountCents;
+          state.finance.spentByDepartment ??= {};
+          state.finance.spentByDepartment[event.department] = (state.finance.spentByDepartment[event.department] || 0) + event.amountCents;
+          state.finance.accounts.push({ date: d, type: "project-completion", department: event.department, amountCents: -event.amountCents });
+        }
       }
     }
     state.events = state.events.filter((event) => event.type !== "public-project" || event.daysRemaining > 0);
