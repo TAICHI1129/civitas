@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "industries": [
+    { "id": "commercial-services", "facilityType": "commercial", "initialCapitalCents": 400000, "targetEmployees": 3 },
+    { "id": "manufacturing", "facilityType": "industrial", "initialCapitalCents": 800000, "targetEmployees": 5 }
+  ]
+}
