@@ -1,0 +1,17 @@
+{
+  "id": "waterworks",
+  "labelKey": "waterworks",
+  "category": "utility",
+  "color": 6737151,
+  "constructionCostCents": 85000000,
+  "size": [
+    9,
+    3,
+    9
+  ],
+  "height": 3,
+  "landUse": "public",
+  "employment": 18,
+  "waterSupply": 5000,
+  "icon": "◉"
+}
