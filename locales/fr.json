@@ -208,5 +208,10 @@
   "greenSpace": "Espaces verts par habitant",
   "roadConnectivity": "Connectivité routière",
   "expectedTurnout": "Participation électorale prévue",
-  "socialCohesion": "Cohésion sociale"
+  "socialCohesion": "Cohésion sociale",
+  "assetCondition": "État moyen des actifs",
+  "maintenanceBacklog": "Maintenance en attente",
+  "maintenanceCost": "Estimation annuelle de maintenance",
+  "policeResponse": "Délai estimé de réponse de la police",
+  "fireResponse": "Délai estimé de réponse des pompiers"
 }
