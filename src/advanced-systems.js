@@ -313,7 +313,7 @@ function updateEmergencyResponse(state, society, citySystems) {
   const fire = citySystems.services.fireCapacity || 0;
   const incidents = citySystems.justice?.casesPending || 0;
   state.emergency.policeResponseMinutes = clamp(6 + population / Math.max(1, police * 8) + incidents * 0.15, 4, 90);
-  const fireRisk = citySystems.environment.pollution + citySystems.environment.droughtIndex * 0.4;
+  const fireRisk = (citySystems.environment.pollution || 0) + (citySystems.environment.droughtIndex || 0) * 0.4;
   state.emergency.fireResponseMinutes = clamp(7 + population / Math.max(1, fire * 10) + fireRisk * 12, 4, 90);
   state.emergency.unmetDemand = Math.max(0, Math.ceil(incidents - police * 0.5) + Math.ceil(fireRisk * population * 0.002 - fire));
 }
