@@ -47,5 +47,6 @@
   "toolCommercial": "Haz clic en el terreno para construir un comercio.",
   "toolIndustrial": "Haz clic en el terreno para construir una industria.",
   "toolRoad": "Haz clic en el terreno para colocar una carretera.",
-  "toolPark": "Haz clic en el terreno para crear un parque."
+  "toolPark": "Haz clic en el terreno para crear un parque.",
+  "placeFacility": "Coloca {facility} en el terreno."
 }
