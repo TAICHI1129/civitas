@@ -1,0 +1,570 @@
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const APP_VERSION = 1;
+const DB_NAME = "civitas-local";
+const DB_STORE = "cities";
+const CITY_KEY = "current";
+const translations = {};
+const supportedLanguages = ["en", "es", "fr", "ja"];
+let language = "en";
+let locale = {};
+let scene, camera, renderer, controls, terrain;
+let activeTool = "select";
+let selectedObjectId = null;
+let dirtyRevision = 0;
+let savedRevision = 0;
+let saveInProgress = false;
+let simulationRunning = false;
+let simulationSpeed = 1;
+let simulationDate = new Date("2026-01-01T00:00:00Z");
+let lastTick = performance.now();
+let db;
+let toastTimer;
+
+const city = {
+  schemaVersion: APP_VERSION,
+  name: "New",
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+  simulation: { date: "2026-01-01T00:00:00.000Z", running: false, speed: 1 },
+  objects: []
+};
+
+const definitions = {
+  residential: { label: "Residential", color: 0xc6a77b, cost: 120000, size: [5, 5, 5], height: 5 },
+  commercial: { label: "Commercial", color: 0x78a9a1, cost: 185000, size: [5, 7, 5], height: 7 },
+  industrial: { label: "Industrial", color: 0x8797a7, cost: 260000, size: [8, 5, 7], height: 5 },
+  road: { label: "Road", color: 0x424d55, cost: 12000, size: [4, 0.12, 10], height: 0.12 },
+  park: { label: "Park", color: 0x648b70, cost: 30000, size: [8, 0.18, 8], height: 0.18 }
+};
+
+const $ = (selector) => document.querySelector(selector);
+const t = (key) => locale[key] ?? translations.en?.[key] ?? key;
+const money = (cents) => "$" + (cents / 100).toLocaleString(language, { maximumFractionDigits: 2 });
+
+async function loadLocale(code) {
+  const response = await fetch(new URL(`../locales/${code}.json`, import.meta.url));
+  if (!response.ok) throw new Error(`Could not load locale: ${code}`);
+  translations[code] = await response.json();
+  locale = translations[code];
+  language = code;
+  document.documentElement.lang = code;
+  document.querySelectorAll("[data-i18n]").forEach((node) => {
+    const key = node.dataset.i18n;
+    if (locale[key]) node.textContent = locale[key];
+  });
+  $("#save-button").textContent = t("save");
+  $("#export-button").textContent = t("export");
+  $("#pause-button").textContent = simulationRunning ? t("running") : t("paused");
+  $("#tool-note").textContent = toolHint(activeTool);
+  renderInspector();
+}
+
+function toolHint(tool) {
+  const keys = {
+    select: "selectHint",
+    residential: "toolResidential",
+    commercial: "toolCommercial",
+    industrial: "toolIndustrial",
+    road: "toolRoad",
+    park: "toolPark"
+  };
+  return t(keys[tool] || "selectHint");
+}
+
+function initScene() {
+  const host = $("#viewport");
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x18252d);
+  scene.fog = new THREE.Fog(0x18252d, 95, 230);
+
+  camera = new THREE.PerspectiveCamera(45, 1, 0.1, 500);
+  camera.position.set(48, 42, 52);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  host.appendChild(renderer.domElement);
+
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 0, 0);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+  controls.maxPolarAngle = Math.PI * 0.48;
+  controls.minDistance = 12;
+  controls.maxDistance = 150;
+  controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
+  controls.mouseButtons.MIDDLE = THREE.MOUSE.DOLLY;
+  controls.mouseButtons.RIGHT = THREE.MOUSE.PAN;
+
+  scene.add(new THREE.HemisphereLight(0xc8dce5, 0x52604e, 2.0));
+  const sun = new THREE.DirectionalLight(0xffe5bd, 2.1);
+  sun.position.set(-35, 65, 30);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -70;
+  sun.shadow.camera.right = 70;
+  sun.shadow.camera.top = 70;
+  sun.shadow.camera.bottom = -70;
+  scene.add(sun);
+
+  const groundGeometry = new THREE.PlaneGeometry(200, 200, 100, 100);
+  groundGeometry.rotateX(-Math.PI / 2);
+  const positions = groundGeometry.attributes.position;
+  for (let i = 0; i < positions.count; i++) {
+    const x = positions.getX(i);
+    const z = positions.getZ(i);
+    const hills = Math.sin(x * 0.045) * Math.cos(z * 0.035) * 1.7
+      + Math.sin((x + z) * 0.018) * 2.2
+      + Math.cos(z * 0.075) * 0.45;
+    positions.setY(i, hills);
+  }
+  groundGeometry.computeVertexNormals();
+  const groundMaterial = new THREE.MeshStandardMaterial({ color: 0x60796b, roughness: 1 });
+  terrain = new THREE.Mesh(groundGeometry, groundMaterial);
+  terrain.receiveShadow = true;
+  terrain.name = "terrain";
+  scene.add(terrain);
+
+  const grid = new THREE.GridHelper(200, 80, 0x9aaf9f, 0x7f978b);
+  grid.position.y = 0.06;
+  grid.material.transparent = true;
+  grid.material.opacity = 0.16;
+  scene.add(grid);
+
+  const water = new THREE.Mesh(
+    new THREE.PlaneGeometry(200, 200),
+    new THREE.MeshStandardMaterial({ color: 0x537b8b, transparent: true, opacity: 0.16, roughness: 0.3 })
+  );
+  water.rotation.x = -Math.PI / 2;
+  water.position.set(0, -5.5, 0);
+  scene.add(water);
+
+  renderer.domElement.addEventListener("pointerdown", onViewportPointerDown);
+  renderer.domElement.addEventListener("pointermove", onViewportPointerMove);
+  window.addEventListener("resize", resizeRenderer);
+  resizeRenderer();
+  animate();
+}
+
+function resizeRenderer() {
+  if (!renderer) return;
+  const host = $("#viewport");
+  const width = host.clientWidth;
+  const height = host.clientHeight;
+  if (!width || !height) return;
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(width, height, false);
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls?.update();
+  renderer?.render(scene, camera);
+}
+
+function terrainHeight(x, z) {
+  return Math.sin(x * 0.045) * Math.cos(z * 0.035) * 1.7
+    + Math.sin((x + z) * 0.018) * 2.2
+    + Math.cos(z * 0.075) * 0.45;
+}
+
+function pointerIntersection(event) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  const pointer = new THREE.Vector2(
+    ((event.clientX - rect.left) / rect.width) * 2 - 1,
+    -((event.clientY - rect.top) / rect.height) * 2 + 1
+  );
+  const raycaster = new THREE.Raycaster();
+  raycaster.setFromCamera(pointer, camera);
+  return raycaster;
+}
+
+function onViewportPointerMove(event) {
+  const raycaster = pointerIntersection(event);
+  const hit = raycaster.intersectObject(terrain, false)[0];
+  if (hit) $("#coordinates").textContent = `X: ${hit.point.x.toFixed(1)} · Z: ${hit.point.z.toFixed(1)}`;
+}
+
+function onViewportPointerDown(event) {
+  if (event.button !== 0) return;
+  const raycaster = pointerIntersection(event);
+  const objectMeshes = city.objects.map((item) => item.mesh).filter(Boolean);
+  const objectHit = raycaster.intersectObjects(objectMeshes, false)[0];
+  if (activeTool === "select") {
+    if (objectHit) {
+      selectedObjectId = objectHit.object.userData.objectId;
+      renderInspector();
+    } else {
+      selectedObjectId = null;
+      renderInspector();
+    }
+    return;
+  }
+  const hit = raycaster.intersectObject(terrain, false)[0];
+  if (!hit) return;
+  placeObject(activeTool, hit.point.x, hit.point.z);
+}
+
+function setTool(tool) {
+  activeTool = tool;
+  document.querySelectorAll(".tool-button").forEach((button) => {
+    button.classList.toggle("active", button.dataset.tool === tool);
+  });
+  $("#tool-note").textContent = toolHint(tool);
+  renderer.domElement.style.cursor = tool === "select" ? "default" : "crosshair";
+}
+
+function placeObject(type, x, z) {
+  const definition = definitions[type];
+  if (!definition) return;
+  const [width, height, depth] = definition.size;
+  const y = terrainHeight(x, z) + height / 2;
+  const geometry = new THREE.BoxGeometry(width, height, depth);
+  const material = new THREE.MeshStandardMaterial({
+    color: definition.color,
+    roughness: type === "road" ? 0.95 : 0.78,
+    metalness: 0.03
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = type !== "road" && type !== "park";
+  mesh.receiveShadow = true;
+  const id = crypto.randomUUID ? crypto.randomUUID() : `obj-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  mesh.userData.objectId = id;
+  scene.add(mesh);
+  const item = { id, type, x, y, z, rotation: 0, mesh };
+  city.objects.push(item);
+  selectedObjectId = id;
+  updateObjectCount();
+  renderInspector();
+  markDirty(true);
+  showToast(t("placed"));
+}
+
+function renderInspector() {
+  const host = $("#inspector-content");
+  const item = city.objects.find((object) => object.id === selectedObjectId);
+  if (!item) {
+    host.className = "empty-state";
+    host.textContent = t("nothingSelected");
+    return;
+  }
+  host.className = "";
+  const definition = definitions[item.type];
+  host.innerHTML = "";
+  const rows = [
+    [t("object"), item.id.slice(0, 8)],
+    [t("type"), t(item.type)],
+    [t("position"), `${item.x.toFixed(1)}, ${item.z.toFixed(1)}`],
+    [t("constructionCost"), money(definition.cost)]
+  ];
+  for (const [label, value] of rows) {
+    const row = document.createElement("div");
+    row.className = "inspector-row";
+    const left = document.createElement("span");
+    const right = document.createElement("strong");
+    left.textContent = label;
+    right.textContent = value;
+    row.append(left, right);
+    host.appendChild(row);
+  }
+  const remove = document.createElement("button");
+  remove.className = "delete-button";
+  remove.type = "button";
+  remove.textContent = t("delete");
+  remove.addEventListener("click", demolishSelected);
+  host.appendChild(remove);
+}
+
+function demolishSelected() {
+  const index = city.objects.findIndex((item) => item.id === selectedObjectId);
+  if (index < 0) return;
+  scene.remove(city.objects[index].mesh);
+  city.objects[index].mesh.geometry.dispose();
+  city.objects[index].mesh.material.dispose();
+  city.objects.splice(index, 1);
+  selectedObjectId = null;
+  updateObjectCount();
+  renderInspector();
+  markDirty(true);
+  showToast(t("deleted"));
+}
+
+function updateObjectCount() {
+  $("#object-count").textContent = `${city.objects.length} ${t("objects")}`;
+}
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) {
+      reject(new Error("IndexedDB is unavailable"));
+      return;
+    }
+    const request = indexedDB.open(DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains(DB_STORE)) database.createObjectStore(DB_STORE);
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function databaseWrite(snapshot) {
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(DB_STORE, "readwrite");
+    transaction.objectStore(DB_STORE).put(snapshot, CITY_KEY);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+function databaseRead() {
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(DB_STORE, "readonly");
+    const request = transaction.objectStore(DB_STORE).get(CITY_KEY);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function snapshotCity() {
+  return {
+    schemaVersion: APP_VERSION,
+    name: city.name,
+    createdAt: city.createdAt,
+    updatedAt: new Date().toISOString(),
+    simulation: {
+      date: simulationDate.toISOString(),
+      running: simulationRunning,
+      speed: simulationSpeed
+    },
+    objects: city.objects.map(({ id, type, x, y, z, rotation }) => ({ id, type, x, y, z, rotation }))
+  };
+}
+
+function restoreCity(data) {
+  if (!data || data.schemaVersion !== APP_VERSION || !Array.isArray(data.objects) || !data.simulation) {
+    throw new Error("Unsupported save schema");
+  }
+  for (const object of data.objects) {
+    if (!object || typeof object.id !== "string" || !definitions[object.type]
+      || ![object.x, object.y, object.z].every(Number.isFinite)) {
+      throw new Error("Invalid object in save");
+    }
+  }
+  for (const item of [...city.objects]) {
+    scene.remove(item.mesh);
+    item.mesh.geometry.dispose();
+    item.mesh.material.dispose();
+  }
+  city.objects = [];
+  city.name = typeof data.name === "string" ? data.name : "New";
+  city.createdAt = data.createdAt || new Date().toISOString();
+  simulationDate = new Date(data.simulation.date);
+  if (Number.isNaN(simulationDate.getTime())) simulationDate = new Date("2026-01-01T00:00:00Z");
+  simulationRunning = false;
+  simulationSpeed = [1, 2, 5, 10].includes(data.simulation.speed) ? data.simulation.speed : 1;
+  $("#city-name").value = city.name;
+  $("#speed-select").value = String(simulationSpeed);
+  $("#pause-button").textContent = t("paused");
+  for (const object of data.objects) {
+    const definition = definitions[object.type];
+    const [width, height, depth] = definition.size;
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(width, height, depth),
+      new THREE.MeshStandardMaterial({ color: definition.color, roughness: 0.8 })
+    );
+    mesh.position.set(object.x, object.y, object.z);
+    mesh.rotation.y = Number(object.rotation) || 0;
+    mesh.castShadow = object.type !== "road" && object.type !== "park";
+    mesh.receiveShadow = true;
+    mesh.userData.objectId = object.id;
+    scene.add(mesh);
+    city.objects.push({ ...object, mesh });
+  }
+  selectedObjectId = null;
+  updateObjectCount();
+  renderInspector();
+  updateClockDisplay();
+}
+
+async function saveCity(manual = false) {
+  if (saveInProgress) return;
+  saveInProgress = true;
+  const revisionAtStart = dirtyRevision;
+  $("#save-status").textContent = t("saving");
+  const snapshot = snapshotCity();
+  try {
+    await databaseWrite(snapshot);
+    savedRevision = revisionAtStart;
+    if (dirtyRevision === revisionAtStart) {
+      $("#save-status").textContent = t("saved");
+    } else {
+      $("#save-status").textContent = t("notSaved");
+    }
+    if (manual) showToast(t("saved"));
+  } catch (error) {
+    console.error(error);
+    $("#save-status").textContent = t("saveError");
+    if (manual) showToast(t("saveError"));
+  } finally {
+    saveInProgress = false;
+    if (dirtyRevision !== savedRevision && !manual) {
+      // A change made during the write remains dirty and will be saved on the next cycle.
+    }
+  }
+}
+
+function markDirty(urgent = false) {
+  dirtyRevision++;
+  $("#save-status").textContent = t("notSaved");
+  if (urgent) saveCity(false);
+}
+
+function updateClockDisplay() {
+  $("#date-value").textContent = simulationDate.toISOString().slice(0, 10);
+  $("#pause-button").textContent = simulationRunning ? t("running") : t("paused");
+}
+
+function simulationLoop() {
+  const now = performance.now();
+  const elapsed = Math.min((now - lastTick) / 1000, 5);
+  lastTick = now;
+  if (simulationRunning) {
+    // One simulation day per real hour: 24 simulation seconds per real second.
+    simulationDate = new Date(simulationDate.getTime() + elapsed * 24 * simulationSpeed * 1000);
+    updateClockDisplay();
+  }
+  requestAnimationFrame(simulationLoop);
+}
+
+function showToast(message) {
+  const toast = $("#toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2100);
+}
+
+function exportSave() {
+  const data = snapshotCity();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  const safeName = city.name.replace(/[^a-z0-9-]+/gi, "-").replace(/^-|-$/g, "") || "city";
+  anchor.href = url;
+  anchor.download = `civitas-${safeName}-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
+  anchor.click();
+  URL.revokeObjectURL(url);
+  showToast(t("exported"));
+}
+
+async function importSave(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    if (!window.confirm(t("importConfirm"))) return;
+    restoreCity(data);
+    markDirty(true);
+    showToast(t("imported"));
+  } catch (error) {
+    console.error(error);
+    showToast(t("invalidFile"));
+  }
+}
+
+function bindUI() {
+  document.querySelectorAll(".tool-button").forEach((button) => {
+    button.addEventListener("click", () => setTool(button.dataset.tool));
+  });
+  $("#save-button").addEventListener("click", () => saveCity(true));
+  $("#export-button").addEventListener("click", exportSave);
+  $("#import-input").addEventListener("change", (event) => {
+    const file = event.target.files?.[0];
+    if (file) importSave(file);
+    event.target.value = "";
+  });
+  $("#language-select").addEventListener("change", async (event) => {
+    const code = supportedLanguages.includes(event.target.value) ? event.target.value : "en";
+    localStorage.setItem("civitas-language", code);
+    await loadLocale(code);
+  });
+  $("#city-name").addEventListener("change", (event) => {
+    const value = event.target.value.trim();
+    if (!/^[A-Za-z][A-Za-z0-9' -]{0,47}$/.test(value)) {
+      event.target.value = city.name;
+      showToast(t("nameRequired"));
+      return;
+    }
+    city.name = value;
+    markDirty(true);
+  });
+  $("#pause-button").addEventListener("click", () => {
+    simulationRunning = !simulationRunning;
+    lastTick = performance.now();
+    updateClockDisplay();
+    markDirty(true);
+  });
+  $("#speed-select").addEventListener("change", (event) => {
+    simulationSpeed = Number(event.target.value);
+    markDirty(true);
+  });
+  window.addEventListener("beforeunload", (event) => {
+    if (dirtyRevision !== savedRevision) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" && dirtyRevision !== savedRevision) saveCity(false);
+  });
+}
+
+async function init() {
+  initScene();
+  bindUI();
+  const preferred = (navigator.language || "en").slice(0, 2).toLowerCase();
+  const storedLanguage = localStorage.getItem("civitas-language");
+  const initialLanguage = supportedLanguages.includes(storedLanguage)
+    ? storedLanguage
+    : (supportedLanguages.includes(preferred) ? preferred : "en");
+  $("#language-select").value = initialLanguage;
+  try {
+    await loadLocale(initialLanguage);
+  } catch (error) {
+    console.error(error);
+    await loadLocale("en");
+  }
+  try {
+    db = await openDatabase();
+    const saved = await databaseRead();
+    if (saved) {
+      restoreCity(saved);
+      dirtyRevision = 0;
+      savedRevision = 0;
+      $("#save-status").textContent = t("saved");
+    }
+  } catch (error) {
+    console.error("Local database unavailable:", error);
+    $("#save-status").textContent = t("saveError");
+    $("#save-button").disabled = true;
+    $("#save-button").title = "IndexedDB is unavailable in this browser context.";
+  }
+  updateObjectCount();
+  updateClockDisplay();
+  setInterval(() => {
+    if (db && dirtyRevision !== savedRevision) saveCity(false);
+  }, 5 * 60 * 1000);
+  simulationLoop();
+}
+
+init().catch((error) => {
+  console.error(error);
+  $("#viewport").textContent = "Civitas could not initialize. Check that WebGL is enabled and the Three.js CDN is reachable.";
+});
