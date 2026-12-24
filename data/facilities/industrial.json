@@ -12,5 +12,7 @@
   "height": 5,
   "landUse": "industrial",
   "employment": [],
-  "icon": "▥"
+  "icon": "▥",
+  "funding": "private",
+  "industryId": "manufacturing"
 }
