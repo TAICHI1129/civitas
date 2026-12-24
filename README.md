@@ -59,7 +59,7 @@ Three.js and OrbitControls are loaded from jsDelivr. Google Fonts are loaded sep
 - Jurisdictional authority checks for taxation, land use, and local ordinances.
 
 ### Transport, utilities, services, and environment
-- Road-network connectivity, traffic demand, congestion, travel-time estimates, and transit capacity.
+- Individual sampled commuter vehicles with shortest-path routing across connected road segments, building-to-road access distance, disconnected-trip detection, congestion delay, traffic demand, and transit capacity.
 - Electricity, water, sewage, and waste demand and capacity.
 - Schools, hospitals, clinics, police, fire services, parks, education coverage, healthcare coverage, and safety coverage.
 - Weather, temperature, precipitation, humidity, wind, soil moisture, groundwater, river flow, water quality, air quality, vegetation, ecosystem health, drought, flooding, landslide risk, and seismic alerts.
@@ -112,7 +112,7 @@ npm test
 
 Civitas is still under active development. Several systems are currently simplified models and are not empirically calibrated forecasts. In particular:
 
-- The transport system estimates connectivity and congestion; it does not yet simulate every vehicle, pedestrian, route choice, or timetable.
+- The transport system routes a bounded sample of commuter vehicles over the road graph. It does not yet simulate every resident as a moving agent, pedestrian pathfinding, lane-level traffic interactions, public-transit timetables, or signal control.
 - Utility networks are represented by facility capacity and citywide demand rather than a complete physical pipe, cable, and substation graph.
 - Housing ownership, mortgages, rent contracts, and property transactions are not yet a full market.
 - Production chains, detailed inventories, labor contracts, and banking products remain simplified.
