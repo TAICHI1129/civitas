@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState, removeFacilityFromSimulation, nextSimulationRandom, configureSimulationCatalogs } from "./simulation.js";
-import { createSystemsState, validateSystemsState, authorizeConstruction, addCityFacility, activateCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent, proposeAnnualBudget, voteOnBudget, configureCityCatalogs, initializeCityCatalogState, researchTechnology } from "./city-systems.js";
+import { createSystemsState, validateSystemsState, authorizeConstruction, addCityFacility, activateCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent, proposeAnnualBudget, voteOnBudget, configureCityCatalogs, initializeCityCatalogState, researchTechnology, setPolicy } from "./city-systems.js";
 
 const APP_VERSION = 1;
 const DB_NAME = "civitas-local";
@@ -991,6 +991,12 @@ function bindMunicipalControls() {
     $("#project-title").value = "";
     markDirty(true);
     showToast("Public works project authorized.");
+  });
+  const safetyPolicy = $("#policy-building-safety");
+  safetyPolicy.checked = citySystems.policies.find((item) => item.id === "building-safety-code")?.enabled !== false;
+  safetyPolicy.addEventListener("change", () => {
+    setPolicy(citySystems, "building-safety-code", safetyPolicy.checked);
+    markDirty(true);
   });
   $("#research-tech").addEventListener("click", () => {
     const id = $("#technology-select").value;
