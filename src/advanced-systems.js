@@ -138,6 +138,7 @@ function updateHealth(state, society, citySystems, date, random) {
       condition.daysRemaining--;
       if (condition.daysRemaining <= 0) {
         condition.status = "recovered";
+        remember(person, "recovery", date, "Recovered from illness");
         person.health = clamp((person.health || 0.8) + 0.035, 0.05, 1);
         recoveries++;
       } else if (condition.severity > 0.75 && random() < 0.025) admissions++;
@@ -147,6 +148,7 @@ function updateHealth(state, society, citySystems, date, random) {
     const vulnerability = 1 + Math.max(0, 0.7 - (person.health || 0.8)) * 2 + (person.age > 65 ? 0.8 : 0);
     if (random() < exposure * vulnerability * (1 - state.health.vaccinationCoverage * 0.45)) {
       condition.status = "active";
+      remember(person, "illness", date, "Became ill");
       condition.daysRemaining = 5 + Math.floor(random() * 10);
       condition.severity = clamp((1 - (person.health || 0.8)) * 0.7 + random() * 0.5, 0.05, 1);
       newCases++;
@@ -170,6 +172,7 @@ function updateEducation(state, society, date, random) {
       person.educationProgress = clamp((person.educationProgress || 0) + 1 / 4383, 0, 1);
       if (person.educationProgress >= 1 && person.education !== "higher") {
         person.education = "secondary";
+        remember(person, "graduation", date, "Completed secondary education");
         graduates++;
       }
       if (random() < 0.000003 && person.educationProgress < 0.8) {
@@ -178,6 +181,7 @@ function updateEducation(state, society, date, random) {
       }
     } else if (person.age >= 18 && person.age < 25 && person.education === "secondary" && random() < 0.000025) {
       person.education = "higher";
+      remember(person, "graduation", date, "Completed higher education");
       person.educationProgress = 1;
       graduates++;
     }
@@ -324,6 +328,8 @@ export function stepAdvancedSystems(state, society, citySystems, facilities, dat
   updateMobility(state, society, citySystems, facilities, random);
   updateUrbanEnvironment(state, society, citySystems, facilities);
   updateNetworks(state, citySystems, facilities);
+  updateAssetCondition(state, facilities);
+  updateEmergencyResponse(state, society, citySystems);
   updateCivicParticipation(state, society, citySystems);
   state.history.push({ date: stamp, population: society.people.filter((p)=>p.alive&&p.resident!==false).length,
     relationships: state.relationships.length, activeCases: state.health.activeCases,
