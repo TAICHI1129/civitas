@@ -99,6 +99,7 @@
           <div class="sim-row"><span data-i18n="technologies">Technologies</span><strong id="technology-value">1</strong></div>
           <div class="sim-row"><span data-i18n="worldRegions">External regions</span><strong id="regions-value">3</strong></div>
           <div class="sim-row"><span data-i18n="courtCases">Pending court cases</span><strong id="court-value">0</strong></div>
+          <div class="sim-row"><span data-i18n="referenda">Referenda</span><strong id="referenda-value">0</strong></div>
           <div class="sim-row"><span data-i18n="welfareRecipients">Welfare recipients</span><strong id="welfare-value">0</strong></div>
           <div class="sim-row"><span data-i18n="monthlyRent">Average monthly rent</span><strong id="rent-value">$950</strong></div>
           <div class="sim-row"><span data-i18n="travelTime">Average travel time</span><strong id="travel-value">18 min</strong></div>
@@ -113,6 +114,11 @@
           <label class="field-label" for="ordinance-title" data-i18n="ordinanceTitle">New ordinance</label>
           <input id="ordinance-title" type="text" maxlength="100" placeholder="Ordinance title">
           <button id="pass-ordinance" class="button button-quiet full-button" type="button" data-i18n="passOrdinance">Pass ordinance</button>
+          <label class="field-label" for="petition-title" data-i18n="petitionTitle">Citizen petition</label>
+          <input id="petition-title" type="text" maxlength="100" placeholder="Petition subject">
+          <div class="control-row"><input id="petition-signatures" type="number" min="1" max="10000000" value="100" aria-label="Petition signatures"><button id="submit-petition" class="button button-quiet" type="button" data-i18n="submitPetition">Submit petition</button></div>
+          <label class="field-label" for="ordinance-select" data-i18n="judicialReview">Request judicial review</label>
+          <div class="control-row"><select id="ordinance-select" class="full-select"></select><button id="review-ordinance" class="button button-quiet" type="button" data-i18n="review">Review</button></div>
           <label class="field-label" for="election-system" data-i18n="electionSystem">Electoral system</label>
           <select id="election-system" class="full-select"><option value="proportional" data-i18n="electionProportional">Proportional representation</option><option value="plurality" data-i18n="electionPlurality">Plurality</option></select>
           <label class="field-label" for="council-seats" data-i18n="councilSeats">Council seats</label>
