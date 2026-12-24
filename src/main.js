@@ -814,11 +814,23 @@ function restoreCity(data) {
     scene.add(mesh);
     city.objects.push({ ...object, mesh });
   }
-  if (!data.citySystems) {
-    for (const object of city.objects) {
+  for (const object of city.objects) {
+    let parcel = citySystems.land.parcels.find((entry) => entry.id === object.id);
+    if (!parcel) {
       addCityFacility(citySystems, object, definitions[object.type]);
       activateCityFacility(citySystems, object.id);
-      if (!data.society) addFacilityToSimulation(society, { id: object.id, type: object.type, employment: definitions[object.type].employment }, simulationDate);
+      parcel = citySystems.land.parcels.find((entry) => entry.id === object.id);
+    }
+    if (parcel?.status !== "completed") continue;
+    const type = object.type;
+    const facility = { id: object.id, type, employment: definitions[type]?.employment };
+    if (type === "residential" && !society.households.some((household) => household.homeObjectId === object.id)) {
+      addFacilityToSimulation(society, facility, simulationDate);
+    } else if ((type === "commercial" || type === "industrial") && !society.businesses.some((business) => business.facilityObjectId === object.id)) {
+      addFacilityToSimulation(society, facility, simulationDate);
+    } else if (["school", "hospital", "clinic", "power-plant", "solar-farm", "waterworks", "sewage-plant", "waste-facility", "police", "fire-station", "transit", "road"].includes(type)
+      && !(society.publicEmployers || []).some((employer) => employer.facilityObjectId === object.id)) {
+      addFacilityToSimulation(society, facility, simulationDate);
     }
   }
   selectedObjectId = null;
