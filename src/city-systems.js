@@ -289,7 +289,7 @@ export function addCityFacility(state, object, definition) {
   const zone = definition.landUse || object.type;
   const units = Math.max(0, Math.floor(definition.residentialUnits || (object.type === "residential" ? 1 : 0)));
   const cost = definition.constructionCostCents;
-  const durationDays = Math.max(1, Math.min(180, Math.round(definition.constructionDays || Math.ceil(cost / 3000000)));
+  const durationDays = Math.max(1, Math.min(180, Math.round(definition.constructionDays || Math.ceil(cost / 3000000))));
   const parcel = {
     id: object.id, x: object.x, z: object.z,
     width: definition.size[0], depth: definition.size[2], zone,
