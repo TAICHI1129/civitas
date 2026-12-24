@@ -24,7 +24,7 @@ export function nextSimulationRandom(state) { return random(state); }
 function makePerson(state, householdId, age, date) {
   const id = state.nextPersonId++;
   return {
-    id, householdId, age, sex: random(state) < 0.5 ? "female" : "male",
+    id, householdId, age, resident: true, sex: random(state) < 0.5 ? "female" : "male",
     education: age < 6 ? "none" : age < 18 ? "school" : random(state) < 0.35 ? "higher" : "secondary",
     occupationId: null, employerId: null,
     incomeCents: 0, savingsCents: Math.round(random(state) * 120000),
@@ -66,7 +66,7 @@ function assignJobs(state) {
     const target = business.sector === "industrial" ? 5 : 3;
     for (let slot = business.employees.length; slot < target; slot++) vacancies.push(business);
   }
-  const jobseekers = state.people.filter((person) => person.alive && person.age >= 18 && person.age < 67 && !person.employerId);
+  const jobseekers = state.people.filter((person) => person.alive && person.resident !== false && person.age >= 18 && person.age < 67 && !person.employerId);
   for (const person of jobseekers) {
     if (!vacancies.length) break;
     const business = vacancies.shift();
@@ -75,15 +75,15 @@ function assignJobs(state) {
     person.incomeCents = business.sector === "industrial" ? 320000 : 280000;
     business.employees.push(person.id);
   }
-  state.statistics.employed = state.people.filter((person) => person.alive && person.employerId).length;
-  state.statistics.unemployed = state.people.filter((person) => person.alive && person.age >= 18 && person.age < 67 && !person.employerId).length;
+  state.statistics.employed = state.people.filter((person) => person.alive && person.resident !== false && person.employerId).length;
+  state.statistics.unemployed = state.people.filter((person) => person.alive && person.resident !== false && person.age >= 18 && person.age < 67 && !person.employerId).length;
 }
 
 export function stepSimulationDay(state, date, citySystems = null) {
   const dateMs = new Date(date).getTime();
   const previousYear = state.economy.lastAccountingYear;
   for (const person of state.people) {
-    if (!person.alive) continue;
+    if (!person.alive || person.resident === false) continue;
     person.age += 1 / 365.2425;
     if (person.age >= 67 && person.employerId) {
       const employer = state.businesses.find((business) => business.id === person.employerId);
@@ -106,7 +106,7 @@ export function stepSimulationDay(state, date, citySystems = null) {
   }
 
   for (const household of state.households) {
-    const members = household.members.map((id) => state.people.find((person) => person.id === id)).filter(Boolean);
+    const members = household.members.map((id) => state.people.find((person) => person.id === id)).filter((person) => person?.alive && person.resident !== false);
     const adults = members.filter((person) => person.alive && person.age >= 18 && person.age <= 45);
     const stable = members.some((person) => person.alive && person.incomeCents > 0);
     const annualBirthProbability = adults.length ? (stable ? 0.045 : 0.018) : 0;
@@ -118,6 +118,46 @@ export function stepSimulationDay(state, date, citySystems = null) {
     }
     household.incomeCents = members.reduce((sum, person) => sum + (person.alive ? person.incomeCents : 0), 0);
     household.savingsCents = Math.max(0, household.savingsCents + Math.round(household.incomeCents / 30.4369 * 0.4) - Math.round(95000 / 30.4369) + Math.round(household.savingsCents * 0.04 / 365.2425));
+  }
+
+
+  const migration = Math.trunc(citySystems?.society?.migrationBalance || 0);
+  if (migration > 0 && citySystems) {
+    for (let i = 0; i < Math.min(migration, 10); i++) {
+      const occupiedHomes = new Set(state.households.map((household) => household.homeObjectId).filter(Boolean));
+      const availableHome = citySystems.land.parcels.find((parcel) => parcel.objectType === "residential" && !occupiedHomes.has(parcel.id));
+      if (!availableHome) break;
+      const householdId = state.nextHouseholdId++;
+      const household = { id: householdId, members: [], homeObjectId: availableHome.id, incomeCents: 0, savingsCents: Math.round(random(state) * 80000), formedAt: new Date(date).toISOString(), migration: "in" };
+      const size = 1 + Math.floor(random(state) * 2);
+      for (let j = 0; j < size; j++) {
+        const person = makePerson(state, householdId, 18 + Math.floor(random(state) * 38), date);
+        person.migrant = true;
+        household.members.push(person.id);
+        state.people.push(person);
+      }
+      state.households.push(household);
+      citySystems.housing.occupied++;
+      citySystems.housing.vacant = Math.max(0, citySystems.housing.units - citySystems.housing.occupied);
+      citySystems.history.push({ date: new Date(date).toISOString(), type: "migration-in", householdId });
+    }
+  } else if (migration < 0) {
+    for (let i = 0; i < Math.min(Math.abs(migration), 10); i++) {
+      const person = state.people.find((item) => item.alive && item.resident !== false && !item.employerId && item.age >= 18);
+      if (!person) break;
+      person.resident = false;
+      person.exitReason = "migration";
+      const household = state.households.find((item) => item.id === person.householdId);
+      if (household) {
+        household.members = household.members.filter((id) => id !== person.id);
+        if (!household.members.length && household.homeObjectId) {
+          household.homeObjectId = null;
+          citySystems.housing.occupied = Math.max(0, citySystems.housing.occupied - 1);
+          citySystems.housing.vacant++;
+        }
+      }
+      citySystems.history.push({ date: new Date(date).toISOString(), type: "migration-out", personId: person.id });
+    }
   }
 
   for (const business of state.businesses) {
@@ -178,7 +218,7 @@ export function removeFacilityFromSimulation(state, facilityId) {
 }
 
 export function getPopulation(state) {
-  return state.people.reduce((sum, person) => sum + (person.alive ? 1 : 0), 0);
+  return state.people.reduce((sum, person) => sum + (person.alive && person.resident !== false ? 1 : 0), 0);
 }
 
 export function validateSimulationState(state) {
