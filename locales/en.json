@@ -92,5 +92,15 @@
   "terrainFlattenHint": "Click the terrain to flatten the area around the point.",
   "terrainRaised": "Terrain raised.",
   "terrainLowered": "Terrain lowered.",
-  "terrainFlattened": "Terrain flattened."
+  "terrainFlattened": "Terrain flattened.",
+  "taxType": "Tax type",
+  "taxProperty": "Property",
+  "taxIncome": "Income",
+  "taxSales": "Sales",
+  "taxBusiness": "Business",
+  "taxRate": "Tax rate (%)",
+  "electionSystem": "Electoral system",
+  "electionProportional": "Proportional representation",
+  "electionPlurality": "Plurality",
+  "councilSeats": "Council seats"
 }
