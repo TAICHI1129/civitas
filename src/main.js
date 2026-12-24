@@ -823,7 +823,7 @@ function restoreCity(data) {
     }
     if (parcel?.status !== "completed") continue;
     const type = object.type;
-    const facility = { id: object.id, type, employment: definitions[type]?.employment };
+    const facility = { id: object.id, type, employment: definitions[type]?.employment, constructionCostCents: definitions[type]?.constructionCostCents };
     if (type === "residential" && !society.households.some((household) => household.homeObjectId === object.id)) {
       addFacilityToSimulation(society, facility, simulationDate);
     } else if ((type === "commercial" || type === "industrial") && !society.businesses.some((business) => business.facilityObjectId === object.id)) {
@@ -899,7 +899,7 @@ function simulationLoop() {
         const object = city.objects.find((entry) => entry.id === objectId);
         if (object) {
           setConstructionAppearance(object.mesh, false);
-          addFacilityToSimulation(society, { id: object.id, type: object.type, employment: definitions[object.type].employment }, simulationDate);
+          addFacilityToSimulation(society, { id: object.id, type: object.type, employment: definitions[object.type].employment, constructionCostCents: definitions[object.type].constructionCostCents }, simulationDate);
         }
       }
       if (completed.length && city.objects.some((object) => object.id === selectedObjectId)) renderInspector();
