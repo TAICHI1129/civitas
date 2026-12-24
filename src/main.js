@@ -422,8 +422,10 @@ async function saveCity(manual = false) {
   const revisionAtStart = dirtyRevision;
   $("#save-status").textContent = t("saving");
   const snapshot = snapshotCity();
+  let saveSucceeded = false;
   try {
     await databaseWrite(snapshot);
+    saveSucceeded = true;
     savedRevision = revisionAtStart;
     if (dirtyRevision === revisionAtStart) {
       $("#save-status").textContent = t("saved");
@@ -437,9 +439,11 @@ async function saveCity(manual = false) {
     if (manual) showToast(t("saveError"));
   } finally {
     saveInProgress = false;
-    if (saveRequested || dirtyRevision !== savedRevision) {
+    if (saveSucceeded && (saveRequested || dirtyRevision !== savedRevision)) {
       saveRequested = false;
       queueMicrotask(() => saveCity(false));
+    } else if (!saveSucceeded) {
+      saveRequested = false;
     }
   }
 }
