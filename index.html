@@ -97,6 +97,9 @@
           <div class="sim-row"><span data-i18n="ecosystem">Ecosystem health</span><strong id="ecosystem-value">80%</strong></div>
           <div class="sim-row"><span data-i18n="council">Council / parties</span><strong id="council-value">5 / 1</strong></div>
           <div class="sim-row"><span data-i18n="worldRegions">External regions</span><strong id="regions-value">3</strong></div>
+          <label class="field-label" for="budget-proposal" data-i18n="budgetProposal">Proposed annual budget ($)</label>
+          <div class="control-row"><input id="budget-proposal" type="number" min="100000" step="100000" value="10000000"><button id="propose-budget" class="button button-quiet" type="button" data-i18n="propose">Propose</button></div>
+          <button id="vote-budget" class="button button-quiet full-button" type="button" data-i18n="councilVote">Council vote</button>
           <label class="field-label" for="tax-type" data-i18n="taxType">Tax type</label>
           <select id="tax-type" class="full-select"><option value="property" data-i18n="taxProperty">Property</option><option value="income" data-i18n="taxIncome">Income</option><option value="sales" data-i18n="taxSales">Sales</option><option value="business" data-i18n="taxBusiness">Business</option></select>
           <label class="field-label" for="tax-rate" data-i18n="taxRate">Tax rate (%)</label>
