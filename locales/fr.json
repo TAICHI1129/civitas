@@ -143,5 +143,11 @@
   "buildingSafety": "Code de sécurité des bâtiments",
   "solarFarm": "Centrale solaire",
   "researchTransitFirst": "Recherchez les transports publics avant de construire des équipements de transport.",
-  "researchRenewableFirst": "Recherchez l’électricité renouvelable avant de construire des centrales solaires."
+  "researchRenewableFirst": "Recherchez l’électricité renouvelable avant de construire des centrales solaires.",
+  "petitionTitle": "Pétition citoyenne",
+  "submitPetition": "Soumettre la pétition",
+  "judicialReview": "Demander un contrôle judiciaire",
+  "review": "Examiner",
+  "referenda": "Référendums",
+  "noOrdinances": "Aucune ordonnance active"
 }
