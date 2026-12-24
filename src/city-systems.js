@@ -111,7 +111,7 @@ export function setZoning(state, zone, enabled) {
 
 export function addCityFacility(state, object, definition) {
   const zone = definition.landUse || object.type;
-  const parcel = { id: object.id, x: object.x, z: object.z, width: definition.size[0], depth: definition.size[2], zone, owner: "municipality", assessedValueCents: definition.constructionCostCents, objectType: object.type, electricitySupply: Number(definition.electricitySupply || 0), waterSupply: Number(definition.waterSupply || 0), sewageCapacity: Number(definition.sewageCapacity || 0), wasteCapacity: Number(definition.wasteCapacity || 0), serviceCapacity: Number(definition.capacity || 0), residentialUnits: units };
+  const parcel = { id: object.id, x: object.x, z: object.z, width: definition.size[0], depth: definition.size[2], zone, owner: object.type === "residential" ? "private" : object.type === "commercial" || object.type === "industrial" ? "corporate" : "municipality", assessedValueCents: definition.constructionCostCents, objectType: object.type, electricitySupply: Number(definition.electricitySupply || 0), waterSupply: Number(definition.waterSupply || 0), sewageCapacity: Number(definition.sewageCapacity || 0), wasteCapacity: Number(definition.wasteCapacity || 0), serviceCapacity: Number(definition.capacity || 0), residentialUnits: units };
   state.land.parcels.push(parcel);
   const units = Math.max(0, Math.floor(definition.residentialUnits || (object.type === "residential" ? 1 : 0)));
   state.housing.units += units;
