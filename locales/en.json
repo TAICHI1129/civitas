@@ -117,5 +117,8 @@
   "eventHoliday": "Public holiday",
   "eventHearing": "Public hearing",
   "eventDrill": "Emergency drill",
-  "scheduleEvent": "Schedule event"
+  "scheduleEvent": "Schedule event",
+  "budgetProposal": "Proposed annual budget ($)",
+  "propose": "Propose",
+  "councilVote": "Council vote"
 }
