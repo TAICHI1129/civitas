@@ -208,5 +208,10 @@
   "greenSpace": "住民一人当たり緑地面積",
   "roadConnectivity": "道路網接続率",
   "expectedTurnout": "予測投票率",
-  "socialCohesion": "社会的結束度"
+  "socialCohesion": "社会的結束度",
+  "assetCondition": "施設・設備の平均状態",
+  "maintenanceBacklog": "修繕が必要な施設数",
+  "maintenanceCost": "年間維持修繕費の推計",
+  "policeResponse": "警察の推定応答時間",
+  "fireResponse": "消防の推定応答時間"
 }
