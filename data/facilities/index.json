@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "facilities": [
+    "residential",
+    "commercial",
+    "industrial",
+    "road",
+    "park"
+  ]
+}
