@@ -83,5 +83,14 @@
   "industrialZone": "Industrial",
   "publicZone": "Public facilities",
   "projectTitle": "Public works project",
-  "startProject": "Authorize public project"
+  "startProject": "Authorize public project",
+  "raiseTerrain": "Raise terrain",
+  "lowerTerrain": "Lower terrain",
+  "flattenTerrain": "Flatten terrain",
+  "terrainRaiseHint": "Click the terrain to raise it locally.",
+  "terrainLowerHint": "Click the terrain to lower it locally.",
+  "terrainFlattenHint": "Click the terrain to flatten the area around the point.",
+  "terrainRaised": "Terrain raised.",
+  "terrainLowered": "Terrain lowered.",
+  "terrainFlattened": "Terrain flattened."
 }
