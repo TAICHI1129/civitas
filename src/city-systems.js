@@ -502,10 +502,11 @@ export function stepCitySystems(state, society, objects, date, random) {
     state.housing.vacant = Math.max(0, state.housing.units - state.housing.occupied);
     const housingDemandRatio = population / Math.max(1, state.housing.units * 2.2);
     state.housing.averageMonthlyRentCents = Math.round(clamp(95000 * (0.8 + housingDemandRatio * 0.2), 45000, 240000));
+    for (const parcel of state.land.parcels) parcel.marketValueCents = Math.round(parcel.assessedValueCents * (state.markets?.priceIndex || 1));
     for (const household of households) {
       const members = household.members.map((id) => society.people.find((person) => person.id === id)).filter((person) => person?.alive);
       if (!household.homeObjectId && state.housing.vacant > 0) {
-        const availableHome = state.land.parcels.find((parcel) => parcel.objectType === "residential" && !households.some((other) => other.homeObjectId === parcel.id));
+        const availableHome = state.land.parcels.find((parcel) => parcel.objectType === "residential" && parcel.status === "completed" && !households.some((other) => other.homeObjectId === parcel.id));
         if (availableHome) {
           household.homeObjectId = availableHome.id;
           state.housing.occupied++;
@@ -526,7 +527,7 @@ export function stepCitySystems(state, society, objects, date, random) {
         if (person.age >= 18 && person.education === "school") person.education = "secondary";
       }
     }
-    const roadParcels = state.land.parcels.filter((parcel) => parcel.objectType === "road");
+    const roadParcels = state.land.parcels.filter((parcel) => parcel.objectType === "road" && parcel.status === "completed");
     let connectedRoads = 0;
     for (const road of roadParcels) {
       const links = roadParcels.filter((other) => other.id !== road.id && Math.hypot(road.x - other.x, road.z - other.z) <= 14).length;
@@ -546,7 +547,9 @@ export function stepCitySystems(state, society, objects, date, random) {
     state.utilities.wasteGenerated = population * 0.0014 + businesses.length * 0.08;
     state.utilities.outages = (state.utilities.electricityCapacity && state.utilities.electricityDemand > state.utilities.electricityCapacity) ? 1 : 0;
     const utilityDeficit = (state.utilities.electricityDemand > state.utilities.electricityCapacity ? 0.18 : 0) + (state.utilities.waterDemand > state.utilities.waterCapacity ? 0.15 : 0) + (state.utilities.sewageDemand > state.utilities.sewageCapacity ? 0.06 : 0) + (state.utilities.wasteGenerated > state.utilities.wasteCapacity ? 0.05 : 0);
+    state.environment.vegetation = clamp(0.4 + state.services.parkArea * 0.0003 - state.environment.pollution * 0.01, 0.05, 1);
     state.environment.pollution = clamp(0.015 + businesses.length * 0.001 + state.transport.dailyTrips * 0.000002 - state.services.parkArea * 0.000001, 0, 1);
+    state.environment.soilQuality = clamp(state.environment.soilQuality - state.environment.pollution * 0.00002 + state.environment.vegetation * 0.000001, 0.1, 1);
     state.environment.airQuality = clamp(1 - state.environment.pollution - state.transport.congestion * 0.12, 0.05, 1);
     state.services.educationCoverage = clamp(state.services.schoolSeats / Math.max(1, population * 0.18), 0, 1);
     state.services.healthCoverage = clamp((state.services.hospitalBeds * 5 + state.services.clinicCapacity) / Math.max(1, population), 0, 1);
