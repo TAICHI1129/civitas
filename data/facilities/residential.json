@@ -12,5 +12,7 @@
   "height": 5,
   "landUse": "residential",
   "employment": [],
-  "icon": "⌂"
+  "icon": "⌂",
+  "funding": "private",
+  "residentialUnits": 1
 }
