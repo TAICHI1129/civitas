@@ -143,5 +143,11 @@
   "buildingSafety": "Building safety code",
   "solarFarm": "Solar farm",
   "researchTransitFirst": "Research public transit before building transit facilities.",
-  "researchRenewableFirst": "Research renewable electricity before building solar farms."
+  "researchRenewableFirst": "Research renewable electricity before building solar farms.",
+  "petitionTitle": "Citizen petition",
+  "submitPetition": "Submit petition",
+  "judicialReview": "Request judicial review",
+  "review": "Review",
+  "referenda": "Referenda",
+  "noOrdinances": "No active ordinances"
 }
