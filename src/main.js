@@ -280,7 +280,7 @@ function placeObject(type, x, z) {
     : type === "school" ? "education" : type === "hospital" || type === "clinic" ? "health"
     : type === "police" || type === "fire-station" ? "safety"
     : ["power-plant", "waterworks", "sewage-plant", "waste-facility"].includes(type) ? "utilities"
-    : type === "transit" ? "roads" : "administration";
+    : type === "transit" ? "roads" : type === "commercial" || type === "industrial" ? "business" : "administration";
   const authorization = authorizeConstruction(citySystems, definition.constructionCostCents, department);
   if (!authorization.ok) {
     showToast(authorization.reason === "insufficient-treasury" ? "Insufficient municipal funds." : "Department appropriation exceeded.");
