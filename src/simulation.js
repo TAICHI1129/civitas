@@ -248,12 +248,15 @@ export function stepSimulationDay(state, date, citySystems = null) {
     const marketDemand = citySystems?.markets?.demandIndex ?? 1;
     const priceIndex = citySystems?.markets?.priceIndex ?? 1;
     const resourceAvailability = citySystems?.markets?.resourceAvailability ?? 1;
-    business.outputPerDay = Math.round(staff.length * (business.sector === "industrial" ? 14 : 9) * resourceAvailability);
+    const materialNeed = business.sector === "industrial" ? 3 : 1;
+    business.inventory.rawMaterials = Math.min(200, business.inventory.rawMaterials + materialNeed * resourceAvailability);
+    const materialFactor = Math.min(1, business.inventory.rawMaterials / materialNeed);
+    business.outputPerDay = Math.round(staff.length * (business.sector === "industrial" ? 14 : 9) * materialFactor);
+    business.inventory.rawMaterials = Math.max(0, business.inventory.rawMaterials - materialNeed * materialFactor);
     business.inventory.finishedGoods = Math.min(1000, business.inventory.finishedGoods + business.outputPerDay);
     const sales = Math.min(business.inventory.finishedGoods, Math.max(0, Math.round((business.sector === "industrial" ? 8 : 12) * marketDemand)));
     business.inventory.finishedGoods -= sales;
     business.revenueCents = Math.round(sales * business.priceCents * priceIndex);
-    business.inventory.rawMaterials = Math.max(0, business.inventory.rawMaterials - (business.sector === "industrial" ? 3 : 1));
     business.wageBillCents = staff.reduce((sum, person) => sum + Math.round(person.incomeCents / 30.4369), 0);
     business.expensesCents = business.wageBillCents + (business.sector === "industrial" ? 4200 : 2300) + Math.round((business.sector === "industrial" ? 3 : 1) * 1200);
     business.profitCents = business.revenueCents - business.expensesCents;
