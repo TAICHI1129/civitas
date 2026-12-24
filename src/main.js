@@ -346,6 +346,19 @@ function placeObject(type, x, z) {
   }
   const [width, height, depth] = definition.size;
   if (height > citySystems.land.buildingRules.maxHeight) { showToast("Building height exceeds the current code."); return; }
+  if (type !== "road" && type !== "park") {
+    const overlaps = city.objects.some((item) => {
+      if (item.type === "road" || item.type === "park") return false;
+      const other = definitions[item.type];
+      if (!other) return false;
+      return Math.abs(x - item.x) < (width + other.size[0]) / 2
+        && Math.abs(z - item.z) < (depth + other.size[2]) / 2;
+    });
+    if (overlaps) { showToast("This site overlaps an existing building."); return; }
+    const corners = [[x-width/2,z-depth/2],[x+width/2,z-depth/2],[x-width/2,z+depth/2],[x+width/2,z+depth/2]];
+    const elevations = corners.map(([cx,cz]) => terrainHeight(cx,cz));
+    if (Math.max(...elevations) - Math.min(...elevations) > 3.5) { showToast("The terrain is too steep for this facility."); return; }
+  }
   const y = terrainHeight(x, z) + height / 2;
   const geometry = new THREE.BoxGeometry(width, height, depth);
   const material = new THREE.MeshStandardMaterial({
