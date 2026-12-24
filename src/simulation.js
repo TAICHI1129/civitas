@@ -174,6 +174,14 @@ export function validateSimulationState(state) {
   if (!state || !Array.isArray(state.people) || !Array.isArray(state.households) || !Array.isArray(state.businesses)) {
     throw new Error("Invalid simulation state");
   }
+  state.economy = {
+    treasuryCents: 0, annualRevenueCents: 0, annualExpenseCents: 0, lastAccountingYear: 2026,
+    ...(state.economy || {})
+  };
+  state.statistics = { births: 0, deaths: 0, employed: 0, unemployed: 0, ...(state.statistics || {}) };
+  state.nextPersonId = Number.isInteger(state.nextPersonId) ? state.nextPersonId : state.people.length + 1;
+  state.nextHouseholdId = Number.isInteger(state.nextHouseholdId) ? state.nextHouseholdId : state.households.length + 1;
+  state.nextBusinessId = Number.isInteger(state.nextBusinessId) ? state.nextBusinessId : state.businesses.length + 1;
   const ids = new Set();
   for (const person of state.people) {
     if (!Number.isInteger(person.id) || ids.has(person.id) || !Number.isFinite(person.age) || person.age < 0) throw new Error("Invalid person record");
