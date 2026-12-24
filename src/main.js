@@ -339,11 +339,6 @@ function placeObject(type, x, z) {
     : type === "police" || type === "fire-station" ? "safety"
     : ["power-plant", "waterworks", "sewage-plant", "waste-facility"].includes(type) ? "utilities"
     : type === "transit" ? "roads" : type === "commercial" || type === "industrial" ? "business" : "administration";
-  const authorization = authorizeConstruction(citySystems, definition.constructionCostCents, department);
-  if (!authorization.ok) {
-    showToast(authorization.reason === "insufficient-treasury" ? "Insufficient municipal funds." : "Department appropriation exceeded.");
-    return;
-  }
   const [width, height, depth] = definition.size;
   if (height > citySystems.land.buildingRules.maxHeight) { showToast("Building height exceeds the current code."); return; }
   if (type !== "road" && type !== "park") {
@@ -358,6 +353,11 @@ function placeObject(type, x, z) {
     const corners = [[x-width/2,z-depth/2],[x+width/2,z-depth/2],[x-width/2,z+depth/2],[x+width/2,z+depth/2]];
     const elevations = corners.map(([cx,cz]) => terrainHeight(cx,cz));
     if (Math.max(...elevations) - Math.min(...elevations) > 3.5) { showToast("The terrain is too steep for this facility."); return; }
+  }
+  const authorization = authorizeConstruction(citySystems, definition.constructionCostCents, department);
+  if (!authorization.ok) {
+    showToast(authorization.reason === "insufficient-treasury" ? "Insufficient municipal funds." : "Department appropriation exceeded.");
+    return;
   }
   const y = terrainHeight(x, z) + height / 2;
   const geometry = new THREE.BoxGeometry(width, height, depth);
