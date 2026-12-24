@@ -63,6 +63,8 @@ export function validateSystemsState(state) {
   ]) state[parent][child] = { ...defaults[parent][child], ...(state[parent][child] || {}) };
   if (!state.finance.appropriations || !state.finance.taxRates) throw new Error("Invalid municipal finance state");
   state.finance.spentByDepartment ??= {};
+  state.construction ??= [];
+  for (const parcel of state.land.parcels) parcel.status ??= "completed";
   return state;
 }
 
@@ -196,6 +198,7 @@ export function activateCityFacility(state, objectId) {
   const parcel = state.land.parcels.find((item) => item.id === objectId);
   if (!parcel || parcel.status === "completed") return false;
   parcel.status = "completed";
+  state.construction = state.construction.filter((item) => item.objectId !== objectId);
   const type = parcel.objectType;
   state.housing.units += parcel.residentialUnits || 0;
   if (type === "residential") {
@@ -346,6 +349,7 @@ export function stepCitySystems(state, society, objects, date, random) {
   const previous = new Date(state.lastDate);
   const current = new Date(date);
   const days = Math.max(1, Math.round((current - previous) / DAY));
+  const completedAll = [];
   for (let n = 0; n < Math.min(days, 366); n++) {
     const d = new Date(previous.getTime() + (n + 1) * DAY).toISOString();
     weatherStep(state, d, random);
@@ -364,7 +368,7 @@ export function stepCitySystems(state, society, objects, date, random) {
       if (project.daysRemaining <= 0) completedFacilities.push(project.objectId);
     }
     state.construction = state.construction.filter((project) => project.daysRemaining > 0);
-    for (const objectId of completedFacilities) activateCityFacility(state, objectId);
+    for (const objectId of completedFacilities) { activateCityFacility(state, objectId); completedAll.push(objectId); }
     const population = society.people.filter((p) => p.alive && p.resident !== false).length;
     const businesses = society.businesses.filter((b) => b.operating);
     const employed = society.statistics.employed;
@@ -530,7 +534,7 @@ export function stepCitySystems(state, society, objects, date, random) {
     if (state.finance.accounts.length > 2000) state.finance.accounts.splice(0, state.finance.accounts.length - 2000);
   }
   state.lastDate = current.toISOString();
-  return state.constructionCompleted ?? [];
+  return completedAll;
 }
 
 export function getSystemsSummary(state) {
