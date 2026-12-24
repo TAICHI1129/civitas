@@ -126,7 +126,6 @@ export function addCityFacility(state, object, definition) {
         if (availableHome) { household.homeObjectId = availableHome.id; state.housing.occupied++; state.housing.homeless = Math.max(0, state.housing.homeless - 1); state.housing.transactions++; }
       }
       if (household.homeObjectId) {
-        household.savingsCents = Math.max(0, household.savingsCents - monthlyRentDaily);
         if (household.savingsCents === 0 && household.incomeCents < state.housing.averageMonthlyRentCents) {
           household.homeObjectId = null;
           state.housing.occupied = Math.max(0, state.housing.occupied - 1);
@@ -304,7 +303,7 @@ export function stepCitySystems(state, society, objects, date, random) {
       region.fidelity = 1 / (1 + region.distanceKm / 180);
     }
     state.society.migrationBalance = Math.round(state.world.migrationPressure * Math.min(2, population * 0.002));
-    const tax = society.people.reduce((sum, person) => sum + (person.alive ? Math.round(person.incomeCents / 365.2425 * state.finance.taxRates.income) : 0), 0);
+    const tax = society.people.reduce((sum, person) => sum + (person.alive ? Math.round(person.incomeCents / 30.4369 * state.finance.taxRates.income) : 0), 0);
     const businessTax = businesses.reduce((sum, business) => sum + Math.max(0, Math.round(business.profitCents * state.finance.taxRates.business)), 0);
     const propertyTax = state.land.parcels.reduce((sum, parcel) => sum + Math.round(parcel.assessedValueCents * state.finance.taxRates.property / 365.2425), 0);
     const revenue = tax + businessTax + propertyTax;
