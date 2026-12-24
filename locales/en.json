@@ -149,5 +149,6 @@
   "judicialReview": "Request judicial review",
   "review": "Review",
   "referenda": "Referenda",
-  "noOrdinances": "No active ordinances"
+  "noOrdinances": "No active ordinances",
+  "mortgageRate": "Mortgage interest rate (%)"
 }
