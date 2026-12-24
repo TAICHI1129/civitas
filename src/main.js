@@ -274,6 +274,9 @@ function initScene() {
   renderer.domElement.addEventListener("pointerup", onViewportPointerUp);
   renderer.domElement.addEventListener("pointermove", onViewportPointerMove);
   window.addEventListener("resize", resizeRenderer);
+  document.addEventListener("keydown", (event) => {
+    if (event.key.toLowerCase() === "r" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) rotateSelectedObject();
+  });
   resizeRenderer();
   animate();
 }
@@ -624,6 +627,12 @@ function renderInspector() {
     row.append(left, right);
     host.appendChild(row);
   }
+  const rotate = document.createElement("button");
+  rotate.className = "button button-quiet full-button";
+  rotate.type = "button";
+  rotate.textContent = t("rotateObject");
+  rotate.addEventListener("click", rotateSelectedObject);
+  host.appendChild(rotate);
   if (item.type !== "road" && item.type !== "park") {
     const interior = document.createElement("button");
     interior.className = "button button-quiet full-button";
@@ -638,6 +647,15 @@ function renderInspector() {
   remove.textContent = t("delete");
   remove.addEventListener("click", demolishSelected);
   host.appendChild(remove);
+}
+
+
+function rotateSelectedObject() {
+  const item = city.objects.find((object) => object.id === selectedObjectId);
+  if (!item) return;
+  item.rotation = ((item.rotation || 0) + Math.PI / 2) % (Math.PI * 2);
+  item.mesh.rotation.y = item.rotation;
+  markDirty(true);
 }
 
 function demolishSelected() {
