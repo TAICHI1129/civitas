@@ -73,9 +73,9 @@ function nearestRoad(graph, roads, point, maxDistance = 45) {
   return nearest ? { road: nearest, accessDistance: best } : null;
 }
 
-export function findRoadRoute(roads, start, end, connectionDistance = 16) {
+export function findRoadRoute(roads, start, end, connectionDistance = 16, graphOverride = null) {
   if (!start || !end || !roads.length) return null;
-  const graph = buildRoadGraph(roads, connectionDistance);
+  const graph = graphOverride || buildRoadGraph(roads, connectionDistance);
   const origin = nearestRoad(graph, roads, start);
   const destination = nearestRoad(graph, roads, end);
   if (!origin || !destination) return null;
@@ -246,6 +246,7 @@ function updateMobility(world, society, objects, citySystems, date, random) {
     world.transport.vehicles.push({id:id("vehicle",world.sequence++),personId:person.id,mode:random()<0.65?"private":"cycle",x:0,z:0,tripKm:0,delayMinutes:0});
   }
   let km=0,delay=0;
+  const routeCache=new Map();
   for(const vehicle of world.transport.vehicles) {
     const person=residents.find(p=>p.id===vehicle.personId);
     const household=society.households.find(h=>h.id===person?.householdId);
@@ -254,7 +255,9 @@ function updateMobility(world, society, objects, citySystems, date, random) {
     const work=objects.find(o=>o.id===employer?.facilityObjectId);
     if(home&&work){
       vehicle.x=home.x;vehicle.z=home.z;
-      const route=findRoadRoute(roads,home,work);
+      const routeKey=home.id+":"+work.id;
+      if(!routeCache.has(routeKey))routeCache.set(routeKey,findRoadRoute(roads,home,work,16,graph));
+      const route=routeCache.get(routeKey);
       vehicle.routeRoadIds=route?.roadIds||[];
       vehicle.routeConnected=Boolean(route);
       vehicle.tripKm=(route?.distance??distance(home,work))/1000;
