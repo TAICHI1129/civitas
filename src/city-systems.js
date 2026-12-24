@@ -243,6 +243,29 @@ function runElection(state, society, date, random) {
   state.history.push({ date, type: "election", votes: Object.fromEntries(votes), council: council.map((member) => ({ ...member })), mayorPartyId: winner.id });
 }
 
+
+export function scheduleCityEvent(state, event) {
+  const allowed = ["festival", "public-holiday", "public-hearing", "emergency-drill"];
+  if (!event || !allowed.includes(event.category) || typeof event.title !== "string" || !event.title.trim()) return false;
+  const durationDays = Math.max(1, Math.min(30, Math.round(event.durationDays || 1)));
+  const item = {
+    id: "event-" + state.nextId++,
+    type: "civic-event",
+    category: event.category,
+    title: event.title.trim(),
+    startsAt: event.startsAt || state.lastDate,
+    daysRemaining: durationDays,
+    durationDays,
+    effects: event.category === "festival" ? ["visitor-activity", "local-commerce", "social-trust"]
+      : event.category === "public-holiday" ? ["work-hours", "visitor-activity"]
+      : event.category === "public-hearing" ? ["civic-participation"]
+      : ["emergency-preparedness"]
+  };
+  state.events.push(item);
+  state.history.push({ date: state.lastDate, type: "event-scheduled", eventId: item.id, category: item.category });
+  return item.id;
+}
+
 export function stepCitySystems(state, society, objects, date, random) {
   const previous = new Date(state.lastDate);
   const current = new Date(date);
@@ -304,7 +327,9 @@ export function stepCitySystems(state, society, objects, date, random) {
     }
     state.transport.networkConnectivity = roadParcels.length ? connectedRoads / roadParcels.length : 0;
     const effectiveRoadCapacity = connectedRoads * 1200 + (roadParcels.length - connectedRoads) * 240;
-    state.transport.dailyTrips = Math.round(population * 2.6 + businesses.length * 8);
+    const festivalActive = state.events.some((event) => event.type === "civic-event" && event.category === "festival" && event.daysRemaining > 0);
+    const holidayActive = state.events.some((event) => event.type === "civic-event" && event.category === "public-holiday" && event.daysRemaining > 0);
+    state.transport.dailyTrips = Math.round((population * 2.6 + businesses.length * 8) * (festivalActive ? 1.35 : 1) * (holidayActive ? 1.15 : 1));
     state.transport.congestion = clamp(state.transport.dailyTrips / Math.max(1, effectiveRoadCapacity + state.transport.transitCapacity), 0, 1);
     state.transport.averageTravelTimeMinutes = 12 + state.transport.congestion * 65;
     state.transport.freightDemand = businesses.length * 12;
@@ -320,6 +345,7 @@ export function stepCitySystems(state, society, objects, date, random) {
     state.services.healthCoverage = clamp((state.services.hospitalBeds * 5 + state.services.clinicCapacity) / Math.max(1, population), 0, 1);
     state.services.safetyCoverage = clamp((state.services.policeCapacity + state.services.fireCapacity) / Math.max(1, population), 0, 1);
     state.society.unemploymentRate = society.statistics.unemployed / Math.max(1, society.statistics.unemployed + employed);
+    if (festivalActive) state.society.socialTrust = clamp(state.society.socialTrust + 0.0003, 0, 1);
     state.society.wellbeing = clamp(0.55 + state.services.healthCoverage * 0.12 + state.services.educationCoverage * 0.08 + state.environment.airQuality * 0.1 - state.transport.congestion * 0.12 - utilityDeficit, 0.05, 0.98);
     state.society.healthIndex = clamp(0.65 + state.services.healthCoverage * 0.2 + state.environment.airQuality * 0.1 - utilityDeficit, 0.1, 1);
     state.society.crimeIndex = clamp(0.05 + state.society.unemploymentRate * 0.18 - state.services.safetyCoverage * 0.12 + (1 - state.society.socialTrust) * 0.08, 0.01, 0.8);
@@ -360,6 +386,7 @@ export function stepCitySystems(state, society, objects, date, random) {
       state.alerts.push({ date: d, type: "service-cut", severity: "warning", message: "Available municipal funds are insufficient for full daily maintenance." });
     }
     for (const event of state.events) {
+      if (event.type === "civic-event" && event.daysRemaining > 0) event.daysRemaining--;
       if (event.type === "public-project" && event.daysRemaining > 0) {
         event.daysRemaining--;
         event.progress = clamp(1 - event.daysRemaining / Math.max(1, event.durationDays || 30), 0, 1);
@@ -373,7 +400,7 @@ export function stepCitySystems(state, society, objects, date, random) {
         }
       }
     }
-    state.events = state.events.filter((event) => event.type !== "public-project" || event.daysRemaining > 0);
+    state.events = state.events.filter((event) => event.daysRemaining > 0);
     const year = new Date(d).getUTCFullYear();
     if (year !== previous.getUTCFullYear() && n === 0 || (n > 0 && new Date(d).getUTCMonth() === 0 && new Date(d).getUTCDate() === 1)) {
       state.finance.annualBudgetCents = Math.max(10000000, Math.round(state.finance.revenueThisYearCents * 1.05));
