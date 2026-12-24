@@ -1,5 +1,16 @@
 const DAY = 86400000;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+let resourceDefinitions = [];
+let technologyDefinitions = [];
+let policyDefinitions = [];
+let eventDefinitions = [];
+
+export function configureCityCatalogs(catalogs) {
+  resourceDefinitions = Array.isArray(catalogs?.resources) ? catalogs.resources : [];
+  technologyDefinitions = Array.isArray(catalogs?.technologies) ? catalogs.technologies : [];
+  policyDefinitions = Array.isArray(catalogs?.policies) ? catalogs.policies : [];
+  eventDefinitions = Array.isArray(catalogs?.events) ? catalogs.events : [];
+}
 
 export function createSystemsState() {
   return {
@@ -41,6 +52,8 @@ export function createSystemsState() {
     resources: { electricityKwh: 0, waterM3: 0, foodTonnes: 0, constructionMaterialsTonnes: 500, fuelLitres: 0 },
     world: { regions: [{ id: "nearby-region", name: "Nearby Region", distanceKm: 35, fidelity: 0.8, population: 85000, economicIndex: 1 }, { id: "distant-region", name: "Distant Region", distanceKm: 420, fidelity: 0.35, population: 620000, economicIndex: 1.08 }, { id: "global-market", name: "Global Market", distanceKm: 5000, fidelity: 0.08, population: 8000000000, economicIndex: 1.12 }], importsCents: 0, exportsCents: 0, migrationPressure: 0.1 },
     events: [],
+    policies: [],
+    technologies: ["basic-construction"],
     history: [],
     lastDate: "2026-01-01T00:00:00.000Z",
     alerts: []
@@ -324,9 +337,10 @@ function runElection(state, society, date, random) {
 
 
 export function scheduleCityEvent(state, event) {
+  const catalogEvent = eventDefinitions.find((item) => item.id === event?.category || item.category === event?.category);
   const allowed = ["festival", "public-holiday", "public-hearing", "emergency-drill"];
-  if (!event || !allowed.includes(event.category) || typeof event.title !== "string" || !event.title.trim()) return false;
-  const durationDays = Math.max(1, Math.min(30, Math.round(event.durationDays || 1)));
+  if (!event || (!allowed.includes(event.category) && !catalogEvent) || typeof event.title !== "string" || !event.title.trim()) return false;
+  const durationDays = Math.max(1, Math.min(30, Math.round(event.durationDays || catalogEvent?.durationDays || 1)));
   const item = {
     id: "event-" + state.nextId++,
     type: "civic-event",
@@ -335,10 +349,10 @@ export function scheduleCityEvent(state, event) {
     startsAt: event.startsAt || state.lastDate,
     daysRemaining: durationDays,
     durationDays,
-    effects: event.category === "festival" ? ["visitor-activity", "local-commerce", "social-trust"]
+    effects: catalogEvent?.effects || (event.category === "festival" ? ["visitor-activity", "local-commerce", "social-trust"]
       : event.category === "public-holiday" ? ["work-hours", "visitor-activity"]
       : event.category === "public-hearing" ? ["civic-participation"]
-      : ["emergency-preparedness"]
+      : ["emergency-preparedness"])
   };
   state.events.push(item);
   state.history.push({ date: state.lastDate, type: "event-scheduled", eventId: item.id, category: item.category });
