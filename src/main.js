@@ -350,6 +350,13 @@ function updateObjectCount() {
   $("#object-count").textContent = `${city.objects.length} ${t("objects")}`;
 }
 
+function updatePopulationDisplay() {
+  $("#population-value").textContent = getPopulation(society).toLocaleString(language);
+  $("#household-value").textContent = society.households.length.toLocaleString(language);
+  $("#business-value").textContent = society.businesses.filter((business) => business.operating).length.toLocaleString(language);
+  $("#employment-value").textContent = society.statistics.employed.toLocaleString(language);
+}
+
 function openDatabase() {
   return new Promise((resolve, reject) => {
     if (!("indexedDB" in window)) {
@@ -396,7 +403,8 @@ function snapshotCity() {
       running: simulationRunning,
       speed: simulationSpeed
     },
-    objects: city.objects.map(({ id, type, x, y, z, rotation }) => ({ id, type, x, y, z, rotation }))
+    objects: city.objects.map(({ id, type, x, y, z, rotation }) => ({ id, type, x, y, z, rotation })),
+    society
   };
 }
 
@@ -410,6 +418,7 @@ function restoreCity(data) {
       throw new Error("Invalid object in save");
     }
   }
+  society = data.society ? validateSimulationState(data.society) : createSimulationState();
   for (const item of [...city.objects]) {
     scene.remove(item.mesh);
     item.mesh.geometry.dispose();
@@ -442,6 +451,7 @@ function restoreCity(data) {
   }
   selectedObjectId = null;
   updateObjectCount();
+  updatePopulationDisplay();
   renderInspector();
   updateClockDisplay();
 }
@@ -498,7 +508,11 @@ function simulationLoop() {
     const previousDay = simulationDate.toISOString().slice(0, 10);
     simulationDate = new Date(simulationDate.getTime() + elapsed * 24 * simulationSpeed * 1000);
     updateClockDisplay();
-    if (simulationDate.toISOString().slice(0, 10) !== previousDay) {\n      stepSimulationDay(society, simulationDate);\n      updatePopulationDisplay();\n      markDirty(false);\n    }
+    if (simulationDate.toISOString().slice(0, 10) !== previousDay) {
+      stepSimulationDay(society, simulationDate);
+      updatePopulationDisplay();
+      markDirty(false);
+    }
   }
   requestAnimationFrame(simulationLoop);
 }
@@ -619,6 +633,7 @@ async function init() {
     $("#save-button").title = "IndexedDB is unavailable in this browser context.";
   }
   updateObjectCount();
+  updatePopulationDisplay();
   updateClockDisplay();
   setInterval(() => {
     if (!db) return;
