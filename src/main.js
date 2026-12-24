@@ -145,7 +145,9 @@ function initScene() {
   water.position.set(0, -5.5, 0);
   scene.add(water);
 
-  renderer.domElement.addEventListener("pointerdown", (event) => {\n    if (event.button === 0) pointerStart = { x: event.clientX, y: event.clientY };\n  });\n  renderer.domElement.addEventListener("pointerup", onViewportPointerUp);
+  renderer.domElement.addEventListener("pointerdown", (event) => {
+    if (event.button === 0) pointerStart = { x: event.clientX, y: event.clientY };
+  });\n  renderer.domElement.addEventListener("pointerup", onViewportPointerUp);
   renderer.domElement.addEventListener("pointermove", onViewportPointerMove);
   window.addEventListener("resize", resizeRenderer);
   resizeRenderer();
