@@ -1,0 +1,17 @@
+{
+  "id": "power-plant",
+  "labelKey": "powerPlant",
+  "category": "utility",
+  "color": 15119052,
+  "constructionCostCents": 180000000,
+  "size": [
+    10,
+    8,
+    10
+  ],
+  "height": 8,
+  "landUse": "industrial",
+  "employment": 35,
+  "electricitySupply": 12000,
+  "icon": "⚡"
+}
