@@ -42,7 +42,7 @@ export function createSystemsState() {
       spentByDepartment: {},
       revenueThisYearCents: 0,
       taxRates: { property: 0.012, income: 0.01, sales: 0.02, business: 0.015 },
-      appropriations: { administration: 50000000, business: 100000000, roads: 150000000, water: 100000000, sanitation: 70000000, education: 150000000, health: 100000000, safety: 100000000, parks: 50000000, housing: 50000000, utilities: 110000000, contingency: 20000000 },
+      appropriations: { administration: 50000000, business: 100000000, roads: 150000000, water: 50000000, sanitation: 70000000, education: 150000000, health: 100000000, safety: 100000000, parks: 50000000, housing: 50000000, utilities: 110000000, contingency: 20000000 },
       accounts: []
     },
     construction: [],
