@@ -186,5 +186,10 @@
   "toastResearchUnavailable": "研究の前提条件または研究資金が不足している。",
   "toastResearchComplete": "技術を研究した。",
   "toastPartyName": "政党名を入力してな。",
-  "toastPartyCreated": "政党を設立した。"
+  "toastPartyCreated": "政党を設立した。",
+  "placeholderOrdinance": "条例の題名",
+  "placeholderPetition": "請願の件名",
+  "placeholderProject": "事業名",
+  "placeholderEvent": "イベント名",
+  "placeholderParty": "政党名"
 }
