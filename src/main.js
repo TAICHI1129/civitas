@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState, removeFacilityFromSimulation, nextSimulationRandom, configureSimulationCatalogs } from "./simulation.js";
-import { createSystemsState, validateSystemsState, authorizeConstruction, addCityFacility, activateCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent, proposeAnnualBudget, voteOnBudget, configureCityCatalogs, initializeCityCatalogState, researchTechnology, setPolicy } from "./city-systems.js";
+import { createSystemsState, validateSystemsState, authorizeConstruction, addCityFacility, activateCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent, proposeAnnualBudget, voteOnBudget, configureCityCatalogs, initializeCityCatalogState, researchTechnology, setPolicy, submitPetition, requestJudicialReview } from "./city-systems.js";
 
 const APP_VERSION = 1;
 const DB_NAME = "civitas-local";
@@ -684,7 +684,26 @@ function updatePopulationDisplay() {
   $("#council-value").textContent = citySystems.government.council.length + " / " + citySystems.government.parties.length;
   $("#technology-value").textContent = citySystems.technologies.length.toLocaleString(language);
   $("#regions-value").textContent = citySystems.world.regions.length.toLocaleString(language);
-  $("#court-value").textContent = citySystems.justice.casesPending.toLocaleString(language);
+  $("#court-value").textContent = citySystems.judiciary.cases.filter((item) => item.status === "pending").length.toLocaleString(language);
+  $("#referenda-value").textContent = citySystems.government.referenda.length.toLocaleString(language);
+  const ordinanceSelect = $("#ordinance-select");
+  const previousOrdinance = ordinanceSelect.value;
+  ordinanceSelect.replaceChildren();
+  const activeOrdinances = citySystems.government.ordinances.filter((item) => item.active);
+  if (!activeOrdinances.length) {
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = t("noOrdinances");
+    ordinanceSelect.appendChild(option);
+  } else {
+    for (const ordinance of activeOrdinances) {
+      const option = document.createElement("option");
+      option.value = ordinance.id;
+      option.textContent = ordinance.title;
+      ordinanceSelect.appendChild(option);
+    }
+    if (activeOrdinances.some((item) => item.id === previousOrdinance)) ordinanceSelect.value = previousOrdinance;
+  }
   $("#welfare-value").textContent = citySystems.welfare.recipients.toLocaleString(language);
   $("#rent-value").textContent = money(citySystems.housing.averageMonthlyRentCents);
   $("#travel-value").textContent = Math.round(citySystems.transport.averageTravelTimeMinutes) + " min";
@@ -973,6 +992,26 @@ function bindMunicipalControls() {
     $("#event-title").value = "";
     markDirty(true);
     showToast("Civic event scheduled.");
+  });
+  $("#submit-petition").addEventListener("click", () => {
+    const title = $("#petition-title").value.trim();
+    const signatures = Number($("#petition-signatures").value);
+    if (!title || !Number.isInteger(signatures) || signatures < 1 || signatures > 10000000) {
+      showToast("Enter a petition subject and a valid signature count.");
+      return;
+    }
+    submitPetition(citySystems, { title, signatures });
+    $("#petition-title").value = "";
+    markDirty(true);
+    updatePopulationDisplay();
+    showToast(signatures >= 1000 ? "Petition has triggered a referendum." : signatures >= 100 ? "Petition has triggered a public hearing." : "Petition submitted.");
+  });
+  $("#review-ordinance").addEventListener("click", () => {
+    const id = $("#ordinance-select").value;
+    if (!id || !requestJudicialReview(citySystems, id)) return showToast("Select an active ordinance.");
+    markDirty(true);
+    updatePopulationDisplay();
+    showToast("Judicial review requested.");
   });
   $("#pass-ordinance").addEventListener("click", () => {
     const title = $("#ordinance-title").value.trim();
