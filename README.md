@@ -30,6 +30,14 @@ This is an early technical foundation, not yet the full city simulation. The cur
 ├── styles.css
 ├── src/
 │   └── main.js
+├── data/
+│   └── facilities/
+│       ├── index.json
+│       ├── residential.json
+│       ├── commercial.json
+│       ├── industrial.json
+│       ├── road.json
+│       └── park.json
 └── locales/
     ├── en.json
     ├── es.json
@@ -41,7 +49,7 @@ This is an early technical foundation, not yet the full city simulation. The cur
 
 The save format is JSON and currently uses schema version 1. The browser's IndexedDB database is named `civitas-local`. Exported JSON files are the portable backups; clearing browser data can remove the local working save.
 
-The simulation model is intended to remain independent of the interface language. Localized labels belong in `locales/`, while simulation definitions will be stored separately as data files.
+The simulation model is intended to remain independent of the interface language. Localized labels belong in `locales/`. Facility definitions are loaded from `data/facilities/index.json` and the individual JSON files it lists, so adding a facility definition does not require editing the simulation code.
 
 ## Design direction
 
