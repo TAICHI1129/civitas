@@ -19,6 +19,8 @@ function random(state) {
   return state.randomSeed / 4294967296;
 }
 
+export function nextSimulationRandom(state) { return random(state); }
+
 function makePerson(state, householdId, age, date) {
   const id = state.nextPersonId++;
   return {
