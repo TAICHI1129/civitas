@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState, removeFacilityFromSimulation, nextSimulationRandom, configureSimulationCatalogs } from "./simulation.js";
-import { createSystemsState, validateSystemsState, authorizeConstruction, addCityFacility, activateCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent, proposeAnnualBudget, voteOnBudget } from "./city-systems.js";
+import { createSystemsState, validateSystemsState, authorizeConstruction, addCityFacility, activateCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent, proposeAnnualBudget, voteOnBudget, configureCityCatalogs } from "./city-systems.js";
 
 const APP_VERSION = 1;
 const DB_NAME = "civitas-local";
@@ -67,14 +67,22 @@ const money = (cents) => "$" + (cents / 100).toLocaleString(language, { maximumF
 
 
 async function loadSimulationCatalogs() {
-  const [occupationsResponse, industriesResponse] = await Promise.all([
-    fetch(new URL("../data/occupations/index.json", import.meta.url)),
-    fetch(new URL("../data/industries/index.json", import.meta.url))
-  ]);
-  if (!occupationsResponse.ok || !industriesResponse.ok) throw new Error("Simulation catalogs could not be loaded");
-  const [occupations, industries] = await Promise.all([occupationsResponse.json(), industriesResponse.json()]);
-  if (!Array.isArray(occupations.occupations) || !Array.isArray(industries.industries)) throw new Error("Invalid simulation catalogs");
-  configureSimulationCatalogs({ occupations: occupations.occupations, industries: industries.industries });
+  const catalogNames = ["occupations", "industries", "resources", "technologies", "policies", "events"];
+  const responses = await Promise.all(catalogNames.map((name) =>
+    fetch(new URL(`../data/${name}/index.json`, import.meta.url))
+  ));
+  if (responses.some((response) => !response.ok)) throw new Error("Simulation catalogs could not be loaded");
+  const catalogs = await Promise.all(responses.map((response) => response.json()));
+  if (!Array.isArray(catalogs[0].occupations) || !Array.isArray(catalogs[1].industries)
+    || !Array.isArray(catalogs[2].resources) || !Array.isArray(catalogs[3].technologies)
+    || !Array.isArray(catalogs[4].policies) || !Array.isArray(catalogs[5].events)) {
+    throw new Error("Invalid simulation catalogs");
+  }
+  configureSimulationCatalogs({ occupations: catalogs[0].occupations, industries: catalogs[1].industries });
+  configureCityCatalogs({
+    resources: catalogs[2].resources, technologies: catalogs[3].technologies,
+    policies: catalogs[4].policies, events: catalogs[5].events
+  });
 }
 
 async function loadLocale(code) {
