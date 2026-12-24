@@ -97,6 +97,10 @@ export function validateSystemsState(state) {
   state.finance.spentByDepartment ??= {};
   state.construction ??= [];
   if (!Array.isArray(state.policies) || !state.policies.length) initializeCityCatalogState(state);
+  if (!Array.isArray(state.resources.catalog)) {
+    const stock = { electricity: state.resources.electricityKwh || 0, "fresh-water": state.resources.waterM3 || 0, "construction-materials": state.resources.constructionMaterialsTonnes || 0, food: state.resources.foodTonnes || 0 };
+    state.resources.catalog = resourceDefinitions.map((definition) => ({ id: definition.id, unit: definition.unit, renewable: Boolean(definition.renewable), quantity: stock[definition.id] ?? 0 }));
+  }
   for (const parcel of state.land.parcels) parcel.status ??= "completed";
   for (const parcel of state.land.parcels) parcel.status ??= "completed";
   return state;
