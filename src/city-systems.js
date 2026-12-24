@@ -153,6 +153,10 @@ export function authorizePrivateConstruction(state, costCents, sector = "private
   if (!Number.isSafeInteger(costCents) || costCents < 0) return { ok: false, reason: "invalid-cost" };
   if (costCents > state.privateCapitalCents) return { ok: false, reason: "insufficient-private-capital" };
   state.privateCapitalCents -= costCents;
+  const permitFeeCents = Math.round(costCents * 0.005);
+  state.finance.treasuryCents += permitFeeCents;
+  state.finance.revenueThisYearCents += permitFeeCents;
+  state.finance.accounts.push({ date: state.lastDate, type: "permit-fee", amountCents: permitFeeCents });
   state.privateAccounts.push({ date: state.lastDate, type: "private-construction", sector, amountCents: -costCents });
   if (state.privateAccounts.length > 1000) state.privateAccounts.splice(0, state.privateAccounts.length - 1000);
   return { ok: true };
@@ -624,6 +628,12 @@ export function stepCitySystems(state, society, objects, date, random) {
     const salesTax = businesses.reduce((sum, business) => sum + Math.max(0, Math.round((business.revenueCents || 0) * state.finance.taxRates.sales)), 0);
     const propertyTax = state.land.parcels.reduce((sum, parcel) => sum + (parcel.owner === "municipality" ? 0 : Math.round(parcel.assessedValueCents * state.finance.taxRates.property / 365.2425)), 0);
     const revenue = tax + businessTax + salesTax + propertyTax;
+    const privateReturns = society.businesses.reduce((sum, business) => sum + Math.max(0, business.profitCents || 0), 0);
+    const reinvestment = Math.round(privateReturns * 0.08);
+    if (reinvestment > 0) {
+      state.privateCapitalCents = Math.min(100000000000, state.privateCapitalCents + reinvestment);
+      state.privateAccounts.push({ date: d, type: "reinvestment", amountCents: reinvestment });
+    }
     const upkeep = Math.round(buildings * 90 + state.transport.roadCapacity * 0.08 + population * 4);
     if (revenue > 0) {
       state.finance.treasuryCents += revenue;
