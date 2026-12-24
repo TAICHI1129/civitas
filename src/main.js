@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState } from "./simulation.js";
+import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState, removeFacilityFromSimulation } from "./simulation.js";
 
 const APP_VERSION = 1;
 const DB_NAME = "civitas-local";
@@ -290,6 +290,7 @@ function placeObject(type, x, z) {
   updatePopulationDisplay();
   selectedObjectId = id;
   updateObjectCount();
+  updatePopulationDisplay();
   renderInspector();
   markDirty(true);
   showToast(t("placed"));
@@ -333,6 +334,7 @@ function renderInspector() {
 function demolishSelected() {
   const index = city.objects.findIndex((item) => item.id === selectedObjectId);
   if (index < 0) return;
+  removeFacilityFromSimulation(society, city.objects[index].id);
   scene.remove(city.objects[index].mesh);
   city.objects[index].mesh.geometry.dispose();
   city.objects[index].mesh.material.dispose();
