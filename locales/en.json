@@ -76,5 +76,12 @@
   "clinic": "Clinic",
   "police": "Police station",
   "fireStation": "Fire station",
-  "transit": "Transit station"
+  "transit": "Transit station",
+  "zoning": "Zoning permissions",
+  "residentialZone": "Residential",
+  "commercialZone": "Commercial",
+  "industrialZone": "Industrial",
+  "publicZone": "Public facilities",
+  "projectTitle": "Public works project",
+  "startProject": "Authorize public project"
 }
