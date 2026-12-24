@@ -435,7 +435,8 @@ export function stepCitySystems(state, society, objects, date, random) {
       state.finance.spentByDepartment.administration = (state.finance.spentByDepartment.administration || 0) + upkeep;
       state.finance.accounts.push({ date: d, type: "operations", amountCents: -upkeep });
       const welfareRemaining = (state.finance.appropriations.housing || 0) - (state.finance.spentByDepartment.housing || 0);
-      const welfarePayment = Math.min(state.welfare.dailyCostCents, welfareRemaining, state.finance.treasuryCents - state.finance.committedCents);
+      const annualWelfareRemaining = state.finance.annualBudgetCents - state.finance.spentThisYearCents - state.finance.committedCents;
+      const welfarePayment = Math.min(state.welfare.dailyCostCents, welfareRemaining, state.finance.treasuryCents - state.finance.committedCents, annualWelfareRemaining);
       if (welfarePayment > 0) {
         state.finance.treasuryCents -= welfarePayment;
         state.finance.spentThisYearCents += welfarePayment;
