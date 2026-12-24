@@ -15,6 +15,7 @@ export function createSimulationState() {
     people: [],
     households: [],
     businesses: [],
+    publicEmployers: [],
     economy: { treasuryCents: 0, annualRevenueCents: 0, annualExpenseCents: 0, lastAccountingYear: 2026 },
     statistics: { births: 0, deaths: 0, employed: 0, unemployed: 0 }
   };
@@ -55,6 +56,10 @@ export function addFacilityToSimulation(state, facility, date) {
     }
     state.households.push(household);
   }
+  if (["school", "hospital", "clinic", "power-plant", "waterworks", "sewage-plant", "waste-facility", "police", "fire-station", "transit", "road"].includes(facility.type)) {
+    const targetEmployees = Number(facility.employment) || ({ school: 6, hospital: 6, clinic: 4, "power-plant": 5, waterworks: 3, "sewage-plant": 2, "waste-facility": 2, police: 5, "fire-station": 4, transit: 3, road: 3 }[facility.type] || 2);
+    state.publicEmployers.push({ id: state.nextBusinessId++, facilityObjectId: facility.id, sector: facility.type, employees: [], targetEmployees, operating: true, public: true });
+  }
   if (facility.type === "commercial" || facility.type === "industrial") {
     const id = state.nextBusinessId++;
     const industry = industryDefinitions.find((item) => item.facilityType === facility.type);
@@ -72,9 +77,9 @@ export function addFacilityToSimulation(state, facility, date) {
 
 function assignJobs(state) {
   const vacancies = [];
-  for (const business of state.businesses.filter((item) => item.operating)) {
-    const target = business.targetEmployees ?? (business.sector === "industrial" ? 5 : 3);
-    for (let slot = business.employees.length; slot < target; slot++) vacancies.push(business);
+  for (const employer of [...state.businesses, ...(state.publicEmployers || [])].filter((item) => item.operating)) {
+    const target = employer.targetEmployees ?? (employer.sector === "industrial" ? 5 : 3);
+    for (let slot = employer.employees.length; slot < target; slot++) vacancies.push(employer);
   }
   const jobseekers = state.people.filter((person) => person.alive && person.resident !== false && person.age >= 18 && person.age < 67 && !person.employerId);
   for (const person of jobseekers) {
@@ -104,7 +109,7 @@ export function stepSimulationDay(state, date, citySystems = null) {
     const currentOccupation = occupationDefinitions.find((item) => item.id === person.occupationId);
     const retirementAge = currentOccupation?.retirementAge ?? 67;
     if (person.age >= retirementAge && person.employerId) {
-      const employer = state.businesses.find((business) => business.id === person.employerId);
+      const employer = state.businesses.find((business) => business.id === person.employerId) || state.publicEmployers?.find((business) => business.id === person.employerId);
       if (employer) employer.employees = employer.employees.filter((id) => id !== person.id);
       person.employerId = null;
       person.occupationId = null;
@@ -114,7 +119,7 @@ export function stepSimulationDay(state, date, citySystems = null) {
     if (random(state) < annualRisk / 365.2425) {
       person.alive = false;
       if (person.employerId) {
-        const employer = state.businesses.find((business) => business.id === person.employerId);
+        const employer = state.businesses.find((business) => business.id === person.employerId) || state.publicEmployers?.find((business) => business.id === person.employerId);
         if (employer) employer.employees = employer.employees.filter((id) => id !== person.id);
       }
       person.employerId = null;
@@ -232,7 +237,7 @@ export function removeFacilityFromSimulation(state, facilityId) {
   for (const household of state.households) {
     if (household.homeObjectId === facilityId) household.homeObjectId = null;
   }
-  const business = state.businesses.find((item) => item.facilityObjectId === facilityId);
+  const business = state.businesses.find((item) => item.facilityObjectId === facilityId) || state.publicEmployers?.find((item) => item.facilityObjectId === facilityId);
   if (business) {
     business.operating = false;
     for (const person of state.people) {
@@ -255,6 +260,7 @@ export function validateSimulationState(state) {
   if (!state || !Array.isArray(state.people) || !Array.isArray(state.households) || !Array.isArray(state.businesses)) {
     throw new Error("Invalid simulation state");
   }
+  state.publicEmployers ??= [];
   state.economy = {
     treasuryCents: 0, annualRevenueCents: 0, annualExpenseCents: 0, lastAccountingYear: 2026,
     ...(state.economy || {})
