@@ -191,5 +191,7 @@
   "placeholderPetition": "Objet de la pétition",
   "placeholderProject": "Titre du projet",
   "placeholderEvent": "Titre de l’événement",
-  "placeholderParty": "Nom du parti"
+  "placeholderParty": "Nom du parti",
+  "privateCapital": "Capital privé de développement",
+  "toastPrivateCapitalInsufficient": "Le capital privé disponible pour le développement est insuffisant."
 }
