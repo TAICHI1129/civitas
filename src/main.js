@@ -705,6 +705,11 @@ function updatePopulationDisplay() {
   $("#road-connectivity-value").textContent = Math.round(advanced.roadConnectivity * 100) + "%";
   $("#turnout-value").textContent = Math.round(advanced.turnout * 100) + "%";
   $("#cohesion-value").textContent = Math.round(advanced.socialCohesion * 100) + "%";
+  $("#asset-condition-value").textContent = Math.round(advanced.averageAssetCondition * 100) + "%";
+  $("#maintenance-value").textContent = advanced.maintenanceBacklog.toLocaleString(language);
+  $("#maintenance-cost-value").textContent = money(advanced.annualMaintenanceEstimateCents);
+  $("#police-response-value").textContent = advanced.policeResponseMinutes.toFixed(1) + " min";
+  $("#fire-response-value").textContent = advanced.fireResponseMinutes.toFixed(1) + " min";
   $("#household-value").textContent = society.households.length.toLocaleString(language);
   $("#business-value").textContent = society.businesses.filter((business) => business.operating).length.toLocaleString(language);
   $("#employment-value").textContent = society.statistics.employed.toLocaleString(language);
