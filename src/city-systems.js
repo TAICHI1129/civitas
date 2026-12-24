@@ -52,11 +52,11 @@ export function authorizeConstruction(state, costCents, department = "roads") {
   const f = state.finance;
   const available = f.treasuryCents - f.committedCents;
   const appropriation = f.appropriations[department] ?? f.appropriations.contingency ?? 0;
-  const remaining = appropriation - (f.spentThisYearCents || 0);
+  const remaining = appropriation - (f.spentByDepartment?.[department] || 0);
   if (costCents > available) return { ok: false, reason: "insufficient-treasury", availableCents: available };
   if (costCents > remaining && department !== "contingency") return { ok: false, reason: "appropriation-limit", availableCents: Math.min(available, Math.max(0, remaining)) };
   f.treasuryCents -= costCents;
-  f.spentThisYearCents += costCents;
+  f.spentThisYearCents += costCents;\n  f.spentByDepartment[department] = (f.spentByDepartment[department] || 0) + costCents;
   f.accounts.push({ date: state.lastDate, type: "capital-expenditure", department, amountCents: -costCents });
   return { ok: true };
 }
@@ -197,7 +197,7 @@ export function stepCitySystems(state, society, objects, date, random) {
     }
     if (upkeep <= state.finance.treasuryCents) {
       state.finance.treasuryCents -= upkeep;
-      state.finance.spentThisYearCents += upkeep;
+      state.finance.spentThisYearCents += upkeep;\n      state.finance.spentByDepartment.administration = (state.finance.spentByDepartment.administration || 0) + upkeep;
       state.finance.accounts.push({ date: d, type: "operations", amountCents: -upkeep });
     } else {
       state.alerts.push({ date: d, type: "service-cut", severity: "warning", message: "Available municipal funds are insufficient for full daily maintenance." });
@@ -213,7 +213,7 @@ export function stepCitySystems(state, society, objects, date, random) {
     const year = new Date(d).getUTCFullYear();
     if (year !== previous.getUTCFullYear() && n === 0 || (n > 0 && new Date(d).getUTCMonth() === 0 && new Date(d).getUTCDate() === 1)) {
       state.finance.annualBudgetCents = Math.max(10000000, Math.round(state.finance.revenueThisYearCents * 1.05));
-      state.finance.spentThisYearCents = 0;
+      state.finance.spentThisYearCents = 0;\n      state.finance.spentByDepartment = {};
       state.finance.revenueThisYearCents = 0;
       state.finance.accounts.push({ date: d, type: "annual-close", amountCents: 0 });
       if (year - new Date(state.government.elections.lastDate).getUTCFullYear() >= state.government.elections.intervalYears) {
