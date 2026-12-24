@@ -15,6 +15,8 @@ let selectedObjectId = null;
 let dirtyRevision = 0;
 let savedRevision = 0;
 let saveInProgress = false;
+let saveRequested = false;
+let pointerStart = null;
 let simulationRunning = false;
 let simulationSpeed = 1;
 let simulationDate = new Date("2026-01-01T00:00:00Z");
@@ -143,7 +145,7 @@ function initScene() {
   water.position.set(0, -5.5, 0);
   scene.add(water);
 
-  renderer.domElement.addEventListener("pointerdown", onViewportPointerDown);
+  renderer.domElement.addEventListener("pointerdown", (event) => {\n    if (event.button === 0) pointerStart = { x: event.clientX, y: event.clientY };\n  });\n  renderer.domElement.addEventListener("pointerup", onViewportPointerUp);
   renderer.domElement.addEventListener("pointermove", onViewportPointerMove);
   window.addEventListener("resize", resizeRenderer);
   resizeRenderer();
@@ -396,7 +398,7 @@ function restoreCity(data) {
 }
 
 async function saveCity(manual = false) {
-  if (saveInProgress) return;
+  if (saveInProgress) { saveRequested = true; return; }
   saveInProgress = true;
   const revisionAtStart = dirtyRevision;
   $("#save-status").textContent = t("saving");
