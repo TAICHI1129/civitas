@@ -57,7 +57,7 @@ export function createSystemsState() {
     },
     construction: [],
     land: { parcels: [], zoning: { residential: true, commercial: true, industrial: true, public: true, agricultural: true }, buildingRules: { maxHeight: 60, maxCoverage: 0.7, maxFloorAreaRatio: 3 }, ownership: "municipal-unassigned" },
-    housing: { units: 0, occupied: 0, vacant: 0, homeless: 0, averageMonthlyRentCents: 95000, mortgageRate: 0.055, transactions: 0 },
+    housing: { units: 0, occupied: 0, vacant: 0, homeless: 0, averageMonthlyRentCents: 95000, mortgageRate: 0.055, transactions: 0, foreclosures: 0 },
     transport: { dailyTrips: 0, congestion: 0, roadCapacity: 0, transitCapacity: 0, transitRoutes: [], averageTravelTimeMinutes: 18, freightDemand: 0 },
     utilities: { electricityCapacity: 0, electricityDemand: 0, waterCapacity: 0, waterDemand: 0, sewageCapacity: 0, sewageDemand: 0, wasteCapacity: 0, wasteGenerated: 0, outages: 0 },
     environment: { temperatureC: 14, precipitationMm: 0, humidity: 0.55, windKph: 8, soilQuality: 0.8, waterQuality: 0.95, airQuality: 0.98, pollution: 0.02, vegetation: 0.4, floodRisk: 0.02, droughtIndex: 0, groundwater: 0.7, riverFlow: 0.6, soilMoisture: 0.55, ecosystemHealth: 0.8, seismicRisk: 0.01, landslideRisk: 0.02 },
@@ -485,7 +485,7 @@ export function stepCitySystems(state, society, objects, date, random) {
     state.markets.priceIndex = clamp(1 + (state.markets.demandIndex - 1) * 0.22, 0.75, 1.6);
     state.markets.resourceAvailability = clamp(0.7 + state.world.regions[0].economicIndex * 0.2 - state.environment.droughtIndex * 0.1, 0.3, 1.2);
     state.banking.depositsCents = society.households.reduce((sum, household) => sum + Math.max(0, household.savingsCents || 0), 0);
-    state.banking.loansCents = society.businesses.reduce((sum, business) => sum + (business.loanBalanceCents || 0), 0);
+    state.banking.loansCents = society.businesses.reduce((sum, business) => sum + (business.loanBalanceCents || 0), 0) + society.households.reduce((sum, household) => sum + (household.mortgageBalanceCents || 0), 0);
     state.banking.creditAvailableCents = Math.max(0, state.banking.depositsCents * 0.65 - state.banking.loansCents);
     state.resources.electricityKwh = Math.max(0, state.utilities.electricityCapacity - state.utilities.electricityDemand);
     state.resources.waterM3 = Math.max(0, state.utilities.waterCapacity - state.utilities.waterDemand);
@@ -515,10 +515,18 @@ export function stepCitySystems(state, society, objects, date, random) {
           state.housing.transactions++;
         }
       }
-      if (household.homeObjectId && household.savingsCents === 0 && household.incomeCents < state.housing.averageMonthlyRentCents) {
+      const housingPayment = household.tenure === "owner"
+        ? Math.round((household.mortgageBalanceCents || 0) * state.housing.mortgageRate / 12 * 1.08)
+        : state.housing.averageMonthlyRentCents;
+      if (household.homeObjectId && household.savingsCents === 0 && household.incomeCents < housingPayment) {
         household.homeObjectId = null;
         state.housing.occupied = Math.max(0, state.housing.occupied - 1);
-        state.housing.homeless++;
+        state.housing.homeless += members.length;
+        if (household.tenure === "owner") {
+          household.mortgageBalanceCents = 0;
+          household.tenure = "renter";
+          state.housing.foreclosures++;
+        }
       }
       for (const person of members) {
         const healthChange = (state.society.healthIndex - 0.7) * 0.0005 - (person.age > 70 ? 0.00008 : 0);
