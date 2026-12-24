@@ -1,0 +1,247 @@
+const DAY = 86400000;
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+export function createSystemsState() {
+  return {
+    version: 1,
+    nextId: 1,
+    government: {
+      mayor: { name: "Interim Mayor", partyId: "civic" },
+      council: Array.from({length: 5}, (_, i) => ({ seat: i + 1, member: "Council Member " + (i + 1), partyId: "civic" })),
+      parties: [{ id: "civic", name: "Civic List", platform: ["public-services", "balanced-budget"] }],
+      ordinances: [],
+      elections: { lastDate: "2026-01-01", intervalYears: 4, system: "proportional", seats: 5 },
+      authority: { landUse: true, localRoads: true, water: true, waste: true, publicHealth: true, schools: true, police: true, taxation: true, foreignPolicy: false, nationalDefense: false }
+    },
+    finance: {
+      currency: "USD",
+      treasuryCents: 1000000000,
+      annualBudgetCents: 1000000000,
+      committedCents: 0,
+      spentThisYearCents: 0,
+      revenueThisYearCents: 0,
+      taxRates: { property: 0.012, income: 0.01, sales: 0.02, business: 0.015 },
+      appropriations: { administration: 120000000, roads: 180000000, water: 100000000, sanitation: 70000000, education: 150000000, health: 100000000, safety: 100000000, parks: 50000000, housing: 50000000, contingency: 80000000 },
+      accounts: []
+    },
+    land: { parcels: [], zoning: { residential: true, commercial: true, industrial: true, public: true, agricultural: true }, buildingRules: { maxHeight: 60, maxCoverage: 0.7, maxFloorAreaRatio: 3 }, ownership: "municipal-unassigned" },
+    housing: { units: 0, occupied: 0, vacant: 0, homeless: 0, averageMonthlyRentCents: 95000, mortgageRate: 0.055, transactions: 0 },
+    transport: { dailyTrips: 0, congestion: 0, roadCapacity: 0, transitCapacity: 0, transitRoutes: [], averageTravelTimeMinutes: 18, freightDemand: 0 },
+    utilities: { electricityCapacity: 0, electricityDemand: 0, waterCapacity: 0, waterDemand: 0, sewageCapacity: 0, sewageDemand: 0, wasteCapacity: 0, wasteGenerated: 0, outages: 0 },
+    environment: { temperatureC: 14, precipitationMm: 0, humidity: 0.55, windKph: 8, soilQuality: 0.8, waterQuality: 0.95, airQuality: 0.98, pollution: 0.02, vegetation: 0.4, floodRisk: 0.02, droughtIndex: 0 },
+    services: { schoolSeats: 0, hospitalBeds: 0, clinicCapacity: 0, policeCapacity: 0, fireCapacity: 0, parkArea: 0, educationCoverage: 0, healthCoverage: 0, safetyCoverage: 0 },
+    society: { crimeIndex: 0.08, wellbeing: 0.65, inequality: 0.25, unemploymentRate: 0, educationLevel: 0.55, healthIndex: 0.85, socialTrust: 0.6, migrationBalance: 0 },
+    world: { regions: [{ id: "nearby-region", name: "Nearby Region", distanceKm: 35, fidelity: 0.8, population: 85000, economicIndex: 1 }, { id: "distant-region", name: "Distant Region", distanceKm: 420, fidelity: 0.35, population: 620000, economicIndex: 1.08 }, { id: "global-market", name: "Global Market", distanceKm: 5000, fidelity: 0.08, population: 8000000000, economicIndex: 1.12 }], importsCents: 0, exportsCents: 0, migrationPressure: 0.1 },
+    events: [],
+    history: [],
+    lastDate: "2026-01-01T00:00:00.000Z",
+    alerts: []
+  };
+}
+
+export function validateSystemsState(state) {
+  if (!state || state.version !== 1 || !state.finance || !state.government || !state.environment) throw new Error("Invalid city systems state");
+  const defaults = createSystemsState();
+  for (const key of Object.keys(defaults)) if (state[key] === undefined) state[key] = defaults[key];
+  if (!state.finance.appropriations || !state.finance.taxRates) throw new Error("Invalid municipal finance state");
+  return state;
+}
+
+export function authorizeConstruction(state, costCents, department = "roads") {
+  if (!Number.isSafeInteger(costCents) || costCents < 0) return { ok: false, reason: "invalid-cost" };
+  const f = state.finance;
+  const available = f.treasuryCents - f.committedCents;
+  const appropriation = f.appropriations[department] ?? f.appropriations.contingency ?? 0;
+  const remaining = appropriation - (f.spentThisYearCents || 0);
+  if (costCents > available) return { ok: false, reason: "insufficient-treasury", availableCents: available };
+  if (costCents > remaining && department !== "contingency") return { ok: false, reason: "appropriation-limit", availableCents: Math.min(available, Math.max(0, remaining)) };
+  f.treasuryCents -= costCents;
+  f.spentThisYearCents += costCents;
+  f.accounts.push({ date: state.lastDate, type: "capital-expenditure", department, amountCents: -costCents });
+  return { ok: true };
+}
+
+export function commitProject(state, project) {
+  const amount = Math.round(project.amountCents);
+  if (!Number.isSafeInteger(amount) || amount <= 0) return false;
+  if (state.finance.treasuryCents - state.finance.committedCents < amount) return false;
+  state.finance.committedCents += amount;
+  state.events.push({ id: "project-" + state.nextId++, type: "public-project", title: project.title, department: project.department || "roads", amountCents: amount, daysRemaining: Math.max(1, Math.round(project.durationDays || 30)), progress: 0 });
+  return true;
+}
+
+export function setTaxRate(state, tax, rate) {
+  if (!(tax in state.finance.taxRates) || !Number.isFinite(rate) || rate < 0 || rate > 0.25) return false;
+  state.finance.taxRates[tax] = rate;
+  return true;
+}
+
+export function passOrdinance(state, ordinance) {
+  if (!ordinance || typeof ordinance.title !== "string" || !ordinance.title.trim()) return false;
+  const id = "ord-" + state.nextId++;
+  state.government.ordinances.push({ id, title: ordinance.title.trim(), category: ordinance.category || "general", enactedAt: state.lastDate, active: true, details: ordinance.details || "" });
+  return id;
+}
+
+export function addPoliticalParty(state, name, platform = []) {
+  if (typeof name !== "string" || !name.trim()) return false;
+  const id = "party-" + state.nextId++;
+  state.government.parties.push({ id, name: name.trim(), platform: Array.isArray(platform) ? platform : [] });
+  return id;
+}
+
+export function setZoning(state, zone, enabled) {
+  if (!(zone in state.land.zoning)) return false;
+  state.land.zoning[zone] = Boolean(enabled);
+  return true;
+}
+
+export function addCityFacility(state, object, definition) {
+  const zone = definition.landUse || object.type;
+  const parcel = { id: object.id, x: object.x, z: object.z, width: definition.size[0], depth: definition.size[2], zone, owner: "municipality", assessedValueCents: definition.constructionCostCents, objectType: object.type };
+  state.land.parcels.push(parcel);
+  const units = Math.max(0, Math.floor(definition.residentialUnits || (object.type === "residential" ? 1 : 0)));
+  state.housing.units += units;
+  if (object.type === "residential") {
+    state.housing.occupied += 1;
+    state.housing.vacant = Math.max(0, state.housing.units - state.housing.occupied);
+  }
+  const staff = Number(definition.employment || 0);
+  state.transport.roadCapacity += object.type === "road" ? 1200 : 0;
+  state.transport.transitCapacity += object.type === "transit" ? 3000 : 0;
+  state.services.parkArea += object.type === "park" ? definition.size[0] * definition.size[2] : 0;
+  state.services.schoolSeats += object.type === "school" ? Number(definition.capacity || 300) : 0;
+  state.services.hospitalBeds += object.type === "hospital" ? Number(definition.capacity || 100) : 0;
+  state.services.clinicCapacity += object.type === "clinic" ? Number(definition.capacity || 80) : 0;
+  state.services.policeCapacity += object.type === "police" ? Number(definition.capacity || 100) : 0;
+  state.services.fireCapacity += object.type === "fire-station" ? Number(definition.capacity || 80) : 0;
+  state.utilities.electricityCapacity += Number(definition.electricitySupply || 0);
+  state.utilities.waterCapacity += Number(definition.waterSupply || 0);
+  state.utilities.sewageCapacity += Number(definition.sewageCapacity || 0);
+  state.utilities.wasteCapacity += Number(definition.wasteCapacity || 0);
+  state.history.push({ date: state.lastDate, type: "construction", objectId: object.id, landUse: zone, employment: staff });
+}
+
+export function removeCityFacility(state, objectId) {
+  const parcel = state.land.parcels.find((item) => item.id === objectId);
+  if (!parcel) return;
+  state.land.parcels = state.land.parcels.filter((item) => item.id !== objectId);
+  if (parcel.objectType === "residential") {
+    state.housing.units = Math.max(0, state.housing.units - 1);
+    state.housing.occupied = Math.max(0, state.housing.occupied - 1);
+    state.housing.vacant = Math.max(0, state.housing.units - state.housing.occupied);
+    state.housing.homeless += 1;
+  }
+  if (parcel.objectType === "road") state.transport.roadCapacity = Math.max(0, state.transport.roadCapacity - 1200);
+  if (parcel.objectType === "park") state.services.parkArea = Math.max(0, state.services.parkArea - parcel.width * parcel.depth);
+}
+
+function weatherStep(state, date, random) {
+  const day = new Date(date).getUTCDate();
+  const season = Math.sin((new Date(date).getUTCMonth() / 12) * Math.PI * 2 - Math.PI / 2);
+  state.environment.temperatureC = 13 + season * 10 + (random() - 0.5) * 7;
+  state.environment.humidity = clamp(0.48 + (random() - 0.5) * 0.4, 0.15, 0.98);
+  state.environment.precipitationMm = random() < 0.28 ? random() * 28 : 0;
+  state.environment.windKph = 3 + random() * 38;
+  state.environment.droughtIndex = clamp(state.environment.droughtIndex + (state.environment.precipitationMm < 1 ? 0.002 : -0.012), 0, 1);
+  state.environment.floodRisk = clamp(0.015 + state.environment.precipitationMm / 180 + (1 - state.environment.soilQuality) * 0.06, 0, 0.75);
+  state.environment.waterQuality = clamp(state.environment.waterQuality - state.environment.pollution * 0.0005 + (state.environment.precipitationMm > 5 ? 0.001 : 0), 0.1, 1);
+  if (state.environment.precipitationMm > 45 && random() < state.environment.floodRisk) state.alerts.push({ date, type: "flood", severity: "warning", message: "Heavy rainfall has caused local flooding." });
+  if (state.environment.temperatureC > 35 && state.environment.droughtIndex > 0.6 && random() < 0.02) state.alerts.push({ date, type: "heat-drought", severity: "warning", message: "Heat and drought conditions are affecting the city." });
+}
+
+export function stepCitySystems(state, society, objects, date, random) {
+  const previous = new Date(state.lastDate);
+  const current = new Date(date);
+  const days = Math.max(1, Math.round((current - previous) / DAY));
+  for (let n = 0; n < Math.min(days, 366); n++) {
+    const d = new Date(previous.getTime() + (n + 1) * DAY).toISOString();
+    weatherStep(state, d, random);
+    const population = society.people.filter((p) => p.alive).length;
+    const businesses = society.businesses.filter((b) => b.operating);
+    const employed = society.statistics.employed;
+    const buildings = objects.length;
+    state.housing.vacant = Math.max(0, state.housing.units - state.housing.occupied);
+    state.transport.dailyTrips = Math.round(population * 2.6 + businesses.length * 8);
+    state.transport.congestion = clamp(state.transport.dailyTrips / Math.max(1, state.transport.roadCapacity + state.transport.transitCapacity), 0, 1);
+    state.transport.averageTravelTimeMinutes = 12 + state.transport.congestion * 65;
+    state.transport.freightDemand = businesses.length * 12;
+    state.utilities.electricityDemand = population * 1.8 + businesses.length * 45;
+    state.utilities.waterDemand = population * 0.16 + businesses.length * 3;
+    state.utilities.sewageDemand = state.utilities.waterDemand * 0.82;
+    state.utilities.wasteGenerated = population * 0.0014 + businesses.length * 0.08;
+    state.utilities.outages = (state.utilities.electricityCapacity && state.utilities.electricityDemand > state.utilities.electricityCapacity) ? 1 : 0;
+    const utilityDeficit = (state.utilities.electricityDemand > state.utilities.electricityCapacity ? 0.18 : 0) + (state.utilities.waterDemand > state.utilities.waterCapacity ? 0.15 : 0);
+    state.environment.pollution = clamp(0.015 + businesses.length * 0.001 + state.transport.dailyTrips * 0.000002, 0, 1);
+    state.environment.airQuality = clamp(1 - state.environment.pollution - state.transport.congestion * 0.12, 0.05, 1);
+    state.services.educationCoverage = clamp(state.services.schoolSeats / Math.max(1, population * 0.18), 0, 1);
+    state.services.healthCoverage = clamp((state.services.hospitalBeds * 5 + state.services.clinicCapacity) / Math.max(1, population), 0, 1);
+    state.services.safetyCoverage = clamp((state.services.policeCapacity + state.services.fireCapacity) / Math.max(1, population), 0, 1);
+    state.society.unemploymentRate = society.statistics.unemployed / Math.max(1, society.statistics.unemployed + employed);
+    state.society.wellbeing = clamp(0.55 + state.services.healthCoverage * 0.12 + state.services.educationCoverage * 0.08 + state.environment.airQuality * 0.1 - state.transport.congestion * 0.12 - utilityDeficit, 0.05, 0.98);
+    state.society.healthIndex = clamp(0.65 + state.services.healthCoverage * 0.2 + state.environment.airQuality * 0.1 - utilityDeficit, 0.1, 1);
+    state.society.crimeIndex = clamp(0.05 + state.society.unemploymentRate * 0.18 - state.services.safetyCoverage * 0.12 + (1 - state.society.socialTrust) * 0.08, 0.01, 0.8);
+    state.society.educationLevel = clamp(0.45 + state.services.educationCoverage * 0.3, 0.1, 1);
+    state.society.inequality = clamp(0.22 + state.society.unemploymentRate * 0.25, 0.05, 0.9);
+    state.world.migrationPressure = clamp((state.society.wellbeing - 0.5) * 0.5 + (0.5 - state.world.regions[0].economicIndex) * 0.2, -0.5, 0.5);
+    state.society.migrationBalance = Math.round(state.world.migrationPressure * Math.min(2, population * 0.002));
+    const tax = society.people.reduce((sum, person) => sum + (person.alive ? Math.round(person.incomeCents / 365.2425 * state.finance.taxRates.income) : 0), 0);
+    const businessTax = businesses.reduce((sum, business) => sum + Math.max(0, Math.round(business.profitCents * state.finance.taxRates.business)), 0);
+    const propertyTax = state.land.parcels.reduce((sum, parcel) => sum + Math.round(parcel.assessedValueCents * state.finance.taxRates.property / 365.2425), 0);
+    const revenue = tax + businessTax + propertyTax;
+    const upkeep = Math.round(buildings * 90 + state.transport.roadCapacity * 0.08 + population * 4);
+    const availableBudget = Math.min(state.finance.annualBudgetCents, state.finance.treasuryCents + revenue);
+    if (revenue > 0) {
+      state.finance.treasuryCents += revenue;
+      state.finance.revenueThisYearCents += revenue;
+    }
+    if (upkeep <= state.finance.treasuryCents) {
+      state.finance.treasuryCents -= upkeep;
+      state.finance.spentThisYearCents += upkeep;
+      state.finance.accounts.push({ date: d, type: "operations", amountCents: -upkeep });
+    } else {
+      state.alerts.push({ date: d, type: "service-cut", severity: "warning", message: "Available municipal funds are insufficient for full daily maintenance." });
+    }
+    for (const event of state.events) {
+      if (event.type === "public-project" && event.daysRemaining > 0) {
+        event.daysRemaining--;
+        event.progress = clamp(1 - event.daysRemaining / Math.max(1, event.durationDays || 30), 0, 1);
+        if (event.daysRemaining === 0) state.finance.committedCents = Math.max(0, state.finance.committedCents - event.amountCents);
+      }
+    }
+    state.events = state.events.filter((event) => event.type !== "public-project" || event.daysRemaining > 0);
+    const year = new Date(d).getUTCFullYear();
+    if (year !== previous.getUTCFullYear() && n === 0 || (n > 0 && new Date(d).getUTCMonth() === 0 && new Date(d).getUTCDate() === 1)) {
+      state.finance.annualBudgetCents = Math.max(10000000, Math.round(state.finance.revenueThisYearCents * 1.05));
+      state.finance.spentThisYearCents = 0;
+      state.finance.revenueThisYearCents = 0;
+      state.finance.accounts.push({ date: d, type: "annual-close", amountCents: 0 });
+      if (year - new Date(state.government.elections.lastDate).getUTCFullYear() >= state.government.elections.intervalYears) {
+        state.government.elections.lastDate = d;
+        state.government.council.forEach((member, i) => { member.member = "Elected Council Member " + (i + 1); });
+        state.government.mayor.name = "Elected Mayor";
+        state.history.push({ date: d, type: "election", system: state.government.elections.system });
+      }
+    }
+    if (state.history.length > 1000) state.history.splice(0, state.history.length - 1000);
+    if (state.alerts.length > 100) state.alerts.splice(0, state.alerts.length - 100);
+  }
+  state.lastDate = current.toISOString();
+}
+
+export function getSystemsSummary(state) {
+  return {
+    treasuryCents: state.finance.treasuryCents,
+    budgetCents: state.finance.annualBudgetCents,
+    congestion: state.transport.congestion,
+    airQuality: state.environment.airQuality,
+    wellbeing: state.society.wellbeing,
+    unemployment: state.society.unemploymentRate,
+    housingVacancy: state.housing.vacant,
+    powerOutage: state.utilities.outages > 0,
+    activeAlerts: state.alerts.length,
+    councilSeats: state.government.council.length,
+    parties: state.government.parties.length,
+    worldRegions: state.world.regions.length
+  };
+}
