@@ -150,5 +150,6 @@
   "review": "Examiner",
   "referenda": "Référendums",
   "noOrdinances": "Aucune ordonnance active",
-  "mortgageRate": "Taux d’intérêt hypothécaire (%)"
+  "mortgageRate": "Taux d’intérêt hypothécaire (%)",
+  "rotateObject": "Tourner de 90°"
 }
