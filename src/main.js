@@ -572,6 +572,35 @@ async function importSave(file) {
   }
 }
 
+
+function bindMunicipalControls() {
+  $("#apply-tax").addEventListener("click", () => {
+    const rate = Number($("#property-tax").value) / 100;
+    if (!Number.isFinite(rate) || !Number.isFinite(Number($("#property-tax").value)) || !setTaxRate(citySystems, "property", rate)) {
+      showToast("Enter a property tax rate from 0 to 25%.");
+      return;
+    }
+    markDirty(true);
+    showToast("Property tax rate updated.");
+  });
+  $("#pass-ordinance").addEventListener("click", () => {
+    const title = $("#ordinance-title").value.trim();
+    if (!title) return showToast("Enter an ordinance title.");
+    passOrdinance(citySystems, { title, category: "land-use" });
+    $("#ordinance-title").value = "";
+    markDirty(true);
+    showToast("Ordinance passed by the council.");
+  });
+  $("#create-party").addEventListener("click", () => {
+    const name = $("#party-name").value.trim();
+    if (!name) return showToast("Enter a party name.");
+    addPoliticalParty(citySystems, name, []);
+    $("#party-name").value = "";
+    markDirty(true);
+    showToast("Political party created.");
+  });
+}
+
 function bindUI() {
   $("#tool-grid").addEventListener("click", (event) => {
     const button = event.target.closest(".tool-button");
@@ -656,6 +685,7 @@ async function init() {
   updateObjectCount();
   updatePopulationDisplay();
   updateClockDisplay();
+  bindMunicipalControls();
   setInterval(() => {
     if (!db) return;
     if (simulationRunning && dirtyRevision === savedRevision) markDirty(false);
