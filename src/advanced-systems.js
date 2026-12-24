@@ -124,7 +124,7 @@ function updateSocialNetwork(state, society, facilities, date, random) {
   state.civic.socialCohesion = clamp(0.25 + state.relationships.length / Math.max(1, people.length * 2) * 0.5 - isolated * 0.25, 0, 1);
 }
 
-function updateHealth(state, society, citySystems, random) {
+function updateHealth(state, society, citySystems, date, random) {
   const people = society.people.filter((p) => p.alive && p.resident !== false);
   const population = people.length;
   const cases = people.filter((p) => p.healthCondition?.status === "active");
@@ -161,7 +161,7 @@ function updateHealth(state, society, citySystems, random) {
   state.health.newCasesToday = newCases;
 }
 
-function updateEducation(state, society, random) {
+function updateEducation(state, society, date, random) {
   const people = society.people.filter((p) => p.alive && p.resident !== false);
   let enrolled = 0, graduates = 0, dropouts = 0;
   for (const person of people) {
@@ -318,8 +318,8 @@ export function stepAdvancedSystems(state, society, citySystems, facilities, dat
   validateAdvancedState(state);
   const stamp = new Date(date).toISOString();
   updateSocialNetwork(state, society, facilities, stamp, random);
-  updateHealth(state, society, citySystems, random);
-  updateEducation(state, society, random);
+  updateHealth(state, society, citySystems, stamp, random);
+  updateEducation(state, society, stamp, random);
   updateHouseholdEconomy(state, society, random);
   updateMobility(state, society, citySystems, facilities, random);
   updateUrbanEnvironment(state, society, citySystems, facilities);
