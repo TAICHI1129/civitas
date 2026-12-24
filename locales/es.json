@@ -66,5 +66,15 @@
   "passOrdinance": "Aprobar ordenanza",
   "partyName": "Crear partido político",
   "create": "Crear",
-  "municipalHint": "La construcción está limitada por los fondos disponibles y las partidas presupuestarias."
+  "municipalHint": "La construcción está limitada por los fondos disponibles y las partidas presupuestarias.",
+  "powerPlant": "Central eléctrica",
+  "waterworks": "Planta de agua",
+  "sewagePlant": "Planta de aguas residuales",
+  "wasteFacility": "Instalación de residuos",
+  "school": "Escuela",
+  "hospital": "Hospital",
+  "clinic": "Clínica",
+  "police": "Comisaría",
+  "fireStation": "Parque de bomberos",
+  "transit": "Estación de transporte"
 }
