@@ -56,8 +56,8 @@ export function addFacilityToSimulation(state, facility, date) {
     }
     state.households.push(household);
   }
-  if (["school", "hospital", "clinic", "power-plant", "waterworks", "sewage-plant", "waste-facility", "police", "fire-station", "transit", "road"].includes(facility.type)) {
-    const targetEmployees = Number(facility.employment) || ({ school: 6, hospital: 6, clinic: 4, "power-plant": 5, waterworks: 3, "sewage-plant": 2, "waste-facility": 2, police: 5, "fire-station": 4, transit: 3, road: 3 }[facility.type] || 2);
+  if (["school", "hospital", "clinic", "power-plant", "solar-farm", "waterworks", "sewage-plant", "waste-facility", "police", "fire-station", "transit", "road"].includes(facility.type)) {
+    const targetEmployees = Number(facility.employment) || ({ school: 6, hospital: 6, clinic: 4, "power-plant": 5, "solar-farm": 3, waterworks: 3, "sewage-plant": 2, "waste-facility": 2, police: 5, "fire-station": 4, transit: 3, road: 3 }[facility.type] || 2);
     state.publicEmployers.push({ id: state.nextBusinessId++, facilityObjectId: facility.id, sector: facility.type, employees: [], targetEmployees, operating: true, public: true });
   }
   if (facility.type === "commercial" || facility.type === "industrial") {
