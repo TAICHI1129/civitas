@@ -54,7 +54,7 @@ export function addFacilityToSimulation(state, facility, date) {
       id, facilityObjectId: facility.id,
       sector: facility.type, employees: [], capitalCents: facility.type === "industrial" ? 800000 : 400000,
       revenueCents: 0, expensesCents: 0, profitCents: 0, operating: true,
-      wageBillCents: 0, inventory: { rawMaterials: 100, finishedGoods: 20 }, outputPerDay: 0, priceCents: facility.type === "industrial" ? 18000 : 12000, createdAt: new Date(date).toISOString()
+      wageBillCents: 0, loanBalanceCents: 0, inventory: { rawMaterials: 100, finishedGoods: 20 }, outputPerDay: 0, priceCents: facility.type === "industrial" ? 18000 : 12000, createdAt: new Date(date).toISOString()
     });
   }
   assignJobs(state);
@@ -177,7 +177,19 @@ export function stepSimulationDay(state, date, citySystems = null) {
     business.expensesCents = business.wageBillCents + (business.sector === "industrial" ? 4200 : 2300) + Math.round((business.sector === "industrial" ? 3 : 1) * 1200);
     business.profitCents = business.revenueCents - business.expensesCents;
     business.capitalCents += business.profitCents;
-    if (business.capitalCents < -500000) {
+    if (business.profitCents > 0 && business.loanBalanceCents > 0) {
+      const interest = Math.round(business.loanBalanceCents * 0.075 / 365.2425);
+      const repayment = Math.min(business.loanBalanceCents + interest, Math.max(0, business.profitCents - interest));
+      business.loanBalanceCents = Math.max(0, business.loanBalanceCents + interest - repayment);
+      business.capitalCents -= repayment;
+    }
+    if (business.capitalCents < 0 && citySystems?.banking?.creditAvailableCents > 0 && business.loanBalanceCents < 5000000) {
+      const loan = Math.min(5000000 - business.loanBalanceCents, citySystems.banking.creditAvailableCents, Math.max(0, -business.capitalCents + 100000));
+      business.loanBalanceCents += loan;
+      business.capitalCents += loan;
+      citySystems.banking.creditAvailableCents -= loan;
+    }
+    if (business.capitalCents < -500000 && business.loanBalanceCents >= 5000000) {
       business.operating = false;
       for (const person of staff) {
         person.employerId = null;
