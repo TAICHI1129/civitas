@@ -12,5 +12,7 @@
   "height": 7,
   "landUse": "commercial",
   "employment": [],
-  "icon": "▤"
+  "icon": "▤",
+  "funding": "private",
+  "industryId": "commercial-services"
 }
