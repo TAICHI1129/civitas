@@ -149,5 +149,6 @@
   "judicialReview": "司法審査を請求",
   "review": "審査",
   "referenda": "住民投票",
-  "noOrdinances": "有効な条例はない"
+  "noOrdinances": "有効な条例はない",
+  "mortgageRate": "住宅ローン金利（%）"
 }
