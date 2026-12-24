@@ -1,0 +1,15 @@
+{
+  "id": "road",
+  "labelKey": "road",
+  "category": "transport",
+  "color": 4349269,
+  "constructionCostCents": 1200000,
+  "size": [
+    4,
+    0.12,
+    10
+  ],
+  "height": 0.12,
+  "landUse": "transport",
+  "employment": []
+}
