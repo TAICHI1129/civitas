@@ -193,5 +193,20 @@
   "placeholderEvent": "Event title",
   "placeholderParty": "Party name",
   "privateCapital": "Private development capital",
-  "toastPrivateCapitalInsufficient": "Private development capital is insufficient."
+  "toastPrivateCapitalInsufficient": "Private development capital is insufficient.",
+  "advancedSystems": "Advanced systems",
+  "relationships": "Social relationships",
+  "activeCases": "Active illness cases",
+  "enrollment": "School enrollment",
+  "attainment": "Education attainment",
+  "dailyConsumption": "Daily household consumption",
+  "foodRisk": "Food insecurity risk",
+  "dailyTrips": "Daily trips",
+  "averageCommute": "Average commute",
+  "heatIsland": "Urban heat island",
+  "noiseIndex": "Noise index",
+  "greenSpace": "Green space per resident",
+  "roadConnectivity": "Road connectivity",
+  "expectedTurnout": "Expected voter turnout",
+  "socialCohesion": "Social cohesion"
 }
