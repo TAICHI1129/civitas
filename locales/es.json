@@ -139,5 +139,6 @@
   "researchTechnology": "Investigar tecnología",
   "techTransit": "Transporte público",
   "techRenewable": "Electricidad renovable",
-  "research": "Investigar"
+  "research": "Investigar",
+  "buildingSafety": "Código de seguridad de edificios"
 }
