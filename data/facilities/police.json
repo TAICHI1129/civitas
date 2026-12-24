@@ -1,0 +1,17 @@
+{
+  "id": "police",
+  "labelKey": "police",
+  "category": "public_service",
+  "color": 7833753,
+  "constructionCostCents": 48000000,
+  "size": [
+    7,
+    4,
+    7
+  ],
+  "height": 4,
+  "landUse": "public",
+  "employment": 30,
+  "capacity": 100,
+  "icon": "⌑"
+}
