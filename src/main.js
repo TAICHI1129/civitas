@@ -33,13 +33,26 @@ const city = {
   objects: []
 };
 
-const definitions = {
-  residential: { label: "Residential", color: 0xc6a77b, cost: 120000, size: [5, 5, 5], height: 5 },
-  commercial: { label: "Commercial", color: 0x78a9a1, cost: 185000, size: [5, 7, 5], height: 7 },
-  industrial: { label: "Industrial", color: 0x8797a7, cost: 260000, size: [8, 5, 7], height: 5 },
-  road: { label: "Road", color: 0x424d55, cost: 12000, size: [4, 0.12, 10], height: 0.12 },
-  park: { label: "Park", color: 0x648b70, cost: 30000, size: [8, 0.18, 8], height: 0.18 }
-};
+let definitions = {};
+
+async function loadFacilityDefinitions() {
+  const manifestResponse = await fetch(new URL("../data/facilities/index.json", import.meta.url));
+  if (!manifestResponse.ok) throw new Error("Facility manifest could not be loaded");
+  const manifest = await manifestResponse.json();
+  if (!Array.isArray(manifest.facilities)) throw new Error("Invalid facility manifest");
+  const entries = await Promise.all(manifest.facilities.map(async (id) => {
+    const response = await fetch(new URL(`../data/facilities/${id}.json`, import.meta.url));
+    if (!response.ok) throw new Error(`Facility definition could not be loaded: ${id}`);
+    const definition = await response.json();
+    if (definition.id !== id || !Array.isArray(definition.size) || definition.size.length !== 3
+      || !definition.size.every((value) => Number.isFinite(value) && value > 0)
+      || !Number.isFinite(definition.constructionCostCents) || !Number.isFinite(definition.color)) {
+      throw new Error(`Invalid facility definition: ${id}`);
+    }
+    return [id, { ...definition, cost: definition.constructionCostCents }];
+  }));
+  definitions = Object.fromEntries(entries);
+}
 
 const $ = (selector) => document.querySelector(selector);
 const t = (key) => locale[key] ?? translations.en?.[key] ?? key;
@@ -552,6 +565,7 @@ async function init() {
     console.error(error);
     await loadLocale("en");
   }
+  await loadFacilityDefinitions();
   try {
     db = await openDatabase();
     const saved = await databaseRead();
