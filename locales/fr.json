@@ -193,5 +193,20 @@
   "placeholderEvent": "Titre de l’événement",
   "placeholderParty": "Nom du parti",
   "privateCapital": "Capital privé de développement",
-  "toastPrivateCapitalInsufficient": "Le capital privé disponible pour le développement est insuffisant."
+  "toastPrivateCapitalInsufficient": "Le capital privé disponible pour le développement est insuffisant.",
+  "advancedSystems": "Systèmes avancés",
+  "relationships": "Relations sociales",
+  "activeCases": "Cas actifs de maladie",
+  "enrollment": "Inscriptions scolaires",
+  "attainment": "Niveau d’éducation",
+  "dailyConsumption": "Consommation quotidienne des ménages",
+  "foodRisk": "Risque d’insécurité alimentaire",
+  "dailyTrips": "Déplacements quotidiens",
+  "averageCommute": "Trajet moyen",
+  "heatIsland": "Îlot de chaleur urbain",
+  "noiseIndex": "Indice de bruit",
+  "greenSpace": "Espaces verts par habitant",
+  "roadConnectivity": "Connectivité routière",
+  "expectedTurnout": "Participation électorale prévue",
+  "socialCohesion": "Cohésion sociale"
 }
