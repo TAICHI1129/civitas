@@ -86,6 +86,14 @@ src/
   city-systems.js
 ```
 
+## Tests
+
+The simulation modules use Node.js built-in test runner and require no third-party packages:
+
+```sh
+npm test
+```
+
 ## Current limitations
 
 Civitas is still under active development. Several systems are currently simplified models and are not empirically calibrated forecasts. In particular:
