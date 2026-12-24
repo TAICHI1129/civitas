@@ -117,5 +117,8 @@
   "eventHoliday": "Jour férié",
   "eventHearing": "Audience publique",
   "eventDrill": "Exercice d’urgence",
-  "scheduleEvent": "Programmer l’événement"
+  "scheduleEvent": "Programmer l’événement",
+  "budgetProposal": "Budget annuel proposé ($)",
+  "propose": "Proposer",
+  "councilVote": "Vote du conseil"
 }
