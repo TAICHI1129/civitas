@@ -83,5 +83,14 @@
   "industrialZone": "Industriel",
   "publicZone": "Équipements publics",
   "projectTitle": "Projet de travaux publics",
-  "startProject": "Autoriser le projet public"
+  "startProject": "Autoriser le projet public",
+  "raiseTerrain": "Élever le terrain",
+  "lowerTerrain": "Abaisser le terrain",
+  "flattenTerrain": "Aplanir le terrain",
+  "terrainRaiseHint": "Cliquez pour élever localement le terrain.",
+  "terrainLowerHint": "Cliquez pour abaisser localement le terrain.",
+  "terrainFlattenHint": "Cliquez pour aplanir la zone autour du point.",
+  "terrainRaised": "Terrain élevé.",
+  "terrainLowered": "Terrain abaissé.",
+  "terrainFlattened": "Terrain aplani."
 }
