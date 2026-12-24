@@ -253,7 +253,7 @@ function runElection(state, society, date, random) {
   if (!parties.length) return;
   const votes = new Map(parties.map((party) => [party.id, 0]));
   for (const person of society.people) {
-    if (!person.alive || person.age < 18) continue;
+    if (!person.alive || person.resident === false || person.age < 18) continue;
     const pref = person.politicalPreferences || { publicServices: 0.5, taxTolerance: 0.5, environmentalPriority: 0.5 };
     const weights = parties.map((party) => {
       const tags = party.platform || [];
@@ -329,7 +329,7 @@ export function stepCitySystems(state, society, objects, date, random) {
   for (let n = 0; n < Math.min(days, 366); n++) {
     const d = new Date(previous.getTime() + (n + 1) * DAY).toISOString();
     weatherStep(state, d, random);
-    const population = society.people.filter((p) => p.alive).length;
+    const population = society.people.filter((p) => p.alive && p.resident !== false).length;
     const businesses = society.businesses.filter((b) => b.operating);
     const employed = society.statistics.employed;
     const buildings = objects.length;
