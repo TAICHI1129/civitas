@@ -525,7 +525,7 @@ function bindUI() {
   });
   $("#city-name").addEventListener("change", (event) => {
     const value = event.target.value.trim();
-    if (!/^[A-Za-z][A-Za-z0-9' -]{0,47}$/.test(value)) {
+    if (!/^[A-Za-z][A-Za-z' -]{0,47}$/.test(value)) {
       event.target.value = city.name;
       showToast(t("nameRequired"));
       return;
