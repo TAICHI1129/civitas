@@ -51,5 +51,20 @@
   "placeFacility": "Placez {facility} sur le terrain.",
   "households": "Ménages",
   "businesses": "Entreprises",
-  "employment": "Employés"
+  "employment": "Employés",
+  "municipal": "Administration municipale",
+  "treasury": "Trésorerie",
+  "annualBudget": "Budget annuel",
+  "congestion": "Congestion routière",
+  "airQuality": "Qualité de l’air",
+  "wellbeing": "Bien-être",
+  "homeless": "Personnes sans logement",
+  "alerts": "Alertes actives",
+  "propertyTax": "Taux de taxe foncière (%)",
+  "apply": "Appliquer",
+  "ordinanceTitle": "Nouvelle ordonnance",
+  "passOrdinance": "Adopter l’ordonnance",
+  "partyName": "Créer un parti politique",
+  "create": "Créer",
+  "municipalHint": "La construction est limitée par les fonds disponibles et les crédits départementaux."
 }
