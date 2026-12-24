@@ -1,0 +1,15 @@
+{
+  "id": "industrial",
+  "labelKey": "industrial",
+  "category": "industry",
+  "color": 8886183,
+  "constructionCostCents": 26000000,
+  "size": [
+    8,
+    5,
+    7
+  ],
+  "height": 5,
+  "landUse": "industrial",
+  "employment": []
+}
