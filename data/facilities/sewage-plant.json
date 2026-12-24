@@ -13,5 +13,7 @@
   "landUse": "industrial",
   "employment": 2,
   "sewageCapacity": 5000,
-  "icon": "≋"
+  "icon": "≋",
+  "funding": "public",
+  "department": "sanitation"
 }
