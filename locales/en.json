@@ -140,5 +140,8 @@
   "techTransit": "Public transit",
   "techRenewable": "Renewable electricity",
   "research": "Research",
-  "buildingSafety": "Building safety code"
+  "buildingSafety": "Building safety code",
+  "solarFarm": "Solar farm",
+  "researchTransitFirst": "Research public transit before building transit facilities.",
+  "researchRenewableFirst": "Research renewable electricity before building solar farms."
 }
