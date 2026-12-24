@@ -140,5 +140,8 @@
   "techTransit": "Transporte público",
   "techRenewable": "Electricidad renovable",
   "research": "Investigar",
-  "buildingSafety": "Código de seguridad de edificios"
+  "buildingSafety": "Código de seguridad de edificios",
+  "solarFarm": "Parque solar",
+  "researchTransitFirst": "Investiga el transporte público antes de construir instalaciones de transporte.",
+  "researchRenewableFirst": "Investiga la electricidad renovable antes de construir parques solares."
 }
