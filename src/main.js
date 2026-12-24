@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState, removeFacilityFromSimulation } from "./simulation.js";
+import { createSystemsState, validateSystemsState, authorizeConstruction, addCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary } from "./city-systems.js";
 
 const APP_VERSION = 1;
 const DB_NAME = "civitas-local";
@@ -36,6 +37,7 @@ const city = {
 
 let definitions = {};
 let society = createSimulationState();
+let citySystems = createSystemsState();
 
 async function loadFacilityDefinitions() {
   const manifestResponse = await fetch(new URL("../data/facilities/index.json", import.meta.url));
@@ -269,6 +271,12 @@ function setTool(tool) {
 function placeObject(type, x, z) {
   const definition = definitions[type];
   if (!definition) return;
+  const department = type === "residential" ? "housing" : type === "park" ? "parks" : type === "road" ? "roads" : "administration";
+  const authorization = authorizeConstruction(citySystems, definition.constructionCostCents, department);
+  if (!authorization.ok) {
+    showToast(authorization.reason === "insufficient-treasury" ? "Insufficient municipal funds." : "Department appropriation exceeded.");
+    return;
+  }
   const [width, height, depth] = definition.size;
   const y = terrainHeight(x, z) + height / 2;
   const geometry = new THREE.BoxGeometry(width, height, depth);
@@ -287,6 +295,7 @@ function placeObject(type, x, z) {
   const item = { id, type, x, y, z, rotation: 0, mesh };
   city.objects.push(item);
   addFacilityToSimulation(society, { id, type }, simulationDate);
+  addCityFacility(citySystems, { id, type, x, z }, definition);
   updatePopulationDisplay();
   selectedObjectId = id;
   updateObjectCount();
@@ -335,6 +344,7 @@ function demolishSelected() {
   const index = city.objects.findIndex((item) => item.id === selectedObjectId);
   if (index < 0) return;
   removeFacilityFromSimulation(society, city.objects[index].id);
+  removeCityFacility(citySystems, city.objects[index].id);
   scene.remove(city.objects[index].mesh);
   city.objects[index].mesh.geometry.dispose();
   city.objects[index].mesh.material.dispose();
@@ -355,6 +365,14 @@ function updatePopulationDisplay() {
   $("#household-value").textContent = society.households.length.toLocaleString(language);
   $("#business-value").textContent = society.businesses.filter((business) => business.operating).length.toLocaleString(language);
   $("#employment-value").textContent = society.statistics.employed.toLocaleString(language);
+  const summary = getSystemsSummary(citySystems);
+  $("#treasury-value").textContent = money(summary.treasuryCents);
+  $("#budget-value").textContent = money(summary.budgetCents);
+  $("#congestion-value").textContent = Math.round(summary.congestion * 100) + "%";
+  $("#air-value").textContent = Math.round(summary.airQuality * 100) + "%";
+  $("#wellbeing-value").textContent = Math.round(summary.wellbeing * 100) + "%";
+  $("#homeless-value").textContent = citySystems.housing.homeless.toLocaleString(language);
+  $("#alert-value").textContent = summary.activeAlerts.toLocaleString(language);
 }
 
 function openDatabase() {
@@ -404,7 +422,8 @@ function snapshotCity() {
       speed: simulationSpeed
     },
     objects: city.objects.map(({ id, type, x, y, z, rotation }) => ({ id, type, x, y, z, rotation })),
-    society
+    society,
+    citySystems
   };
 }
 
@@ -419,6 +438,7 @@ function restoreCity(data) {
     }
   }
   society = data.society ? validateSimulationState(data.society) : createSimulationState();
+  citySystems = data.citySystems ? validateSystemsState(data.citySystems) : createSystemsState();
   for (const item of [...city.objects]) {
     scene.remove(item.mesh);
     item.mesh.geometry.dispose();
@@ -510,6 +530,7 @@ function simulationLoop() {
     updateClockDisplay();
     if (simulationDate.toISOString().slice(0, 10) !== previousDay) {
       stepSimulationDay(society, simulationDate);
+      stepCitySystems(citySystems, society, city.objects, simulationDate, Math.random);
       updatePopulationDisplay();
       markDirty(false);
     }
