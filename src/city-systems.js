@@ -42,6 +42,8 @@ export function createSystemsState() {
       elections: { lastDate: "2026-01-01", intervalYears: 4, system: "proportional", seats: 5 },
       authority: { landUse: true, localRoads: true, water: true, waste: true, publicHealth: true, schools: true, police: true, taxation: true, foreignPolicy: false, nationalDefense: false }
     },
+    privateCapitalCents: 5000000000,
+    privateAccounts: [],
     finance: {
       currency: "USD",
       treasuryCents: 1000000000,
@@ -144,6 +146,16 @@ export function voteOnBudget(state) {
   state.finance.accounts.push({ date: state.lastDate, type: "budget-vote", amountCents: proposal, passed, yesVotes: yes, totalVotes: votes.length });
   state.finance.budgetProposalCents = null;
   return { passed, yesVotes: yes, totalVotes: votes.length };
+}
+
+
+export function authorizePrivateConstruction(state, costCents, sector = "private-development") {
+  if (!Number.isSafeInteger(costCents) || costCents < 0) return { ok: false, reason: "invalid-cost" };
+  if (costCents > state.privateCapitalCents) return { ok: false, reason: "insufficient-private-capital" };
+  state.privateCapitalCents -= costCents;
+  state.privateAccounts.push({ date: state.lastDate, type: "private-construction", sector, amountCents: -costCents });
+  if (state.privateAccounts.length > 1000) state.privateAccounts.splice(0, state.privateAccounts.length - 1000);
+  return { ok: true };
 }
 
 export function authorizeConstruction(state, costCents, department = "roads") {
