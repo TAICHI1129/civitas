@@ -97,6 +97,10 @@ async function loadLocale(code) {
     const key = node.dataset.i18n;
     if (locale[key]) node.textContent = locale[key];
   });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+    const key = node.dataset.i18nPlaceholder;
+    if (locale[key]) node.placeholder = locale[key];
+  });
   $("#save-button").textContent = t("save");
   $("#export-button").textContent = t("export");
   $("#pause-button").textContent = simulationRunning ? t("running") : t("paused");
