@@ -1,0 +1,17 @@
+{
+  "id": "hospital",
+  "labelKey": "hospital",
+  "category": "public_service",
+  "color": 14450620,
+  "constructionCostCents": 160000000,
+  "size": [
+    12,
+    8,
+    10
+  ],
+  "height": 8,
+  "landUse": "public",
+  "employment": 90,
+  "capacity": 100,
+  "icon": "✚"
+}
