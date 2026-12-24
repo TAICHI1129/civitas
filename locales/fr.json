@@ -92,5 +92,15 @@
   "terrainFlattenHint": "Cliquez pour aplanir la zone autour du point.",
   "terrainRaised": "Terrain élevé.",
   "terrainLowered": "Terrain abaissé.",
-  "terrainFlattened": "Terrain aplani."
+  "terrainFlattened": "Terrain aplani.",
+  "taxType": "Type d’impôt",
+  "taxProperty": "Propriété",
+  "taxIncome": "Revenu",
+  "taxSales": "Ventes",
+  "taxBusiness": "Entreprises",
+  "taxRate": "Taux d’imposition (%)",
+  "electionSystem": "Système électoral",
+  "electionProportional": "Représentation proportionnelle",
+  "electionPlurality": "Pluralité",
+  "councilSeats": "Sièges du conseil"
 }
