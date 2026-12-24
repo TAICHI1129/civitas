@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "occupations": [
+    { "id": "service-worker", "sector": "commercial", "education": "secondary", "minimumAge": 18, "retirementAge": 67, "monthlyWageCents": 280000, "workingHoursPerWeek": 40 },
+    { "id": "production-worker", "sector": "industrial", "education": "secondary", "minimumAge": 18, "retirementAge": 67, "monthlyWageCents": 320000, "workingHoursPerWeek": 40 }
+  ]
+}
