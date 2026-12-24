@@ -225,6 +225,21 @@
         "fr": "Agent de transport",
         "ja": "交通運転士"
       }
+    },
+    {
+      "id": "solar-technician",
+      "sector": "solar-farm",
+      "education": "secondary",
+      "minimumAge": 18,
+      "retirementAge": 67,
+      "monthlyWageCents": 410000,
+      "workingHoursPerWeek": 40,
+      "labels": {
+        "en": "Solar technician",
+        "es": "Técnico solar",
+        "fr": "Technicien solaire",
+        "ja": "太陽光発電技術者"
+      }
     }
   ]
 }
