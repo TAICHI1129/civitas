@@ -542,7 +542,7 @@ function simulationLoop() {
     simulationDate = new Date(simulationDate.getTime() + elapsed * 24 * simulationSpeed * 1000);
     updateClockDisplay();
     if (simulationDate.toISOString().slice(0, 10) !== previousDay) {
-      stepSimulationDay(society, simulationDate);
+      stepSimulationDay(society, simulationDate, citySystems);
       stepCitySystems(citySystems, society, city.objects, simulationDate, () => nextSimulationRandom(society));
       updatePopulationDisplay();
       markDirty(false);
