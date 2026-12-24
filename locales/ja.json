@@ -125,5 +125,7 @@
   "welfareRecipients": "福祉受給者",
   "monthlyRent": "平均月額家賃",
   "travelTime": "平均移動時間",
-  "temperature": "気温"
+  "temperature": "気温",
+  "viewInterior": "内部を見る",
+  "closeInterior": "内部表示を閉じる"
 }
