@@ -1,0 +1,17 @@
+{
+  "id": "school",
+  "labelKey": "school",
+  "category": "public_service",
+  "color": 14059007,
+  "constructionCostCents": 72000000,
+  "size": [
+    9,
+    5,
+    8
+  ],
+  "height": 5,
+  "landUse": "public",
+  "employment": 25,
+  "capacity": 300,
+  "icon": "⌂"
+}
