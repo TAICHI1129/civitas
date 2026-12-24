@@ -480,6 +480,35 @@ export function stepCitySystems(state, society, objects, date, random) {
       state.finance.treasuryCents += revenue;
       state.finance.revenueThisYearCents += revenue;
     }
+    const payrollDepartments = {
+      school: "education", hospital: "health", clinic: "health",
+      police: "safety", "fire-station": "safety",
+      "power-plant": "utilities", waterworks: "utilities",
+      "sewage-plant": "sanitation", "waste-facility": "sanitation",
+      road: "roads", transit: "roads"
+    };
+    const publicPayroll = new Map();
+    for (const employer of society.publicEmployers || []) {
+      if (!employer.operating) continue;
+      const department = payrollDepartments[employer.sector] || "administration";
+      const wages = employer.employees.reduce((sum, id) => {
+        const person = society.people.find((item) => item.id === id && item.alive && item.resident !== false);
+        return sum + (person ? Math.round(person.incomeCents / 30.4369) : 0);
+      }, 0);
+      publicPayroll.set(department, (publicPayroll.get(department) || 0) + wages);
+    }
+    for (const [department, due] of publicPayroll) {
+      const departmentRemaining = (state.finance.appropriations[department] || 0) - (state.finance.spentByDepartment?.[department] || 0);
+      const annualPayrollRemaining = state.finance.annualBudgetCents - state.finance.spentThisYearCents - state.finance.committedCents;
+      const paid = Math.min(due, departmentRemaining, annualPayrollRemaining, state.finance.treasuryCents - state.finance.committedCents);
+      if (paid > 0) {
+        state.finance.treasuryCents -= paid;
+        state.finance.spentThisYearCents += paid;
+        state.finance.spentByDepartment[department] = (state.finance.spentByDepartment[department] || 0) + paid;
+        state.finance.accounts.push({ date: d, type: "public-payroll", department, amountCents: -paid });
+      }
+      if (paid < due) state.alerts.push({ date: d, type: "payroll-shortfall", severity: "warning", message: "Municipal payroll is constrained by the approved budget." });
+    }
     const adminRemaining = (state.finance.appropriations.administration || 0) - (state.finance.spentByDepartment?.administration || 0);
     const annualRemaining = state.finance.annualBudgetCents - state.finance.spentThisYearCents - state.finance.committedCents;
     if (upkeep <= state.finance.treasuryCents - state.finance.committedCents && upkeep <= adminRemaining && upkeep <= annualRemaining) {
