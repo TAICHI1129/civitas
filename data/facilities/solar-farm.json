@@ -1,0 +1,17 @@
+{
+  "id": "solar-farm",
+  "labelKey": "solarFarm",
+  "category": "utility",
+  "color": 15127772,
+  "constructionCostCents": 40000000,
+  "size": [
+    10,
+    2,
+    10
+  ],
+  "height": 2,
+  "landUse": "industrial",
+  "employment": 3,
+  "electricitySupply": 7000,
+  "icon": "☼"
+}
