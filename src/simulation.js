@@ -133,7 +133,7 @@ export function stepSimulationDay(state, date, citySystems = null) {
     business.inventory.finishedGoods -= sales;
     business.revenueCents = Math.round(sales * business.priceCents * priceIndex);
     business.inventory.rawMaterials = Math.max(0, business.inventory.rawMaterials - (business.sector === "industrial" ? 3 : 1));
-    business.wageBillCents = staff.reduce((sum, person) => sum + Math.round(person.incomeCents / 365.2425), 0);
+    business.wageBillCents = staff.reduce((sum, person) => sum + Math.round(person.incomeCents / 30.4369), 0);
     business.expensesCents = business.wageBillCents + (business.sector === "industrial" ? 4200 : 2300) + Math.round((business.sector === "industrial" ? 3 : 1) * 1200);
     business.profitCents = business.revenueCents - business.expensesCents;
     business.capitalCents += business.profitCents;
