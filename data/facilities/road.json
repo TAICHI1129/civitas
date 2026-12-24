@@ -12,5 +12,7 @@
   "height": 0.12,
   "landUse": "transport",
   "employment": [],
-  "icon": "━"
+  "icon": "━",
+  "funding": "public",
+  "department": "roads"
 }
