@@ -114,10 +114,10 @@
           <label class="field-label" for="tax-rate" data-i18n="taxRate">Tax rate (%)</label>
           <div class="control-row"><input id="tax-rate" type="number" min="0" max="25" step="0.1" value="1.2"><button id="apply-tax" class="button button-quiet" type="button" data-i18n="apply">Apply</button></div>
           <label class="field-label" for="ordinance-title" data-i18n="ordinanceTitle">New ordinance</label>
-          <input id="ordinance-title" type="text" maxlength="100" placeholder="Ordinance title">
+          <input id="ordinance-title" type="text" maxlength="100" placeholder="Ordinance title" data-i18n-placeholder="placeholderOrdinance">
           <button id="pass-ordinance" class="button button-quiet full-button" type="button" data-i18n="passOrdinance">Pass ordinance</button>
           <label class="field-label" for="petition-title" data-i18n="petitionTitle">Citizen petition</label>
-          <input id="petition-title" type="text" maxlength="100" placeholder="Petition subject">
+          <input id="petition-title" type="text" maxlength="100" placeholder="Petition subject" data-i18n-placeholder="placeholderPetition">
           <div class="control-row"><input id="petition-signatures" type="number" min="1" max="10000000" value="100" aria-label="Petition signatures"><button id="submit-petition" class="button button-quiet" type="button" data-i18n="submitPetition">Submit petition</button></div>
           <label class="field-label" for="ordinance-select" data-i18n="judicialReview">Request judicial review</label>
           <div class="control-row"><select id="ordinance-select" class="full-select"></select><button id="review-ordinance" class="button button-quiet" type="button" data-i18n="review">Review</button></div>
@@ -128,7 +128,7 @@
           <label class="field-label" for="technology-select" data-i18n="researchTechnology">Research technology</label>
           <div class="control-row"><select id="technology-select" class="full-select"><option value="public-transit" data-i18n="techTransit">Public transit</option><option value="renewable-electricity" data-i18n="techRenewable">Renewable electricity</option></select><button id="research-tech" class="button button-quiet" type="button" data-i18n="research">Research</button></div>
           <label class="field-label" for="party-name" data-i18n="partyName">Create political party</label>
-          <div class="control-row"><input id="party-name" type="text" maxlength="60" placeholder="Party name"><button id="create-party" class="button button-quiet" type="button" data-i18n="create">Create</button></div>
+          <div class="control-row"><input id="party-name" type="text" maxlength="60" placeholder="Party name" data-i18n-placeholder="placeholderParty"><button id="create-party" class="button button-quiet" type="button" data-i18n="create">Create</button></div>
           <div class="zoning-controls party-platform">
             <span class="field-label" data-i18n="partyPlatform">Party platform</span>
             <label><input type="checkbox" id="platform-public-services"> <span data-i18n="platformServices">Public services</span></label>
@@ -145,11 +145,11 @@
             <label><input type="checkbox" id="policy-building-safety" checked> <span data-i18n="buildingSafety">Building safety code</span></label>
           </div>
           <label class="field-label" for="project-title" data-i18n="projectTitle">Public works project</label>
-          <input id="project-title" type="text" maxlength="100" placeholder="Project title">
+          <input id="project-title" type="text" maxlength="100" placeholder="Project title" data-i18n-placeholder="placeholderProject">
           <div class="control-row"><input id="project-cost" type="number" min="1" step="1000" value="250000" aria-label="Project cost in dollars"><input id="project-days" type="number" min="1" max="3650" value="30" aria-label="Project duration in days"></div>
           <button id="start-project" class="button button-quiet full-button" type="button" data-i18n="startProject">Authorize public project</button>
           <label class="field-label" for="event-title" data-i18n="eventTitle">Schedule civic event</label>
-          <input id="event-title" type="text" maxlength="100" placeholder="Event title">
+          <input id="event-title" type="text" maxlength="100" placeholder="Event title" data-i18n-placeholder="placeholderEvent">
           <div class="control-row"><select id="event-category" class="full-select"><option value="festival" data-i18n="eventFestival">Festival</option><option value="public-holiday" data-i18n="eventHoliday">Public holiday</option><option value="public-hearing" data-i18n="eventHearing">Public hearing</option><option value="emergency-drill" data-i18n="eventDrill">Emergency drill</option></select><input id="event-days" type="number" min="1" max="30" value="1" aria-label="Event duration in days"></div>
           <button id="schedule-event" class="button button-quiet full-button" type="button" data-i18n="scheduleEvent">Schedule event</button>
           <p class="hint" data-i18n="municipalHint">Construction is restricted by available treasury funds and departmental appropriations.</p>
