@@ -1,7 +1,170 @@
 {
   "schemaVersion": 1,
   "occupations": [
-    { "id": "service-worker", "sector": "commercial", "education": "secondary", "minimumAge": 18, "retirementAge": 67, "monthlyWageCents": 280000, "workingHoursPerWeek": 40 },
-    { "id": "production-worker", "sector": "industrial", "education": "secondary", "minimumAge": 18, "retirementAge": 67, "monthlyWageCents": 320000, "workingHoursPerWeek": 40 }
+    {
+      "id": "sales-manager",
+      "sector": "commercial",
+      "education": "higher",
+      "minimumAge": 21,
+      "retirementAge": 67,
+      "monthlyWageCents": 420000,
+      "workingHoursPerWeek": 40,
+      "labels": {
+        "en": "Sales manager",
+        "es": "Gerente comercial",
+        "fr": "Responsable commercial",
+        "ja": "営業管理職"
+      }
+    },
+    {
+      "id": "service-worker",
+      "sector": "commercial",
+      "education": "secondary",
+      "minimumAge": 18,
+      "retirementAge": 67,
+      "monthlyWageCents": 280000,
+      "workingHoursPerWeek": 40,
+      "labels": {
+        "en": "Service worker",
+        "es": "Empleado de servicios",
+        "fr": "Employé de services",
+        "ja": "サービス従事者"
+      }
+    },
+    {
+      "id": "engineer",
+      "sector": "industrial",
+      "education": "higher",
+      "minimumAge": 21,
+      "retirementAge": 67,
+      "monthlyWageCents": 520000,
+      "workingHoursPerWeek": 40,
+      "labels": {
+        "en": "Engineer",
+        "es": "Ingeniero",
+        "fr": "Ingénieur",
+        "ja": "技術者"
+      }
+    },
+    {
+      "id": "production-worker",
+      "sector": "industrial",
+      "education": "secondary",
+      "minimumAge": 18,
+      "retirementAge": 67,
+      "monthlyWageCents": 320000,
+      "workingHoursPerWeek": 40,
+      "labels": {
+        "en": "Production worker",
+        "es": "Trabajador de producción",
+        "fr": "Ouvrier de production",
+        "ja": "生産従事者"
+      }
+    },
+    {
+      "id": "teacher",
+      "sector": "school",
+      "education": "higher",
+      "minimumAge": 21,
+      "retirementAge": 67,
+      "monthlyWageCents": 420000,
+      "workingHoursPerWeek": 40,
+      "labels": {
+        "en": "Teacher",
+        "es": "Docente",
+        "fr": "Enseignant",
+        "ja": "教員"
+      }
+    },
+    {
+      "id": "doctor",
+      "sector": "hospital",
+      "education": "higher",
+      "minimumAge": 25,
+      "retirementAge": 67,
+      "monthlyWageCents": 850000,
+      "workingHoursPerWeek": 40,
+      "labels": {
+        "en": "Doctor",
+        "es": "Médico",
+        "fr": "Médecin",
+        "ja": "医師"
+      }
+    },
+    {
+      "id": "nurse",
+      "sector": "clinic",
+      "education": "higher",
+      "minimumAge": 21,
+      "retirementAge": 67,
+      "monthlyWageCents": 520000,
+      "workingHoursPerWeek": 40,
+      "labels": {
+        "en": "Nurse",
+        "es": "Enfermero",
+        "fr": "Infirmier",
+        "ja": "看護師"
+      }
+    },
+    {
+      "id": "utility-technician",
+      "sector": "power-plant",
+      "education": "secondary",
+      "minimumAge": 18,
+      "retirementAge": 67,
+      "monthlyWageCents": 430000,
+      "workingHoursPerWeek": 40,
+      "labels": {
+        "en": "Utility technician",
+        "es": "Técnico de servicios públicos",
+        "fr": "Technicien des services publics",
+        "ja": "インフラ技術者"
+      }
+    },
+    {
+      "id": "police-officer",
+      "sector": "police",
+      "education": "secondary",
+      "minimumAge": 21,
+      "retirementAge": 65,
+      "monthlyWageCents": 360000,
+      "workingHoursPerWeek": 40,
+      "labels": {
+        "en": "Police officer",
+        "es": "Agente de policía",
+        "fr": "Policier",
+        "ja": "警察官"
+      }
+    },
+    {
+      "id": "firefighter",
+      "sector": "fire-station",
+      "education": "secondary",
+      "minimumAge": 18,
+      "retirementAge": 60,
+      "monthlyWageCents": 350000,
+      "workingHoursPerWeek": 40,
+      "labels": {
+        "en": "Firefighter",
+        "es": "Bombero",
+        "fr": "Pompier",
+        "ja": "消防士"
+      }
+    },
+    {
+      "id": "road-worker",
+      "sector": "road",
+      "education": "secondary",
+      "minimumAge": 18,
+      "retirementAge": 67,
+      "monthlyWageCents": 310000,
+      "workingHoursPerWeek": 40,
+      "labels": {
+        "en": "Road worker",
+        "es": "Trabajador vial",
+        "fr": "Agent d’entretien routier",
+        "ja": "道路作業員"
+      }
+    }
   ]
 }
