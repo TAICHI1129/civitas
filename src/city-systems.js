@@ -273,7 +273,7 @@ export function addCityFacility(state, object, definition) {
   const zone = definition.landUse || object.type;
   const units = Math.max(0, Math.floor(definition.residentialUnits || (object.type === "residential" ? 1 : 0)));
   const cost = definition.constructionCostCents;
-  const durationDays = Math.max(2, Math.min(180, Math.ceil(cost / 3000000)));
+  const durationDays = Math.max(1, Math.min(180, Math.round(definition.constructionDays || Math.ceil(cost / 3000000)));
   const parcel = {
     id: object.id, x: object.x, z: object.z,
     width: definition.size[0], depth: definition.size[2], zone,
@@ -290,8 +290,8 @@ export function addCityFacility(state, object, definition) {
   state.land.parcels.push(parcel);
   state.construction.push({
     objectId: object.id, durationDays, daysRemaining: durationDays, progress: 0,
-    requiredWorkers: Math.max(1, Math.ceil(cost / 12000000)),
-    requiredMaterialsTonnes: Math.max(2, definition.size[0] * definition.size[2] * 0.18 + definition.size[1] * 0.6),
+    requiredWorkers: Math.max(1, Math.round(definition.constructionWorkers || Math.ceil(cost / 12000000))),
+    requiredMaterialsTonnes: Math.max(1, Number(definition.constructionMaterialsTonnes || (definition.size[0] * definition.size[2] * 0.18 + definition.size[1] * 0.6))),
     materialsUsedTonnes: 0
   });
   state.history.push({ date: state.lastDate, type: "construction-started", objectId: object.id, durationDays, costCents: cost });
