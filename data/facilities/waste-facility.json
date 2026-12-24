@@ -1,0 +1,17 @@
+{
+  "id": "waste-facility",
+  "labelKey": "wasteFacility",
+  "category": "utility",
+  "color": 10053171,
+  "constructionCostCents": 65000000,
+  "size": [
+    9,
+    4,
+    9
+  ],
+  "height": 4,
+  "landUse": "industrial",
+  "employment": 20,
+  "wasteCapacity": 5000,
+  "icon": "♲"
+}
