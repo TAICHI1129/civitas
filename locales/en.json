@@ -102,5 +102,14 @@
   "electionSystem": "Electoral system",
   "electionProportional": "Proportional representation",
   "electionPlurality": "Plurality",
-  "councilSeats": "Council seats"
+  "councilSeats": "Council seats",
+  "electricity": "Electricity coverage",
+  "water": "Water coverage",
+  "educationCoverage": "Education coverage",
+  "healthCoverage": "Health coverage",
+  "crime": "Crime index",
+  "unemployment": "Unemployment",
+  "ecosystem": "Ecosystem health",
+  "council": "Council / parties",
+  "worldRegions": "External regions"
 }
