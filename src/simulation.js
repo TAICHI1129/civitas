@@ -144,6 +144,41 @@ export function stepSimulationDay(state, date, citySystems = null) {
   }
 
 
+
+  for (const household of state.households) {
+    const activeMembers = household.members.map((id) => state.people.find((person) => person.id === id)).filter((person) => person?.alive && person.resident !== false);
+    if (!activeMembers.length && household.homeObjectId && citySystems) {
+      household.homeObjectId = null;
+      citySystems.housing.occupied = Math.max(0, citySystems.housing.occupied - 1);
+      citySystems.housing.vacant++;
+    }
+    const independentAdult = activeMembers.find((person) => person.age >= 20 && person.age <= 34 && person.employerId && random(state) < 0.012 / 365.2425);
+    if (independentAdult && activeMembers.length > 1) {
+      household.members = household.members.filter((id) => id !== independentAdult.id);
+      const newHouseholdId = state.nextHouseholdId++;
+      const newHousehold = {
+        id: newHouseholdId, members: [independentAdult.id], homeObjectId: null,
+        incomeCents: independentAdult.incomeCents, savingsCents: Math.round(household.savingsCents * 0.25),
+        formedAt: new Date(date).toISOString(), formationReason: "independent-living"
+      };
+      household.savingsCents = Math.max(0, household.savingsCents - newHousehold.savingsCents);
+      independentAdult.householdId = newHouseholdId;
+      state.households.push(newHousehold);
+      if (citySystems) {
+        const occupiedHomes = new Set(state.households.map((item) => item.homeObjectId).filter(Boolean));
+        const availableHome = citySystems.land.parcels.find((parcel) => parcel.objectType === "residential" && parcel.status === "completed" && !occupiedHomes.has(parcel.id));
+        if (availableHome) {
+          newHousehold.homeObjectId = availableHome.id;
+          citySystems.housing.occupied++;
+          citySystems.housing.vacant = Math.max(0, citySystems.housing.units - citySystems.housing.occupied);
+        } else {
+          citySystems.housing.homeless++;
+        }
+      }
+      if (citySystems) citySystems.history.push({ date: new Date(date).toISOString(), type: "household-formed", householdId: newHouseholdId, personId: independentAdult.id });
+    }
+  }
+
   const migration = Math.trunc(citySystems?.society?.migrationBalance || 0);
   if (migration > 0 && citySystems) {
     for (let i = 0; i < Math.min(migration, 10); i++) {
