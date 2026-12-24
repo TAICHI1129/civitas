@@ -118,7 +118,6 @@ export function addCityFacility(state, object, definition) {
   if (object.type === "residential") {
     state.housing.occupied += 1;
     state.housing.vacant = Math.max(0, state.housing.units - state.housing.occupied);
-    const monthlyRentDaily = Math.round(state.housing.averageMonthlyRentCents / 30);
     for (const household of households) {
       const members = household.members.map((id) => society.people.find((person) => person.id === id)).filter((person) => person?.alive);
       if (!household.homeObjectId && state.housing.vacant > 0) {
