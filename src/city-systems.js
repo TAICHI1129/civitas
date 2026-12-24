@@ -31,6 +31,8 @@ export function createSystemsState() {
     utilities: { electricityCapacity: 0, electricityDemand: 0, waterCapacity: 0, waterDemand: 0, sewageCapacity: 0, sewageDemand: 0, wasteCapacity: 0, wasteGenerated: 0, outages: 0 },
     environment: { temperatureC: 14, precipitationMm: 0, humidity: 0.55, windKph: 8, soilQuality: 0.8, waterQuality: 0.95, airQuality: 0.98, pollution: 0.02, vegetation: 0.4, floodRisk: 0.02, droughtIndex: 0, groundwater: 0.7, riverFlow: 0.6, soilMoisture: 0.55, ecosystemHealth: 0.8, seismicRisk: 0.01, landslideRisk: 0.02 },
     services: { schoolSeats: 0, hospitalBeds: 0, clinicCapacity: 0, policeCapacity: 0, fireCapacity: 0, parkArea: 0, educationCoverage: 0, healthCoverage: 0, safetyCoverage: 0 },
+    justice: { reportedIncidents: 0, casesPending: 0, casesResolved: 0, convictions: 0, courtCapacityPerDay: 8, responseRate: 0.5 },
+    welfare: { dailyBenefitCents: 250, recipients: 0, dailyCostCents: 0, cumulativePaidCents: 0 },
     society: { crimeIndex: 0.08, wellbeing: 0.65, inequality: 0.25, unemploymentRate: 0, educationLevel: 0.55, healthIndex: 0.85, socialTrust: 0.6, migrationBalance: 0 },
     markets: { demandIndex: 1, priceIndex: 1, resourceAvailability: 1, dailyConsumerDemandCents: 0, dailySalesCents: 0, importsCents: 0, exportsCents: 0 },
     banking: { depositsCents: 0, loansCents: 0, annualInterestRate: 0.045, creditAvailableCents: 0, defaults: 0 },
@@ -389,6 +391,16 @@ export function stepCitySystems(state, society, objects, date, random) {
     state.society.wellbeing = clamp(0.55 + state.services.healthCoverage * 0.12 + state.services.educationCoverage * 0.08 + state.environment.airQuality * 0.1 - state.transport.congestion * 0.12 - utilityDeficit, 0.05, 0.98);
     state.society.healthIndex = clamp(0.65 + state.services.healthCoverage * 0.2 + state.environment.airQuality * 0.1 - utilityDeficit, 0.1, 1);
     state.society.crimeIndex = clamp(0.05 + state.society.unemploymentRate * 0.18 - state.services.safetyCoverage * 0.12 + (1 - state.society.socialTrust) * 0.08, 0.01, 0.8);
+    const incidents = Math.round(population * state.society.crimeIndex * 0.00018);
+    state.justice.reportedIncidents += incidents;
+    state.justice.casesPending += incidents;
+    state.justice.responseRate = clamp(state.services.policeCapacity / Math.max(1, incidents * 20), 0, 1);
+    const resolved = Math.min(state.justice.casesPending, state.justice.courtCapacityPerDay);
+    state.justice.casesPending -= resolved;
+    state.justice.casesResolved += resolved;
+    state.justice.convictions += Math.round(resolved * 0.42);
+    state.welfare.recipients = society.statistics.unemployed + state.housing.homeless;
+    state.welfare.dailyCostCents = state.welfare.recipients * state.welfare.dailyBenefitCents;
     state.society.educationLevel = clamp(0.45 + state.services.educationCoverage * 0.3, 0.1, 1);
     state.society.inequality = clamp(0.22 + state.society.unemploymentRate * 0.25, 0.05, 0.9);
     state.world.migrationPressure = clamp((state.society.wellbeing - 0.5) * 0.5 + (0.5 - state.world.regions[0].economicIndex) * 0.2, -0.5, 0.5);
@@ -422,6 +434,15 @@ export function stepCitySystems(state, society, objects, date, random) {
       state.finance.spentByDepartment ??= {};
       state.finance.spentByDepartment.administration = (state.finance.spentByDepartment.administration || 0) + upkeep;
       state.finance.accounts.push({ date: d, type: "operations", amountCents: -upkeep });
+      const welfareRemaining = (state.finance.appropriations.housing || 0) - (state.finance.spentByDepartment.housing || 0);
+      const welfarePayment = Math.min(state.welfare.dailyCostCents, welfareRemaining, state.finance.treasuryCents - state.finance.committedCents);
+      if (welfarePayment > 0) {
+        state.finance.treasuryCents -= welfarePayment;
+        state.finance.spentThisYearCents += welfarePayment;
+        state.finance.spentByDepartment.housing = (state.finance.spentByDepartment.housing || 0) + welfarePayment;
+        state.welfare.cumulativePaidCents += welfarePayment;
+        state.finance.accounts.push({ date: d, type: "welfare", department: "housing", amountCents: -welfarePayment });
+      }
     } else {
       state.alerts.push({ date: d, type: "service-cut", severity: "warning", message: "Available municipal funds are insufficient for full daily maintenance." });
     }
