@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState, removeFacilityFromSimulation, nextSimulationRandom } from "./simulation.js";
-import { createSystemsState, validateSystemsState, authorizeConstruction, addCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent, proposeAnnualBudget, voteOnBudget } from "./city-systems.js";
+import { createSystemsState, validateSystemsState, authorizeConstruction, addCityFacility, activateCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent, proposeAnnualBudget, voteOnBudget } from "./city-systems.js";
 
 const APP_VERSION = 1;
 const DB_NAME = "civitas-local";
@@ -460,7 +460,6 @@ function placeObject(type, x, z) {
   scene.add(mesh);
   const item = { id, type, x, y, z, rotation: 0, mesh };
   city.objects.push(item);
-  addFacilityToSimulation(society, { id, type }, simulationDate);
   addCityFacility(citySystems, { id, type, x, z }, definition);
   updatePopulationDisplay();
   selectedObjectId = id;
@@ -560,6 +559,10 @@ function renderInspector() {
     [t("position"), `${item.x.toFixed(1)}, ${item.z.toFixed(1)}`],
     [t("constructionCost"), money(definition.cost)]
   ];
+  const parcel = citySystems.land.parcels.find((entry) => entry.id === item.id);
+  const construction = citySystems.construction.find((entry) => entry.objectId === item.id);
+  if (construction) rows.push([t("constructionStatus"), Math.round(construction.progress * 100) + "%"]);
+  else if (parcel?.status === "completed") rows.push([t("constructionStatus"), t("completed")]);
   for (const [label, value] of rows) {
     const row = document.createElement("div");
     row.className = "inspector-row";
@@ -739,6 +742,13 @@ function restoreCity(data) {
     scene.add(mesh);
     city.objects.push({ ...object, mesh });
   }
+  if (!data.citySystems) {
+    for (const object of city.objects) {
+      addCityFacility(citySystems, object, definitions[object.type]);
+      activateCityFacility(citySystems, object.id);
+      if (!data.society) addFacilityToSimulation(society, { id: object.id, type: object.type }, simulationDate);
+    }
+  }
   selectedObjectId = null;
   updateObjectCount();
   updatePopulationDisplay();
@@ -800,7 +810,12 @@ function simulationLoop() {
     updateClockDisplay();
     if (simulationDate.toISOString().slice(0, 10) !== previousDay) {
       stepSimulationDay(society, simulationDate, citySystems);
-      stepCitySystems(citySystems, society, city.objects, simulationDate, () => nextSimulationRandom(society));
+      const completed = stepCitySystems(citySystems, society, city.objects, simulationDate, () => nextSimulationRandom(society));
+      for (const objectId of completed) {
+        const object = city.objects.find((entry) => entry.id === objectId);
+        if (object) addFacilityToSimulation(society, { id: object.id, type: object.type }, simulationDate);
+      }
+      if (completed.length && city.objects.some((object) => object.id === selectedObjectId)) renderInspector();
       updatePopulationDisplay();
       markDirty(false);
     }
