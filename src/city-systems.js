@@ -27,6 +27,8 @@ export function createSystemsState() {
       council: Array.from({length: 5}, (_, i) => ({ seat: i + 1, member: "Council Member " + (i + 1), partyId: "civic" })),
       parties: [{ id: "civic", name: "Civic List", platform: ["public-services", "balanced-budget"] }],
       ordinances: [],
+      petitions: [],
+      referenda: [],
       elections: { lastDate: "2026-01-01", intervalYears: 4, system: "proportional", seats: 5 },
       authority: { landUse: true, localRoads: true, water: true, waste: true, publicHealth: true, schools: true, police: true, taxation: true, foreignPolicy: false, nationalDefense: false }
     },
@@ -51,6 +53,7 @@ export function createSystemsState() {
     environment: { temperatureC: 14, precipitationMm: 0, humidity: 0.55, windKph: 8, soilQuality: 0.8, waterQuality: 0.95, airQuality: 0.98, pollution: 0.02, vegetation: 0.4, floodRisk: 0.02, droughtIndex: 0, groundwater: 0.7, riverFlow: 0.6, soilMoisture: 0.55, ecosystemHealth: 0.8, seismicRisk: 0.01, landslideRisk: 0.02 },
     services: { schoolSeats: 0, hospitalBeds: 0, clinicCapacity: 0, policeCapacity: 0, fireCapacity: 0, parkArea: 0, educationCoverage: 0, healthCoverage: 0, safetyCoverage: 0 },
     justice: { reportedIncidents: 0, casesPending: 0, casesResolved: 0, convictions: 0, courtCapacityPerDay: 8, responseRate: 0.5 },
+    judiciary: { judges: 3, cases: [], casesResolved: 0 },
     welfare: { dailyBenefitCents: 250, recipients: 0, dailyCostCents: 0, cumulativePaidCents: 0 },
     society: { crimeIndex: 0.08, wellbeing: 0.65, inequality: 0.25, unemploymentRate: 0, educationLevel: 0.55, healthIndex: 0.85, socialTrust: 0.6, migrationBalance: 0 },
     markets: { demandIndex: 1, priceIndex: 1, resourceAvailability: 1, dailyConsumerDemandCents: 0, dailySalesCents: 0, importsCents: 0, exportsCents: 0 },
@@ -178,6 +181,34 @@ export function addPoliticalParty(state, name, platform = []) {
   if (typeof name !== "string" || !name.trim()) return false;
   const id = "party-" + state.nextId++;
   state.government.parties.push({ id, name: name.trim(), platform: Array.isArray(platform) ? platform : [] });
+  return id;
+}
+
+
+export function submitPetition(state, petition) {
+  if (!petition || typeof petition.title !== "string" || !petition.title.trim()
+    || !Number.isInteger(petition.signatures) || petition.signatures < 1) return false;
+  const id = "petition-" + state.nextId++;
+  const signatures = Math.min(10000000, petition.signatures);
+  const item = { id, title: petition.title.trim(), signatures, submittedAt: state.lastDate, status: "received" };
+  if (signatures >= 100) {
+    item.status = "public-hearing-scheduled";
+    state.events.push({ id: "hearing-" + state.nextId++, type: "civic-event", category: "public-hearing", title: item.title, daysRemaining: 1, durationDays: 1, effects: ["civic-participation"] });
+  }
+  if (signatures >= 1000) {
+    item.status = "referendum-scheduled";
+    state.government.referenda.push({ id: "referendum-" + state.nextId++, petitionId: id, title: item.title, daysRemaining: 30, votesFor: 0, votesAgainst: 0 });
+  }
+  state.government.petitions.push(item);
+  state.history.push({ date: state.lastDate, type: "petition", petitionId: id, signatures });
+  return id;
+}
+
+export function requestJudicialReview(state, ordinanceId, grounds = "legality") {
+  const ordinance = state.government.ordinances.find((item) => item.id === ordinanceId && item.active);
+  if (!ordinance) return false;
+  const id = "case-" + state.nextId++;
+  state.judiciary.cases.push({ id, ordinanceId, grounds, filedAt: state.lastDate, daysRemaining: 30, status: "pending" });
   return id;
 }
 
@@ -588,6 +619,34 @@ export function stepCitySystems(state, society, objects, date, random) {
       }
     } else {
       state.alerts.push({ date: d, type: "service-cut", severity: "warning", message: "Available municipal funds are insufficient for full daily maintenance." });
+    }
+    for (const courtCase of state.judiciary.cases) {
+      if (courtCase.status !== "pending") continue;
+      courtCase.daysRemaining--;
+      if (courtCase.daysRemaining <= 0) {
+        const ordinance = state.government.ordinances.find((item) => item.id === courtCase.ordinanceId);
+        const authorityByCategory = { "land-use": "landUse", roads: "localRoads", water: "water", sanitation: "waste", health: "publicHealth", education: "schools", policing: "police" };
+        const authority = authorityByCategory[ordinance?.category || "general"];
+        const upheld = Boolean(ordinance?.active && (!authority || state.government.authority[authority]));
+        courtCase.status = upheld ? "upheld" : "struck-down";
+        courtCase.decisionAt = d;
+        if (!upheld && ordinance) ordinance.active = false;
+        state.judiciary.casesResolved++;
+        state.history.push({ date: d, type: "judicial-decision", caseId: courtCase.id, result: courtCase.status });
+      }
+    }
+    for (const referendum of state.government.referenda) {
+      if (referendum.daysRemaining > 0) referendum.daysRemaining--;
+      if (referendum.daysRemaining === 0 && referendum.result === undefined) {
+        for (const person of society.people) {
+          if (!person.alive || person.resident === false || person.age < 18) continue;
+          const preference = person.politicalPreferences?.publicServices ?? 0.5;
+          if (random() < clamp(0.35 + preference * 0.3, 0.1, 0.9)) referendum.votesFor++;
+          else referendum.votesAgainst++;
+        }
+        referendum.result = referendum.votesFor > referendum.votesAgainst ? "approved" : "rejected";
+        state.history.push({ date: d, type: "referendum-result", referendumId: referendum.id, result: referendum.result });
+      }
     }
     for (const event of state.events) {
       if (event.type === "civic-event" && event.daysRemaining > 0) event.daysRemaining--;
