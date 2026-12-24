@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "policies": [
+    { "id": "residential-zoning", "category": "land-use", "defaultEnabled": true },
+    { "id": "commercial-zoning", "category": "land-use", "defaultEnabled": true },
+    { "id": "industrial-zoning", "category": "land-use", "defaultEnabled": true },
+    { "id": "building-safety-code", "category": "building-regulation", "defaultEnabled": true }
+  ]
+}
