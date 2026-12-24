@@ -329,8 +329,9 @@ export function stepCitySystems(state, society, objects, date, random) {
     state.society.migrationBalance = Math.round(state.world.migrationPressure * Math.min(2, population * 0.002));
     const tax = society.people.reduce((sum, person) => sum + (person.alive ? Math.round(person.incomeCents / 30.4369 * state.finance.taxRates.income) : 0), 0);
     const businessTax = businesses.reduce((sum, business) => sum + Math.max(0, Math.round(business.profitCents * state.finance.taxRates.business)), 0);
-    const propertyTax = state.land.parcels.reduce((sum, parcel) => sum + Math.round(parcel.assessedValueCents * state.finance.taxRates.property / 365.2425), 0);
-    const revenue = tax + businessTax + propertyTax;
+    const salesTax = businesses.reduce((sum, business) => sum + Math.max(0, Math.round((business.revenueCents || 0) * state.finance.taxRates.sales)), 0);
+    const propertyTax = state.land.parcels.reduce((sum, parcel) => sum + (parcel.owner === "municipality" ? 0 : Math.round(parcel.assessedValueCents * state.finance.taxRates.property / 365.2425)), 0);
+    const revenue = tax + businessTax + salesTax + propertyTax;
     const upkeep = Math.round(buildings * 90 + state.transport.roadCapacity * 0.08 + population * 4);
     if (revenue > 0) {
       state.finance.treasuryCents += revenue;
