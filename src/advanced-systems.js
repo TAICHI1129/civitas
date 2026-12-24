@@ -348,6 +348,11 @@ export function getAdvancedSummary(state) {
     roadComponents: state.networks.roadComponents,
     roadConnectivity: state.networks.largestRoadComponentShare,
     turnout: state.civic.expectedTurnout,
-    socialCohesion: state.civic.socialCohesion,\n    averageAssetCondition: state.assets.averageCondition,\n    maintenanceBacklog: state.assets.maintenanceBacklog,\n    annualMaintenanceEstimateCents: state.assets.annualMaintenanceEstimateCents,\n    policeResponseMinutes: state.emergency.policeResponseMinutes,\n    fireResponseMinutes: state.emergency.fireResponseMinutes
+    socialCohesion: state.civic.socialCohesion,
+    averageAssetCondition: state.assets.averageCondition,
+    maintenanceBacklog: state.assets.maintenanceBacklog,
+    annualMaintenanceEstimateCents: state.assets.annualMaintenanceEstimateCents,
+    policeResponseMinutes: state.emergency.policeResponseMinutes,
+    fireResponseMinutes: state.emergency.fireResponseMinutes
   };
 }
