@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState } from "./simulation.js";
 
 const APP_VERSION = 1;
 const DB_NAME = "civitas-local";
@@ -34,6 +35,7 @@ const city = {
 };
 
 let definitions = {};
+let society = createSimulationState();
 
 async function loadFacilityDefinitions() {
   const manifestResponse = await fetch(new URL("../data/facilities/index.json", import.meta.url));
@@ -284,6 +286,8 @@ function placeObject(type, x, z) {
   scene.add(mesh);
   const item = { id, type, x, y, z, rotation: 0, mesh };
   city.objects.push(item);
+  addFacilityToSimulation(society, { id, type }, simulationDate);
+  updatePopulationDisplay();
   selectedObjectId = id;
   updateObjectCount();
   renderInspector();
@@ -492,7 +496,7 @@ function simulationLoop() {
     const previousDay = simulationDate.toISOString().slice(0, 10);
     simulationDate = new Date(simulationDate.getTime() + elapsed * 24 * simulationSpeed * 1000);
     updateClockDisplay();
-    if (simulationDate.toISOString().slice(0, 10) !== previousDay) markDirty(false);
+    if (simulationDate.toISOString().slice(0, 10) !== previousDay) {\n      stepSimulationDay(society, simulationDate);\n      updatePopulationDisplay();\n      markDirty(false);\n    }
   }
   requestAnimationFrame(simulationLoop);
 }
