@@ -469,7 +469,7 @@ function placeObject(type, x, z) {
   }
   const landUse = definition.landUse || type;
   if (citySystems.land.zoning[landUse] === false) {
-    showToast("This land use is currently prohibited by zoning.");
+    showToast(t("toastZoningDenied"));
     return;
   }
   const department = type === "residential" ? "housing" : type === "park" ? "parks" : type === "road" ? "roads"
@@ -478,7 +478,7 @@ function placeObject(type, x, z) {
     : ["power-plant", "solar-farm", "waterworks", "sewage-plant", "waste-facility"].includes(type) ? "utilities"
     : type === "transit" ? "roads" : type === "commercial" || type === "industrial" ? "business" : "administration";
   const [width, height, depth] = definition.size;
-  if (height > citySystems.land.buildingRules.maxHeight) { showToast("Building height exceeds the current code."); return; }
+  if (height > citySystems.land.buildingRules.maxHeight) { showToast(t("toastHeightExceeded")); return; }
   if (type !== "road" && type !== "park") {
     const overlaps = city.objects.some((item) => {
       if (item.type === "road" || item.type === "park") return false;
@@ -487,14 +487,14 @@ function placeObject(type, x, z) {
       return Math.abs(x - item.x) < (width + other.size[0]) / 2
         && Math.abs(z - item.z) < (depth + other.size[2]) / 2;
     });
-    if (overlaps) { showToast("This site overlaps an existing building."); return; }
+    if (overlaps) { showToast(t("toastSiteOverlap")); return; }
     const corners = [[x-width/2,z-depth/2],[x+width/2,z-depth/2],[x-width/2,z+depth/2],[x+width/2,z+depth/2]];
     const elevations = corners.map(([cx,cz]) => terrainHeight(cx,cz));
-    if (Math.max(...elevations) - Math.min(...elevations) > 3.5) { showToast("The terrain is too steep for this facility."); return; }
+    if (Math.max(...elevations) - Math.min(...elevations) > 3.5) { showToast(t("toastTerrainSteep")); return; }
   }
   const authorization = authorizeConstruction(citySystems, definition.constructionCostCents, department);
   if (!authorization.ok) {
-    showToast(authorization.reason === "insufficient-treasury" ? "Insufficient municipal funds." : "Department appropriation exceeded.");
+    showToast(authorization.reason === "insufficient-treasury" ? t("toastFundsInsufficient") : t("toastAppropriationExceeded"));
     return;
   }
   const y = terrainHeight(x, z) + height / 2;
@@ -975,34 +975,34 @@ function bindMunicipalControls() {
     const dollars = Number($("#budget-proposal").value);
     if (!Number.isFinite(dollars) || dollars < 100000 || dollars > 1000000000
       || !proposeAnnualBudget(citySystems, Math.round(dollars * 100))) {
-      showToast("Enter a proposed annual budget from $100,000 to $1,000,000,000.");
+      showToast(t("toastBudgetRange"));
       return;
     }
     markDirty(true);
-    showToast("Annual budget proposal submitted to the council.");
+    showToast(t("toastBudgetSubmitted"));
   });
   $("#vote-budget").addEventListener("click", () => {
     const result = voteOnBudget(citySystems);
-    if (result.reason === "no-proposal") return showToast("There is no budget proposal to vote on.");
+    if (result.reason === "no-proposal") return showToast(t("toastNoBudgetProposal"));
     markDirty(true);
-    showToast(result.passed ? "Budget approved by council." : "Budget proposal rejected by council.");
+    showToast(result.passed ? t("toastBudgetApproved") : t("toastBudgetRejected"));
     updatePopulationDisplay();
   });
   $("#apply-mortgage").addEventListener("click", () => {
     const rate = Number($("#mortgage-rate").value);
-    if (!Number.isFinite(rate) || rate < 0 || rate > 20) return showToast("Enter a mortgage rate from 0 to 20%.");
+    if (!Number.isFinite(rate) || rate < 0 || rate > 20) return showToast(t("toastMortgageRange"));
     citySystems.housing.mortgageRate = rate / 100;
     markDirty(true);
-    showToast("Mortgage rate updated.");
+    showToast(t("toastMortgageUpdated"));
   });
   $("#apply-tax").addEventListener("click", () => {
     const rate = Number($("#tax-rate").value) / 100;
     if (!Number.isFinite(rate) || !Number.isFinite(Number($("#tax-rate").value)) || !setTaxRate(citySystems, $("#tax-type").value, rate)) {
-      showToast("Enter a tax rate from 0 to 25%.");
+      showToast(t("toastTaxRange"));
       return;
     }
     markDirty(true);
-    showToast("Property tax rate updated.");
+    showToast(t("toastTaxUpdated"));
   });
   $("#election-system").value = citySystems.government.elections.system;
   $("#council-seats").value = String(citySystems.government.elections.seats);
@@ -1014,7 +1014,7 @@ function bindMunicipalControls() {
     const seats = Number($("#council-seats").value);
     if (!Number.isInteger(seats) || seats < 3 || seats > 25 || seats % 2 === 0) {
       $("#council-seats").value = String(citySystems.government.elections.seats);
-      return showToast("Council size must be an odd number from 3 to 25.");
+      return showToast(t("toastCouncilSeats"));
     }
     citySystems.government.elections.seats = seats;
     markDirty(true);
@@ -1024,41 +1024,41 @@ function bindMunicipalControls() {
     const durationDays = Number($("#event-days").value);
     const category = $("#event-category").value;
     if (!title || !Number.isInteger(durationDays) || durationDays < 1 || durationDays > 30) {
-      showToast("Enter an event title and a duration from 1 to 30 days.");
+      showToast(t("toastEventInvalid"));
       return;
     }
-    if (!scheduleCityEvent(citySystems, { title, category, durationDays })) return showToast("This event could not be scheduled.");
+    if (!scheduleCityEvent(citySystems, { title, category, durationDays })) return showToast(t("toastEventFailed"));
     $("#event-title").value = "";
     markDirty(true);
-    showToast("Civic event scheduled.");
+    showToast(t("toastEventScheduled"));
   });
   $("#submit-petition").addEventListener("click", () => {
     const title = $("#petition-title").value.trim();
     const signatures = Number($("#petition-signatures").value);
     if (!title || !Number.isInteger(signatures) || signatures < 1 || signatures > 10000000) {
-      showToast("Enter a petition subject and a valid signature count.");
+      showToast(t("toastPetitionInvalid"));
       return;
     }
     submitPetition(citySystems, { title, signatures });
     $("#petition-title").value = "";
     markDirty(true);
     updatePopulationDisplay();
-    showToast(signatures >= 1000 ? "Petition has triggered a referendum." : signatures >= 100 ? "Petition has triggered a public hearing." : "Petition submitted.");
+    showToast(signatures >= 1000 ? t("toastPetitionReferendum") : signatures >= 100 ? t("toastPetitionHearing") : t("toastPetitionSubmitted"));
   });
   $("#review-ordinance").addEventListener("click", () => {
     const id = $("#ordinance-select").value;
-    if (!id || !requestJudicialReview(citySystems, id)) return showToast("Select an active ordinance.");
+    if (!id || !requestJudicialReview(citySystems, id)) return showToast(t("toastSelectOrdinance"));
     markDirty(true);
     updatePopulationDisplay();
-    showToast("Judicial review requested.");
+    showToast(t("toastReviewRequested"));
   });
   $("#pass-ordinance").addEventListener("click", () => {
     const title = $("#ordinance-title").value.trim();
-    if (!title) return showToast("Enter an ordinance title.");
+    if (!title) return showToast(t("toastOrdinanceTitle"));
     passOrdinance(citySystems, { title, category: "land-use" });
     $("#ordinance-title").value = "";
     markDirty(true);
-    showToast("Ordinance passed by the council.");
+    showToast(t("toastOrdinancePassed"));
   });
   for (const zone of ["residential", "commercial", "industrial", "public"]) {
     const checkbox = $("#zone-" + zone);
@@ -1073,14 +1073,14 @@ function bindMunicipalControls() {
     const dollars = Number($("#project-cost").value);
     const days = Number($("#project-days").value);
     if (!title || !Number.isFinite(dollars) || dollars <= 0 || !Number.isInteger(days) || days < 1 || days > 3650) {
-      showToast("Enter a title, positive cost, and duration from 1 to 3650 days.");
+      showToast(t("toastProjectInvalid"));
       return;
     }
     const accepted = commitProject(citySystems, { title, amountCents: Math.round(dollars * 100), durationDays: days, department: "roads" });
-    if (!accepted) return showToast("The project exceeds available uncommitted funds.");
+    if (!accepted) return showToast(t("toastProjectFunds"));
     $("#project-title").value = "";
     markDirty(true);
-    showToast("Public works project authorized.");
+    showToast(t("toastProjectAuthorized"));
   });
   const safetyPolicy = $("#policy-building-safety");
   safetyPolicy.checked = citySystems.policies.find((item) => item.id === "building-safety-code")?.enabled !== false;
@@ -1090,14 +1090,14 @@ function bindMunicipalControls() {
   });
   $("#research-tech").addEventListener("click", () => {
     const id = $("#technology-select").value;
-    if (!researchTechnology(citySystems, id)) return showToast("Technology prerequisites or research funding are unavailable.");
+    if (!researchTechnology(citySystems, id)) return showToast(t("toastResearchUnavailable"));
     markDirty(true);
     updatePopulationDisplay();
-    showToast("Technology researched.");
+    showToast(t("toastResearchComplete"));
   });
   $("#create-party").addEventListener("click", () => {
     const name = $("#party-name").value.trim();
-    if (!name) return showToast("Enter a party name.");
+    if (!name) return showToast(t("toastPartyName"));
     const platform = [
       ["public-services", "platform-public-services"],
       ["low-tax", "platform-low-tax"],
@@ -1108,7 +1108,7 @@ function bindMunicipalControls() {
     for (const id of ["platform-public-services", "platform-low-tax", "platform-environment", "platform-balanced-budget"]) $("#" + id).checked = false;
     $("#party-name").value = "";
     markDirty(true);
-    showToast("Political party created.");
+    showToast(t("toastPartyCreated"));
   });
 }
 
