@@ -125,5 +125,7 @@
   "welfareRecipients": "Welfare recipients",
   "monthlyRent": "Average monthly rent",
   "travelTime": "Average travel time",
-  "temperature": "Temperature"
+  "temperature": "Temperature",
+  "viewInterior": "View interior",
+  "closeInterior": "Close interior"
 }
