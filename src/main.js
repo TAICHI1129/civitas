@@ -436,7 +436,8 @@ function addVisualDetails(parent, type, definition) {
       add(new THREE.SphereGeometry(0.85, 7, 6), 0x547b58, x, height / 2 + 1.65, z);
     }
   } else if (type === "industrial" || type === "power-plant") {
-    add(new THREE.CylinderGeometry(0.35, 0.5, Math.max(3, height * 0.8), 8), 0x777b7a, width * 0.28, height / 2 + Math.max(3, height * 0.4), -depth * 0.25);
+    const chimneyHeight = Math.max(3, height * 0.8);
+    add(new THREE.CylinderGeometry(0.35, 0.5, chimneyHeight, 8), 0x777b7a, width * 0.28, height / 2 + chimneyHeight / 2, -depth * 0.25);
   } else if (type === "residential") {
     add(new THREE.BoxGeometry(width * 1.04, 0.25, depth * 1.04), 0x72584b, 0, height / 2 + 0.12, 0);
   } else if (type === "commercial") {
@@ -1225,6 +1226,26 @@ function bindMunicipalControls() {
 }
 
 function bindUI() {
+  document.querySelectorAll(".panel-heading").forEach((heading, index) => {
+    const panel = heading.closest(".panel");
+    if (!panel) return;
+    heading.setAttribute("role", "button");
+    heading.setAttribute("tabindex", "0");
+    heading.setAttribute("aria-expanded", "true");
+    heading.setAttribute("aria-controls", panel.id || `panel-content-${index}`);
+    if (!panel.id) panel.id = `panel-content-${index}`;
+    const toggle = () => {
+      const collapsed = panel.classList.toggle("collapsed");
+      heading.setAttribute("aria-expanded", String(!collapsed));
+    };
+    heading.addEventListener("click", toggle);
+    heading.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggle();
+      }
+    });
+  });
   $("#tool-grid").addEventListener("click", (event) => {
     const button = event.target.closest(".tool-button");
     if (button) setTool(button.dataset.tool);
