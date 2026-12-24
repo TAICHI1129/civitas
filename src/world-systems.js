@@ -15,7 +15,7 @@ export function createWorldState() {
     society: { cultures: [], organizations: [], incidents: [], legalCases: [], publicTrust: 0.6, communityParticipation: 0.2, inequalityIndex: 0.25 },
     education: { institutions: [], researchProjects: [], literacy: 0.8, researchPoints: 0 },
     outside: { agents: [], regions: [], tradeRoutes: [], migrationFlows: [], aggregatePopulation: 0, lodBands: [50, 250, 1000, 5000] },
-    planning: { parcels: [], plans: [], permits: [], buildingFloors: [], undergroundLevels: 2, floorAreaRatio: 0 },
+    planning: { parcels: [], plans: [], permits: [], buildingFloors: [], undergroundLevels: 2, floorAreaRatio: 0, maintenanceOrders: [] },
     player: { objectives: [], achievements: [], alerts: [], score: 0, lastReport: null },
     history: []
   };
@@ -27,7 +27,7 @@ export function validateWorldState(state) {
   for (const [key, value] of Object.entries(defaults)) if (state[key] === undefined) state[key] = value;
   for (const key of ["property","supply","banking","transport","utilities","ecology","society","education","outside","planning","player"]) state[key] = { ...defaults[key], ...(state[key] || {}) };
   for (const [key, value] of Object.entries(defaults)) if (Array.isArray(value) && !Array.isArray(state[key])) state[key] = [];
-  for (const [parent, child] of [["property","titles"],["property","leases"],["property","transactions"],["supply","chains"],["supply","shipments"],["supply","shortages"],["banking","loans"],["transport","vehicles"],["transport","pedestrians"],["transport","freight"],["transport","routeGraph"],["utilities","nodes"],["utilities","edges"],["utilities","flows"],["utilities","undergroundAssets"],["ecology","watersheds"],["ecology","rivers"],["ecology","habitats"],["ecology","species"],["ecology","pollutionSources"],["ecology","disasters"],["society","cultures"],["society","organizations"],["society","incidents"],["society","legalCases"],["education","institutions"],["education","researchProjects"],["outside","agents"],["outside","regions"],["outside","tradeRoutes"],["outside","migrationFlows"],["planning","parcels"],["planning","plans"],["planning","permits"],["planning","buildingFloors"],["player","objectives"],["player","achievements"],["player","alerts"]]) if (!Array.isArray(state[parent][child])) state[parent][child] = [];
+  for (const [parent, child] of [["property","titles"],["property","leases"],["property","transactions"],["supply","chains"],["supply","shipments"],["supply","shortages"],["banking","loans"],["transport","vehicles"],["transport","pedestrians"],["transport","freight"],["transport","routeGraph"],["utilities","nodes"],["utilities","edges"],["utilities","flows"],["utilities","undergroundAssets"],["ecology","watersheds"],["ecology","rivers"],["ecology","habitats"],["ecology","species"],["ecology","pollutionSources"],["ecology","disasters"],["society","cultures"],["society","organizations"],["society","incidents"],["society","legalCases"],["education","institutions"],["education","researchProjects"],["outside","agents"],["outside","regions"],["outside","tradeRoutes"],["outside","migrationFlows"],["planning","parcels"],["planning","plans"],["planning","permits"],["planning","buildingFloors"],["planning","maintenanceOrders"],["player","objectives"],["player","achievements"],["player","alerts"]]) if (!Array.isArray(state[parent][child])) state[parent][child] = [];
   state.sequence = Number.isInteger(state.sequence) && state.sequence > 0 ? state.sequence : 1;
   state.transport.modeShares = { ...defaults.transport.modeShares, ...(state.transport.modeShares || {}) };
   state.utilities.reliability = { ...defaults.utilities.reliability, ...(state.utilities.reliability || {}) };
@@ -337,6 +337,30 @@ function updatePlayer(world, citySystems, society, date) {
   if(world.player.alerts.length>100)world.player.alerts.splice(0,world.player.alerts.length-100);
 }
 
+
+export function registerWorldFacility(world, parcel, object, date) {
+  if (!world.property.titles.some(t=>t.propertyId===object.id)) {
+    world.property.titles.push({propertyId:object.id,owner:parcel.owner==="municipality"?"municipality":parcel.owner==="corporate"?"corporate":"private",valueCents:parcel.assessedValueCents||0,createdAt:date,lastTransfer:null});
+  }
+  if (!world.planning.parcels.some(p=>p.id===object.id)) {
+    world.planning.parcels.push({id:object.id,x:object.x,z:object.z,width:parcel.width||20,depth:parcel.depth||20,area:(parcel.width||20)*(parcel.depth||20),zone:parcel.zone,owner:parcel.owner,floorArea:0,height:0,underground:false,status:parcel.status});
+  }
+}
+
+export function orderMaintenance(world, objectId, priority = "normal") {
+  if (!world.planning.parcels.some(p=>p.id===objectId)) return false;
+  if (world.planning.maintenanceOrders.some(o=>o.objectId===objectId&&o.status==="scheduled")) return false;
+  world.planning.maintenanceOrders.push({id:id("maintenance",world.sequence++),objectId,priority,status:"scheduled",daysRemaining:priority==="urgent"?1:3,costCents:priority==="urgent"?250000:100000});
+  return true;
+}
+
+export function startResearchProject(world, title, cost = 100, unlock = null) {
+  if (typeof title!=="string"||!title.trim()||!Number.isFinite(cost)||cost<=0) return null;
+  const project={id:id("research",world.sequence++),title:title.trim(),cost,progress:0,status:"active",unlock,startedAt:world.lastDate};
+  world.education.researchProjects.push(project);
+  return project;
+}
+
 export function stepWorldSystems(world, society, citySystems, objects, date, random=Math.random) {
   validateWorldState(world);
   const stamp=new Date(date).toISOString();
@@ -351,6 +375,7 @@ export function stepWorldSystems(world, society, citySystems, objects, date, ran
   updateEducationResearch(world,society,citySystems,stamp);
   updateOutsideWorld(world,citySystems,stamp,random);
   updatePlanning(world,citySystems,objects);
+  for(const order of world.planning.maintenanceOrders.filter(o=>o.status==="scheduled")) { order.daysRemaining--; if(order.daysRemaining<=0){order.status="completed";order.completedAt=stamp;} }
   updatePlayer(world,citySystems,society,stamp);
   world.lastDate=stamp;
   world.history.push({date:stamp,population:world.player.lastReport.population,regionalPopulation:world.outside.aggregatePopulation,productionValueCents:world.supply.productionValueCents,vehicleKm:world.transport.dailyVehicleKm,crimeIndex:citySystems.society.crimeIndex,ecosystemHealth:citySystems.environment.ecosystemHealth});
