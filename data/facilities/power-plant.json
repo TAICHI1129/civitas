@@ -3,7 +3,7 @@
   "labelKey": "powerPlant",
   "category": "utility",
   "color": 15119052,
-  "constructionCostCents": 85000000,
+  "constructionCostCents": 50000000,
   "size": [
     10,
     8,
