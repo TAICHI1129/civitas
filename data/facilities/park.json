@@ -12,5 +12,8 @@
   "height": 0.18,
   "landUse": "public",
   "employment": [],
-  "icon": "♧"
+  "icon": "♧",
+  "funding": "public",
+  "department": "parks",
+  "serviceType": "parkArea"
 }
