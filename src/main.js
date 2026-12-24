@@ -85,7 +85,30 @@ function toolHint(tool) {
     road: "toolRoad",
     park: "toolPark"
   };
-  return t(keys[tool] || "selectHint");
+  if (keys[tool]) return t(keys[tool]);
+  const definition = definitions[tool];
+  return definition ? t("placeFacility").replace("{facility}", t(definition.labelKey)) : t("selectHint");
+}
+
+function renderBuildTools() {
+  const host = $("#tool-grid");
+  const selectButton = host.querySelector('[data-tool="select"]');
+  host.replaceChildren(selectButton);
+  for (const [id, definition] of Object.entries(definitions)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "tool-button";
+    button.dataset.tool = id;
+    button.classList.toggle("active", activeTool === id);
+    const icon = document.createElement("span");
+    icon.className = "tool-icon";
+    icon.textContent = definition.icon || "□";
+    const label = document.createElement("span");
+    label.textContent = t(definition.labelKey || id);
+    button.append(icon, label);
+    host.appendChild(button);
+  }
+  selectButton.classList.toggle("active", activeTool === "select");
 }
 
 function initScene() {
@@ -280,7 +303,7 @@ function renderInspector() {
   host.innerHTML = "";
   const rows = [
     [t("object"), item.id.slice(0, 8)],
-    [t("type"), t(item.type)],
+    [t("type"), t(definition.labelKey || item.type)],
     [t("position"), `${item.x.toFixed(1)}, ${item.z.toFixed(1)}`],
     [t("constructionCost"), money(definition.cost)]
   ];
@@ -508,8 +531,9 @@ async function importSave(file) {
 }
 
 function bindUI() {
-  document.querySelectorAll(".tool-button").forEach((button) => {
-    button.addEventListener("click", () => setTool(button.dataset.tool));
+  $("#tool-grid").addEventListener("click", (event) => {
+    const button = event.target.closest(".tool-button");
+    if (button) setTool(button.dataset.tool);
   });
   $("#save-button").addEventListener("click", () => saveCity(true));
   $("#export-button").addEventListener("click", exportSave);
