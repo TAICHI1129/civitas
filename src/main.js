@@ -32,7 +32,8 @@ const city = {
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   simulation: { date: "2026-01-01T00:00:00.000Z", running: false, speed: 1 },
-  objects: []
+  objects: [],
+  terrainEdits: []
 };
 
 let definitions = {};
@@ -110,6 +111,25 @@ function renderBuildTools() {
     icon.textContent = definition.icon || "□";
     const label = document.createElement("span");
     label.textContent = t(definition.labelKey || id);
+    button.append(icon, label);
+    host.appendChild(button);
+  }
+  const terrainTools = [
+    ["terrain-raise", "＋", t("raiseTerrain")],
+    ["terrain-lower", "－", t("lowerTerrain")],
+    ["terrain-flatten", "▰", t("flattenTerrain")]
+  ];
+  for (const [tool, iconText, labelText] of terrainTools) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "tool-button";
+    button.dataset.tool = tool;
+    button.classList.toggle("active", activeTool === tool);
+    const icon = document.createElement("span");
+    icon.className = "tool-icon";
+    icon.textContent = iconText;
+    const label = document.createElement("span");
+    label.textContent = labelText;
     button.append(icon, label);
     host.appendChild(button);
   }
@@ -213,10 +233,41 @@ function animate() {
   renderer?.render(scene, camera);
 }
 
-function terrainHeight(x, z) {
+function baseTerrainHeight(x, z) {
   return Math.sin(x * 0.045) * Math.cos(z * 0.035) * 1.7
     + Math.sin((x + z) * 0.018) * 2.2
     + Math.cos(z * 0.075) * 0.45;
+}
+
+function terrainHeight(x, z) {
+  let height = baseTerrainHeight(x, z);
+  for (const edit of city.terrainEdits || []) {
+    const distance = Math.hypot(x - edit.x, z - edit.z);
+    if (distance > edit.radius) continue;
+    const factor = Math.pow(1 - distance / edit.radius, 2);
+    if (edit.mode === "raise") height += edit.amount * factor;
+    else if (edit.mode === "lower") height -= edit.amount * factor;
+    else if (edit.mode === "flatten") height += (edit.targetY - height) * factor;
+  }
+  return height;
+}
+
+function rebuildTerrain() {
+  if (!terrain) return;
+  const positions = terrain.geometry.attributes.position;
+  for (let i = 0; i < positions.count; i++) {
+    positions.setY(i, terrainHeight(positions.getX(i), positions.getZ(i)));
+  }
+  positions.needsUpdate = true;
+  terrain.geometry.computeVertexNormals();
+}
+
+function sculptTerrain(x, z, mode, targetY) {
+  const edit = { x, z, mode, radius: 7, amount: 0.9, targetY };
+  city.terrainEdits.push(edit);
+  rebuildTerrain();
+  markDirty(true);
+  showToast(t(mode === "raise" ? "terrainRaised" : mode === "lower" ? "terrainLowered" : "terrainFlattened"));
 }
 
 function pointerIntersection(event) {
@@ -256,6 +307,10 @@ function onViewportPointerUp(event) {
   }
   const hit = raycaster.intersectObject(terrain, false)[0];
   if (!hit) return;
+  if (activeTool.startsWith("terrain-")) {
+    sculptTerrain(hit.point.x, hit.point.z, activeTool.slice(8), hit.point.y);
+    return;
+  }
   placeObject(activeTool, hit.point.x, hit.point.z);
 }
 
@@ -287,6 +342,7 @@ function placeObject(type, x, z) {
     return;
   }
   const [width, height, depth] = definition.size;
+  if (height > citySystems.land.buildingRules.maxHeight) { showToast("Building height exceeds the current code."); return; }
   const y = terrainHeight(x, z) + height / 2;
   const geometry = new THREE.BoxGeometry(width, height, depth);
   const material = new THREE.MeshStandardMaterial({
@@ -431,6 +487,7 @@ function snapshotCity() {
       speed: simulationSpeed
     },
     objects: city.objects.map(({ id, type, x, y, z, rotation }) => ({ id, type, x, y, z, rotation })),
+    terrainEdits: city.terrainEdits,
     society,
     citySystems
   };
@@ -458,6 +515,8 @@ function restoreCity(data) {
     item.mesh.material.dispose();
   }
   city.objects = [];
+  city.terrainEdits = Array.isArray(data.terrainEdits) ? data.terrainEdits : [];
+  rebuildTerrain();
   city.name = typeof data.name === "string" ? data.name : "New";
   city.createdAt = data.createdAt || new Date().toISOString();
   simulationDate = new Date(data.simulation.date);
