@@ -83,5 +83,14 @@
   "industrialZone": "工業",
   "publicZone": "公共施設",
   "projectTitle": "公共事業",
-  "startProject": "公共事業を承認"
+  "startProject": "公共事業を承認",
+  "raiseTerrain": "地形を上げる",
+  "lowerTerrain": "地形を下げる",
+  "flattenTerrain": "地形を平坦化",
+  "terrainRaiseHint": "クリックした場所の地形を盛り上げる。",
+  "terrainLowerHint": "クリックした場所の地形を掘り下げる。",
+  "terrainFlattenHint": "クリックした地点の周囲を平坦化する。",
+  "terrainRaised": "地形を上げた。",
+  "terrainLowered": "地形を下げた。",
+  "terrainFlattened": "地形を平坦化した。"
 }
