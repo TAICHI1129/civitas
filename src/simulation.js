@@ -117,7 +117,7 @@ export function stepSimulationDay(state, date, citySystems = null) {
       state.statistics.births++;
     }
     household.incomeCents = members.reduce((sum, person) => sum + (person.alive ? person.incomeCents : 0), 0);
-    household.savingsCents = Math.max(0, household.savingsCents + Math.round(household.incomeCents / 30.4369 * 0.4) - Math.round(95000 / 30.4369) + Math.round(household.savingsCents * 0.04 / 365.2425));
+    household.savingsCents = Math.max(0, household.savingsCents + Math.round(household.incomeCents / 30.4369 * 0.4) - Math.round((citySystems?.housing?.averageMonthlyRentCents ?? 95000) / 30.4369) + Math.round(household.savingsCents * 0.04 / 365.2425));
   }
 
 
