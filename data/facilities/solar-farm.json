@@ -13,5 +13,7 @@
   "landUse": "industrial",
   "employment": 3,
   "electricitySupply": 7000,
-  "icon": "☼"
+  "icon": "☼",
+  "funding": "public",
+  "department": "utilities"
 }
