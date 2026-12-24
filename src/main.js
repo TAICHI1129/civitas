@@ -333,7 +333,7 @@ function onViewportPointerUp(event) {
   if (moved > 5) return;
   const raycaster = pointerIntersection(event);
   const objectMeshes = city.objects.map((item) => item.mesh).filter(Boolean);
-  const objectHit = raycaster.intersectObjects(objectMeshes, false)[0];
+  const objectHit = raycaster.intersectObjects(objectMeshes, true)[0];
   if (activeTool === "select") {
     if (objectHit) {
       selectedObjectId = objectHit.object.userData.objectId;
@@ -360,6 +360,50 @@ function setTool(tool) {
   });
   $("#tool-note").textContent = toolHint(tool);
   renderer.domElement.style.cursor = tool === "select" ? "default" : "crosshair";
+}
+
+
+function addVisualDetails(parent, type, definition) {
+  const [width, height, depth] = definition.size;
+  const add = (geometry, color, x, y, z) => {
+    const child = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness: 0.85 }));
+    child.position.set(x, y, z);
+    child.userData.objectId = parent.userData.objectId;
+    child.castShadow = true;
+    child.receiveShadow = true;
+    parent.add(child);
+  };
+  if (type === "road") {
+    add(new THREE.BoxGeometry(0.34, 0.16, depth), 0x89918d, -width / 2 + 0.17, height / 2, 0);
+    add(new THREE.BoxGeometry(0.34, 0.16, depth), 0x89918d, width / 2 - 0.17, height / 2, 0);
+    for (let z = -depth / 2 + 1.3; z < depth / 2; z += 2.6) add(new THREE.BoxGeometry(0.09, 0.025, 1.1), 0xe7dfb7, 0, height / 2 + 0.07, z);
+  } else if (type === "park") {
+    for (const [x, z] of [[-2, -2], [2, 1], [0, 3]]) {
+      add(new THREE.CylinderGeometry(0.12, 0.18, 1.3, 6), 0x725b43, x, height / 2 + 0.65, z);
+      add(new THREE.SphereGeometry(0.85, 7, 6), 0x547b58, x, height / 2 + 1.65, z);
+    }
+  } else if (type === "industrial" || type === "power-plant") {
+    add(new THREE.CylinderGeometry(0.35, 0.5, Math.max(3, height * 0.8), 8), 0x777b7a, width * 0.28, height / 2 + Math.max(3, height * 0.4), -depth * 0.25);
+  } else if (type === "residential") {
+    add(new THREE.BoxGeometry(width * 1.04, 0.25, depth * 1.04), 0x72584b, 0, height / 2 + 0.12, 0);
+  } else if (type === "commercial") {
+    add(new THREE.BoxGeometry(width * 0.65, 0.35, 0.18), 0xd9c58d, 0, height * 0.15, depth / 2 + 0.1);
+  } else if (type === "hospital" || type === "clinic") {
+    add(new THREE.BoxGeometry(width * 0.22, 0.22, 0.08), 0xb84743, 0, height * 0.28, depth / 2 + 0.05);
+    add(new THREE.BoxGeometry(0.08, 0.22, 0.08), 0xb84743, 0, height * 0.28, depth / 2 + 0.06);
+  } else if (type === "waterworks") {
+    add(new THREE.CylinderGeometry(width * 0.24, width * 0.24, height * 0.8, 12), 0x8ea8ad, 0, height / 2 + height * 0.4, 0);
+  }
+}
+
+function disposeObjectMesh(mesh) {
+  mesh.traverse((node) => {
+    if (node.geometry) node.geometry.dispose();
+    if (node.material) {
+      if (Array.isArray(node.material)) node.material.forEach((material) => material.dispose());
+      else node.material.dispose();
+    }
+  });
 }
 
 function placeObject(type, x, z) {
@@ -408,6 +452,7 @@ function placeObject(type, x, z) {
   mesh.receiveShadow = true;
   const id = crypto.randomUUID ? crypto.randomUUID() : `obj-${Date.now()}-${Math.random().toString(16).slice(2)}`;
   mesh.userData.objectId = id;
+  addVisualDetails(mesh, type, definition);
   scene.add(mesh);
   const item = { id, type, x, y, z, rotation: 0, mesh };
   city.objects.push(item);
@@ -463,8 +508,7 @@ function demolishSelected() {
   removeCityFacility(citySystems, city.objects[index].id, society);
   removeFacilityFromSimulation(society, city.objects[index].id);
   scene.remove(city.objects[index].mesh);
-  city.objects[index].mesh.geometry.dispose();
-  city.objects[index].mesh.material.dispose();
+  disposeObjectMesh(city.objects[index].mesh);
   city.objects.splice(index, 1);
   selectedObjectId = null;
   updateObjectCount();
@@ -578,8 +622,7 @@ function restoreCity(data) {
   }
   for (const item of [...city.objects]) {
     scene.remove(item.mesh);
-    item.mesh.geometry.dispose();
-    item.mesh.material.dispose();
+    disposeObjectMesh(item.mesh);
   }
   city.objects = [];
   city.terrainEdits = Array.isArray(data.terrainEdits) ? data.terrainEdits : [];
@@ -600,6 +643,8 @@ function restoreCity(data) {
       new THREE.BoxGeometry(width, height, depth),
       new THREE.MeshStandardMaterial({ color: definition.color, roughness: 0.8 })
     );
+    mesh.userData.objectId = object.id;
+    addVisualDetails(mesh, object.type, definition);
     mesh.position.set(object.x, object.y, object.z);
     mesh.rotation.y = Number(object.rotation) || 0;
     mesh.castShadow = object.type !== "road" && object.type !== "park";
