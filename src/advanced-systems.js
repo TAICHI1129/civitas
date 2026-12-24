@@ -250,7 +250,7 @@ function updateCivicParticipation(state, society, citySystems) {
   const politicalInterest = people.map((p) => p.politicalPreferences?.publicServices ?? 0.5);
   const average = politicalInterest.length ? politicalInterest.reduce((a,b)=>a+b,0)/politicalInterest.length : 0;
   state.civic.expectedTurnout = clamp(0.35 + average * 0.25 + state.civic.socialCohesion * 0.2 - citySystems.society.unemploymentRate * 0.15, 0.1, 0.9);
-  state.civic.participationIndex = clamp(state.civic.expectedTurnout * 0.65 + citySystems.wellbeing * 0.35, 0, 1);
+  state.civic.participationIndex = clamp(state.civic.expectedTurnout * 0.65 + citySystems.society.wellbeing * 0.35, 0, 1);
 }
 
 export function stepAdvancedSystems(state, society, citySystems, facilities, date, random = Math.random) {
