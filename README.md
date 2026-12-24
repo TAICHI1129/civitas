@@ -1,78 +1,112 @@
 # Civitas
 
-**Civitas** is a browser-based 3D urban and society simulation project designed for static hosting on GitHub Pages.
-
-The application runs in the browser and stores the current city locally. It does not require a project-specific backend, hosted database, or server-side API.
+Civitas is a browser-based 3D city and society simulation. It is designed for static hosting on GitHub Pages and runs without a project-specific backend, hosted database, or server-side API.
 
 ## Run
 
-Enable GitHub Pages for the repository using the `main` branch and repository root, then open the Pages URL. During development, serve the repository root with a static HTTP server.
+1. Enable GitHub Pages for the `main` branch and repository root.
+2. Open the repository's GitHub Pages URL.
+3. The application stores its working city in the browser's IndexedDB database.
 
-Three.js and OrbitControls are loaded from jsDelivr. An internet connection is required for these modules. The interface currently supports English, Spanish, French, and Japanese.
+Three.js and OrbitControls are loaded from jsDelivr. Google Fonts are loaded separately. An internet connection is required for those external assets. The interface supports English, Spanish, French, and Japanese.
 
-## Implemented foundation
+## Implemented systems
 
-- Procedural 3D terrain and camera orbit, zoom, and pan.
-- Placement, selection, inspection, and demolition of residential, commercial, industrial, road, and park objects.
-- Facility definitions loaded from JSON, separate from the rendering and simulation code.
-- Individual resident records with age, household membership, education, employment, income, savings, health, and personality attributes.
-- Household creation when residential facilities are built, household income and savings, and probabilistic births.
-- Individual aging, retirement, mortality, and retained deceased-person records.
-- Commercial and industrial business records, staffing, wages, daily revenue and expenses, operating capital, and insolvency closure.
-- Basic job matching between residents and business vacancies.
-- Live population, household, operating-business, and employment indicators.
-- A simulation calendar with pause and speed controls. One real hour represents one simulation day.
-- English, Spanish, French, and Japanese interface translations.
-- Browser-local IndexedDB saves, manual saving, five-minute autosaving, and JSON import/export.
-- Unsaved-change warning when leaving or reloading the page.
+### 3D construction and land
+- Procedural city terrain and lower-detail surrounding-world terrain.
+- Local terrain raising, lowering, and flattening, with edits included in saves.
+- Placement, selection, inspection, and demolition of data-defined facilities.
+- Basic overlap, slope, height, zoning, and municipal-funding checks.
+- Construction schedules with material consumption, workforce constraints, progress, and facility activation on completion.
+- Distinct visual details for roads, parks, homes, commercial buildings, industrial facilities, utilities, and public services.
+- Schematic 3D interior inspection for supported buildings.
+- Lower-detail distant settlements and distance-dependent regional simulation fidelity.
 
-## Simulation model status
+### People and households
+- Individual resident records with age, household, education, occupation, income, savings, health, personality, and civic preferences.
+- Household formation, independent living, births, aging, retirement, mortality, and migration.
+- Household income, savings, rent pressure, housing vacancy, and homelessness.
+- Individual records remain in the save after death or emigration; active population counts exclude them.
 
-The current social and economic model is an early, deliberately simplified foundation. Its rates and financial values are provisional model parameters, not empirically calibrated forecasts. The model does not yet represent the full range of demographic, household, business, labor-market, or economic behavior.
+### Employment and economy
+- Data-driven occupation and industry catalogs.
+- Commercial and industrial businesses with employees, inventories, output, sales, prices, wages, operating expenses, capital, credit, interest, and insolvency.
+- Public employers for schools, hospitals, utilities, police, fire services, roads, and transit.
+- Public payroll charged to the corresponding municipal department appropriation.
+- Basic market demand, price pressure, household savings interest, and external trade aggregates.
 
-The following major systems remain incomplete:
+### Municipal government and finance
+- Mayor, elected council, political parties, configurable council size, proportional and plurality election systems, and citizen political preferences.
+- Ordinances, petitions, public hearings, referenda, and judicial review.
+- Municipal taxation for property, income, sales, and business activity.
+- Annual budget proposals and council approval.
+- Departmental appropriations, project commitments, construction expenditures, operations, public payroll, and welfare spending are constrained by available treasury funds and approved annual and departmental budgets.
+- Public works projects reserve funding and spend it when completed.
+- Jurisdictional authority checks for taxation, land use, and local ordinances.
 
-- A complete household lifecycle, housing market, rent, mortgages, homelessness, and residential capacity.
-- Full education, healthcare, welfare, crime prevention, justice, culture, and social relationship systems.
-- A general labor market with configurable occupations, skills, qualifications, recruitment, working hours, and wages.
-- Production chains, inventories, market supply and demand, prices, trade, banking, credit, and monetary policy.
-- A legally constrained municipal government with a mayor, council, elections, ordinances, departments, and judicial review.
-- An appropriations-based municipal budget that prevents commitments and spending beyond authorized funds.
-- Land ownership, zoning enforcement, parcel subdivision, building codes, and a full construction economy.
-- Road networks, traffic simulation, public transport, logistics, utilities, and service coverage.
-- Climate, hydrology, soil, geology, ecosystems, pollution, and natural disasters.
-- The surrounding world, migration, intercity trade, and distance-dependent simulation fidelity outside the city.
-- Terrain editing, detailed building models and interiors, underground infrastructure, and construction scheduling.
-- Event scheduling and causal effects across social, economic, and environmental systems.
+### Transport, utilities, services, and environment
+- Road-network connectivity, traffic demand, congestion, travel-time estimates, and transit capacity.
+- Electricity, water, sewage, and waste demand and capacity.
+- Schools, hospitals, clinics, police, fire services, parks, education coverage, healthcare coverage, and safety coverage.
+- Weather, temperature, precipitation, humidity, wind, soil moisture, groundwater, river flow, water quality, air quality, vegetation, ecosystem health, drought, flooding, landslide risk, and seismic alerts.
+- Crime and justice indicators, court caseload processing, welfare benefits, and social wellbeing measures.
 
-## Extensible data
+### Surrounding world and extensibility
+- Regional population and economic indicators, external migration pressure, trade aggregates, and distance-dependent simulation fidelity.
+- Separate JSON catalogs for facilities, occupations, industries, resources, technologies, policies, and events.
+- Researchable technologies unlock advanced facilities such as public transit and solar farms.
+- Facilities, occupations, industries, resources, technologies, policies, and events can be extended through data files rather than editing the rendering core.
 
-Definitions are kept outside the core application code so that new content can be added without rewriting the renderer:
+### Time and persistence
+- One real hour represents one simulation day.
+- Pause and simulation speed controls.
+- Browser-local IndexedDB saving, five-minute autosave, urgent saves after major edits, and unsaved-change warnings.
+- JSON import/export for portable backups.
+- Saved simulation state includes residents, households, businesses, government, finance, construction, land, environment, events, and terrain edits.
 
-- `data/facilities/`: buildable facility definitions.
-- `data/occupations/`: occupation definitions.
-- `data/industries/`: industry definitions.
-- `data/resources/`: resource definitions.
-- `data/technologies/`: technology definitions.
-- `data/policies/`: policy definitions.
-- `data/events/`: event definitions.
-- `locales/`: interface translations.
+## Data layout
 
-Some catalogs are currently schema foundations and are not yet connected to active simulation systems. Facility definitions are loaded by the running application; the other catalogs are being introduced for subsequent simulation modules.
+```text
+data/
+  facilities/
+  occupations/
+  industries/
+  resources/
+  technologies/
+  policies/
+  events/
+locales/
+  en.json
+  es.json
+  fr.json
+  ja.json
+src/
+  main.js
+  simulation.js
+  city-systems.js
+```
 
-## Persistence
+## Current limitations
 
-The browser's IndexedDB database is named `civitas-local`. Exported JSON files are the portable backups. Clearing browser data can remove the local working save. The save schema currently remains version 1 and accepts older version-1 saves without the new society state by initializing an empty society.
+Civitas is still under active development. Several systems are currently simplified models and are not empirically calibrated forecasts. In particular:
 
-## Technical direction
+- The transport system estimates connectivity and congestion; it does not yet simulate every vehicle, pedestrian, route choice, or timetable.
+- Utility networks are represented by facility capacity and citywide demand rather than a complete physical pipe, cable, and substation graph.
+- Housing ownership, mortgages, rent contracts, and property transactions are not yet a full market.
+- Production chains, detailed inventories, labor contracts, and banking products remain simplified.
+- Judicial review, petitions, and referenda have a basic procedural model rather than a complete legal code and deliberative process.
+- Natural systems use simplified citywide indicators; there is no full fluid, weather, geological, or ecological physics solver.
+- The surrounding world uses regional aggregates rather than fully simulated individual residents in every external settlement.
+- Parcel subdivision, detailed floor-area enforcement, underground infrastructure, and fully modeled building interiors remain incomplete.
+- The current browser simulation runs on the main thread. Very large cities will need profiling, spatial indexing, worker-based simulation, and further rendering optimization.
+- The prototype has not undergone comprehensive cross-browser, long-duration, or large-population performance testing.
 
-- Static hosting on GitHub Pages.
-- HTML, CSS, JavaScript, WebGL, and Three.js.
-- IndexedDB for local persistence and JSON for portable saves and definitions.
-- Modular simulation code with data-driven definitions.
-- The city is intended to use a consistent simulation detail level throughout. The surrounding world is intended to use gradually reduced fidelity with distance.
-- Rendering and simulation performance will require profiling and optimization as the number of objects and individual agents grows.
+The intent is to keep the city itself at a consistent simulation detail level while gradually reducing detail with distance outside the city. Scientific realism is approached through explicit causal systems and transparent model parameters, not by claiming exact prediction.
 
-## Important limitations
+## Persistence and privacy
 
-This is an actively developed prototype, not a completed city simulator. No claim is made that the current simplified model is scientifically calibrated or that every planned system is implemented. The application has not yet undergone comprehensive cross-browser or performance testing.
+The current city is stored locally in the browser. It is not synchronized between devices. Clearing browser data can remove the local save, so export JSON backups regularly.
+
+## Development status
+
+This repository is a working prototype with an expanding simulation foundation. A feature appearing in the interface does not imply that its underlying model is complete or empirically validated.
