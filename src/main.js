@@ -89,7 +89,10 @@ function toolHint(tool) {
     commercial: "toolCommercial",
     industrial: "toolIndustrial",
     road: "toolRoad",
-    park: "toolPark"
+    park: "toolPark",
+    "terrain-raise": "terrainRaiseHint",
+    "terrain-lower": "terrainLowerHint",
+    "terrain-flatten": "terrainFlattenHint"
   };
   if (keys[tool]) return t(keys[tool]);
   const definition = definitions[tool];
