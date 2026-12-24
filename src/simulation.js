@@ -54,7 +54,7 @@ export function addFacilityToSimulation(state, facility, date) {
       id, facilityObjectId: facility.id,
       sector: facility.type, employees: [], capitalCents: facility.type === "industrial" ? 800000 : 400000,
       revenueCents: 0, expensesCents: 0, profitCents: 0, operating: true,
-      wageBillCents: 0, createdAt: new Date(date).toISOString()
+      wageBillCents: 0, inventory: { rawMaterials: 100, finishedGoods: 20 }, outputPerDay: 0, priceCents: facility.type === "industrial" ? 18000 : 12000, createdAt: new Date(date).toISOString()
     });
   }
   assignJobs(state);
@@ -79,7 +79,7 @@ function assignJobs(state) {
   state.statistics.unemployed = state.people.filter((person) => person.alive && person.age >= 18 && person.age < 67 && !person.employerId).length;
 }
 
-export function stepSimulationDay(state, date) {
+export function stepSimulationDay(state, date, citySystems = null) {
   const dateMs = new Date(date).getTime();
   const previousYear = state.economy.lastAccountingYear;
   for (const person of state.people) {
@@ -117,16 +117,24 @@ export function stepSimulationDay(state, date) {
       state.statistics.births++;
     }
     household.incomeCents = members.reduce((sum, person) => sum + (person.alive ? person.incomeCents : 0), 0);
-    household.savingsCents = Math.max(0, household.savingsCents + Math.round(household.incomeCents / 365.2425 * 0.12) - 2500);
+    household.savingsCents = Math.max(0, household.savingsCents + Math.round(household.incomeCents / 365.2425 * 0.12) - 2500 + Math.round(household.savingsCents * 0.04 / 365.2425));
   }
 
   for (const business of state.businesses) {
     if (!business.operating) continue;
     const staff = business.employees.map((id) => state.people.find((person) => person.id === id)).filter((person) => person?.alive);
     const capacity = business.sector === "industrial" ? 5 : 3;
-    business.revenueCents = Math.round((business.sector === "industrial" ? 11500 : 8500) * staff.length / capacity);
+    const marketDemand = citySystems?.markets?.demandIndex ?? 1;
+    const priceIndex = citySystems?.markets?.priceIndex ?? 1;
+    const resourceAvailability = citySystems?.markets?.resourceAvailability ?? 1;
+    business.outputPerDay = Math.round(staff.length * (business.sector === "industrial" ? 14 : 9) * resourceAvailability);
+    business.inventory.finishedGoods = Math.min(1000, business.inventory.finishedGoods + business.outputPerDay);
+    const sales = Math.min(business.inventory.finishedGoods, Math.max(0, Math.round((business.sector === "industrial" ? 8 : 12) * marketDemand)));
+    business.inventory.finishedGoods -= sales;
+    business.revenueCents = Math.round(sales * business.priceCents * priceIndex);
+    business.inventory.rawMaterials = Math.max(0, business.inventory.rawMaterials - (business.sector === "industrial" ? 3 : 1));
     business.wageBillCents = staff.reduce((sum, person) => sum + Math.round(person.incomeCents / 365.2425), 0);
-    business.expensesCents = business.wageBillCents + (business.sector === "industrial" ? 2800 : 1700);
+    business.expensesCents = business.wageBillCents + (business.sector === "industrial" ? 4200 : 2300) + Math.round((business.sector === "industrial" ? 3 : 1) * 1200);
     business.profitCents = business.revenueCents - business.expensesCents;
     business.capitalCents += business.profitCents;
     if (business.capitalCents < -500000) {
