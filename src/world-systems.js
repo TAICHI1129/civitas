@@ -51,6 +51,69 @@ export function createSpatialIndex(objects, cellSize = 100) {
   };
 }
 
+function buildRoadGraph(roads, connectionDistance = 16) {
+  const graph = new Map(roads.map(road => [road.id, []]));
+  const index = createSpatialIndex(roads, 100);
+  for (const road of roads) {
+    for (const neighbor of index.query(road.x, road.z, connectionDistance)) {
+      if (neighbor.id === road.id) continue;
+      const length = distance(road, neighbor);
+      graph.get(road.id).push({ id: neighbor.id, length });
+    }
+  }
+  return graph;
+}
+
+function nearestRoad(graph, roads, point, maxDistance = 45) {
+  let nearest = null, best = maxDistance;
+  for (const road of roads) {
+    const d = distance(road, point);
+    if (d < best) { best = d; nearest = road; }
+  }
+  return nearest ? { road: nearest, accessDistance: best } : null;
+}
+
+export function findRoadRoute(roads, start, end, connectionDistance = 16) {
+  if (!start || !end || !roads.length) return null;
+  const graph = buildRoadGraph(roads, connectionDistance);
+  const origin = nearestRoad(graph, roads, start);
+  const destination = nearestRoad(graph, roads, end);
+  if (!origin || !destination) return null;
+  if (origin.road.id === destination.road.id) {
+    return { roadIds: [origin.road.id], distance: origin.accessDistance + destination.accessDistance, connected: true };
+  }
+  const distances = new Map(roads.map(road => [road.id, Infinity]));
+  const previous = new Map();
+  const pending = new Set(roads.map(road => road.id));
+  distances.set(origin.road.id, origin.accessDistance);
+  while (pending.size) {
+    let current = null, best = Infinity;
+    for (const candidate of pending) {
+      const value = distances.get(candidate);
+      if (value < best) { best = value; current = candidate; }
+    }
+    if (current === null || !Number.isFinite(best)) break;
+    pending.delete(current);
+    if (current === destination.road.id) break;
+    for (const edge of graph.get(current) || []) {
+      if (!pending.has(edge.id)) continue;
+      const next = best + edge.length;
+      if (next < distances.get(edge.id)) {
+        distances.set(edge.id, next);
+        previous.set(edge.id, current);
+      }
+    }
+  }
+  if (!Number.isFinite(distances.get(destination.road.id))) return null;
+  const route = [];
+  let cursor = destination.road.id;
+  while (cursor !== undefined) {
+    route.unshift(cursor);
+    cursor = previous.get(cursor);
+  }
+  return { roadIds: route, distance: distances.get(destination.road.id) + destination.accessDistance, connected: true };
+}
+
 export function subdivideLandParcel(world, parcelId, count = 2) {
   const parcel = world.planning.parcels.find(p => p.id === parcelId);
   if (!parcel || !Number.isInteger(count) || count < 2 || count > 16) return [];
@@ -172,8 +235,8 @@ function updateMobility(world, society, objects, citySystems, date, random) {
   const businesses=society.businesses.filter(b=>b.operating);
   const roads=objects.filter(o=>o.type==="road");
   const stations=objects.filter(o=>o.type==="transit");
-  const index=createSpatialIndex(roads,100);
-  world.transport.routeGraph=roads.map(road=>({id:road.id,neighbors:index.query(road.x,road.z,22).filter(n=>n.id!==road.id).map(n=>n.id)}));
+  const graph=buildRoadGraph(roads);
+  world.transport.routeGraph=roads.map(road=>({id:road.id,neighbors:(graph.get(road.id)||[]).map(edge=>edge.id)}));
   const active=Math.min(2500,Math.ceil(residents.length*0.12));
   const ids=new Set(residents.map(p=>p.id));
   world.transport.vehicles=world.transport.vehicles.filter(v=>ids.has(v.personId));
@@ -189,8 +252,19 @@ function updateMobility(world, society, objects, citySystems, date, random) {
     const home=objects.find(o=>o.id===household?.homeObjectId);
     const employer=[...society.businesses,...(society.publicEmployers||[])].find(e=>e.id===person?.employerId);
     const work=objects.find(o=>o.id===employer?.facilityObjectId);
-    if(home&&work){vehicle.x=home.x;vehicle.z=home.z;vehicle.tripKm=distance(home,work)/1000;}
-    vehicle.delayMinutes=clamp(citySystems.transport.congestion*22+Math.max(0,vehicle.tripKm-5)*0.8,0,90);
+    if(home&&work){
+      vehicle.x=home.x;vehicle.z=home.z;
+      const route=findRoadRoute(roads,home,work);
+      vehicle.routeRoadIds=route?.roadIds||[];
+      vehicle.routeConnected=Boolean(route);
+      vehicle.tripKm=(route?.distance??distance(home,work))/1000;
+    } else {
+      vehicle.routeRoadIds=[];
+      vehicle.routeConnected=false;
+      vehicle.tripKm=0;
+    }
+    const routePenalty=vehicle.routeConnected?0:Math.min(35,vehicle.tripKm*2);
+    vehicle.delayMinutes=clamp(citySystems.transport.congestion*22+Math.max(0,vehicle.tripKm-5)*0.8+routePenalty,0,90);
     km+=vehicle.tripKm*2;delay+=vehicle.delayMinutes;
   }
   world.transport.dailyVehicleKm=km;
