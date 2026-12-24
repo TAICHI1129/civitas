@@ -51,5 +51,20 @@
   "placeFacility": "地形をクリックして{facility}を配置。",
   "households": "世帯",
   "businesses": "企業",
-  "employment": "就業者"
+  "employment": "就業者",
+  "municipal": "市政",
+  "treasury": "市の資金残高",
+  "annualBudget": "年間予算",
+  "congestion": "交通混雑",
+  "airQuality": "大気質",
+  "wellbeing": "市民の幸福度",
+  "homeless": "住居のない住民",
+  "alerts": "警告",
+  "propertyTax": "固定資産税率（%）",
+  "apply": "適用",
+  "ordinanceTitle": "新しい条例",
+  "passOrdinance": "条例を制定",
+  "partyName": "政党を設立",
+  "create": "設立",
+  "municipalHint": "建設費は市の資金残高と部門別予算の範囲内に制限される。"
 }
