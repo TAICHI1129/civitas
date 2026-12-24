@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createAdvancedState, validateAdvancedState, stepAdvancedSystems, getAdvancedSummary } from "./advanced-systems.js";
-import { createWorldState, validateWorldState, stepWorldSystems, getWorldSummary, subdivideLandParcel, transferProperty, issueWorldLoan } from "./world-systems.js";
+import { createWorldState, validateWorldState, stepWorldSystems, getWorldSummary, subdivideLandParcel, transferProperty, issueWorldLoan, registerWorldFacility, orderMaintenance, startResearchProject } from "./world-systems.js";
 import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState, removeFacilityFromSimulation, nextSimulationRandom, configureSimulationCatalogs } from "./simulation.js";
 import { createSystemsState, validateSystemsState, authorizeConstruction, authorizePrivateConstruction, addCityFacility, activateCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent, proposeAnnualBudget, voteOnBudget, configureCityCatalogs, initializeCityCatalogState, researchTechnology, setPolicy, submitPetition, requestJudicialReview } from "./city-systems.js";
 
@@ -527,6 +527,7 @@ function placeObject(type, x, z) {
   const item = { id, type, x, y, z, rotation: 0, mesh };
   city.objects.push(item);
   addCityFacility(citySystems, { id, type, x, z }, definition);
+  registerWorldFacility(worldState, citySystems.land.parcels.find(parcel => parcel.id === id), { id, type, x, z }, simulationDate.toISOString());
   updatePopulationDisplay();
   selectedObjectId = id;
   updateObjectCount();
@@ -639,6 +640,51 @@ function renderInspector() {
     row.append(left, right);
     host.appendChild(row);
   }
+  const title = worldState.property.titles.find(entry => entry.propertyId === item.id);
+  const lot = worldState.planning.parcels.find(entry => entry.id === item.id);
+  if (title) rows.push([t("propertyOwner"), title.owner]);
+  if (lot) {
+    rows.push([t("landArea"), Math.round(lot.area).toLocaleString(language) + " m²"]);
+    rows.push([t("undergroundStatus"), lot.underground ? t("enabled") : t("disabled")]);
+  }
+  const addAction = (label, handler) => {
+    const button = document.createElement("button");
+    button.className = "button button-quiet full-button";
+    button.type = "button";
+    button.textContent = label;
+    button.addEventListener("click", handler);
+    host.appendChild(button);
+  };
+  if (lot && lot.status !== "subdivided") addAction(t("subdivideLot"), () => {
+    const children = subdivideLandParcel(worldState, item.id, 4);
+    if (!children.length) return;
+    markDirty(true); renderInspector(); updatePopulationDisplay();
+    showToast(t("lotSubdivided"));
+  });
+  if (title) addAction(title.owner === "municipality" ? t("grantPrivateTitle") : t("municipalizeTitle"), () => {
+    const nextOwner = title.owner === "municipality" ? "private" : "municipality";
+    if (transferProperty(worldState, item.id, nextOwner, title.valueCents, simulationDate.toISOString())) {
+      markDirty(true); renderInspector(); showToast(t("titleTransferred"));
+    }
+  });
+  if (lot) addAction(lot.underground ? t("removeUndergroundLevel") : t("addUndergroundLevel"), () => {
+    lot.underground = !lot.underground;
+    lot.undergroundLevels = lot.underground ? worldState.planning.undergroundLevels : 0;
+    markDirty(true); renderInspector();
+  });
+  if (lot) addAction(t("orderMaintenance"), () => {
+    if (orderMaintenance(worldState, item.id, "normal")) { markDirty(true); updatePopulationDisplay(); showToast(t("maintenanceScheduled")); }
+  });
+  const business = society.businesses.find(entry => entry.facilityObjectId === item.id && entry.operating);
+  if (business) addAction(t("requestBusinessLoan"), () => {
+    const loan = issueWorldLoan(worldState, "business:" + business.id, Math.max(100000, Math.round((business.capitalCents || 100000) * 0.5)));
+    if (loan) { business.capitalCents = (business.capitalCents || 0) + loan.principalCents; markDirty(true); showToast(t("loanApproved")); }
+    else showToast(t("loanDenied"));
+  });
+  if (["school","hospital","clinic","industrial"].includes(item.type)) addAction(t("startResearch"), () => {
+    startResearchProject(worldState, item.type + " research", 100, null);
+    markDirty(true); showToast(t("researchStarted"));
+  });
   const rotate = document.createElement("button");
   rotate.className = "button button-quiet full-button";
   rotate.type = "button";
@@ -900,6 +946,7 @@ function restoreCity(data) {
     let parcel = citySystems.land.parcels.find((entry) => entry.id === object.id);
     if (!parcel) {
       addCityFacility(citySystems, object, definitions[object.type]);
+      registerWorldFacility(worldState, citySystems.land.parcels.find(parcel => parcel.id === object.id), object, simulationDate.toISOString());
       activateCityFacility(citySystems, object.id);
       parcel = citySystems.land.parcels.find((entry) => entry.id === object.id);
     }
