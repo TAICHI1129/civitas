@@ -186,5 +186,10 @@
   "toastResearchUnavailable": "Les prérequis technologiques ou le financement de la recherche sont insuffisants.",
   "toastResearchComplete": "Technologie recherchée.",
   "toastPartyName": "Saisissez le nom du parti.",
-  "toastPartyCreated": "Parti politique créé."
+  "toastPartyCreated": "Parti politique créé.",
+  "placeholderOrdinance": "Titre de l’ordonnance",
+  "placeholderPetition": "Objet de la pétition",
+  "placeholderProject": "Titre du projet",
+  "placeholderEvent": "Titre de l’événement",
+  "placeholderParty": "Nom du parti"
 }
