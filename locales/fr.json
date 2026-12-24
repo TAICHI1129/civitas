@@ -76,5 +76,12 @@
   "clinic": "Clinique",
   "police": "Commissariat",
   "fireStation": "Caserne de pompiers",
-  "transit": "Station de transport"
+  "transit": "Station de transport",
+  "zoning": "Autorisations de zonage",
+  "residentialZone": "Résidentiel",
+  "commercialZone": "Commercial",
+  "industrialZone": "Industriel",
+  "publicZone": "Équipements publics",
+  "projectTitle": "Projet de travaux publics",
+  "startProject": "Autoriser le projet public"
 }
