@@ -13,6 +13,8 @@ export function createAdvancedState() {
     environment: { heatIslandC: 0, noiseIndex: 0, airPollutionIndex: 0, greenSpacePerResident: 0 },
     civic: { expectedTurnout: 0, participationIndex: 0, socialCohesion: 0.55 },
     networks: { roadComponents: 0, largestRoadComponentShare: 0, transitStopsConnected: 0, utilityReliability: 1 },
+    assets: { tracked: 0, averageCondition: 1, maintenanceBacklog: 0, annualMaintenanceEstimateCents: 0 },
+    emergency: { policeResponseMinutes: 12, fireResponseMinutes: 10, unmetDemand: 0 },
     history: []
   };
 }
@@ -31,8 +33,16 @@ export function validateAdvancedState(state) {
   state.environment = { ...defaults.environment, ...(state.environment || {}) };
   state.civic = { ...defaults.civic, ...(state.civic || {}) };
   state.networks = { ...defaults.networks, ...(state.networks || {}) };
+  state.assets = { ...defaults.assets, ...(state.assets || {}) };
+  state.emergency = { ...defaults.emergency, ...(state.emergency || {}) };
   state.nextRelationshipId = Number.isInteger(state.nextRelationshipId) ? state.nextRelationshipId : 1;
   return state;
+}
+
+function remember(person, type, date, detail = "") {
+  person.memories ??= [];
+  person.memories.push({ type, date, detail });
+  if (person.memories.length > 30) person.memories.splice(0, person.memories.length - 30);
 }
 
 function addRelationship(state, a, b, type, strength, date) {
@@ -54,7 +64,7 @@ function addRelationship(state, a, b, type, strength, date) {
   });
 }
 
-function updateSocialNetwork(state, society, date, random) {
+function updateSocialNetwork(state, society, facilities, date, random) {
   const people = society.people.filter((p) => p.alive && p.resident !== false);
   const byId = new Map(people.map((p) => [p.id, p]));
   const householdGroups = new Map();
@@ -72,6 +82,21 @@ function updateSocialNetwork(state, society, date, random) {
     if (person.employerId == null) continue;
     if (!coworkers.has(person.employerId)) coworkers.set(person.employerId, []);
     coworkers.get(person.employerId).push(person);
+  }
+  const facilityById = new Map(facilities.map((facility) => [facility.id, facility]));
+  const householdEntries = society.households.map((household) => ({
+    household,
+    members: household.members.map((id) => byId.get(id)).filter(Boolean),
+    home: facilityById.get(household.homeObjectId)
+  })).filter((entry) => entry.home && entry.members.length);
+  for (let i = 0; i < householdEntries.length; i++) {
+    for (let j = i + 1; j < householdEntries.length; j++) {
+      const a = householdEntries[i], b = householdEntries[j];
+      if (Math.hypot(a.home.x - b.home.x, a.home.z - b.home.z) > 250 || random() > 0.08) continue;
+      const left = a.members[Math.floor(random() * a.members.length)];
+      const right = b.members[Math.floor(random() * b.members.length)];
+      if (left && right) addRelationship(state, left, right, "neighbor", 0.18, date);
+    }
   }
   for (const group of coworkers.values()) {
     if (group.length < 2) continue;
@@ -253,10 +278,46 @@ function updateCivicParticipation(state, society, citySystems) {
   state.civic.participationIndex = clamp(state.civic.expectedTurnout * 0.65 + citySystems.society.wellbeing * 0.35, 0, 1);
 }
 
+
+function updateAssetCondition(state, facilities) {
+  const records = new Map(state.assetRecords || []);
+  for (const facility of facilities) {
+    const current = records.get(facility.id) || { condition: 1, ageDays: 0, maintenanceDue: false };
+    current.ageDays++;
+    const rate = facility.type === "road" ? 0.00012 : facility.type === "park" ? 0.000035 : 0.000055;
+    current.condition = clamp(current.condition - rate, 0.1, 1);
+    current.maintenanceDue = current.condition < 0.72;
+    records.set(facility.id, current);
+  }
+  const activeIds = new Set(facilities.map((facility) => facility.id));
+  for (const id of records.keys()) if (!activeIds.has(id)) records.delete(id);
+  state.assetRecords = [...records.entries()];
+  const values = [...records.values()];
+  state.assets.tracked = values.length;
+  state.assets.averageCondition = values.length ? values.reduce((sum, item) => sum + item.condition, 0) / values.length : 1;
+  state.assets.maintenanceBacklog = values.filter((item) => item.maintenanceDue).length;
+  state.assets.annualMaintenanceEstimateCents = facilities.reduce((sum, facility) => {
+    const item = records.get(facility.id);
+    const base = facility.type === "road" ? 18000 : facility.type === "park" ? 7000 : 24000;
+    return sum + Math.round(base * (1 + (1 - item.condition) * 2));
+  }, 0);
+}
+
+function updateEmergencyResponse(state, society, citySystems) {
+  const population = society.people.filter((person) => person.alive && person.resident !== false).length;
+  const police = citySystems.services.policeCapacity || 0;
+  const fire = citySystems.services.fireCapacity || 0;
+  const incidents = citySystems.justice?.casesPending || 0;
+  state.emergency.policeResponseMinutes = clamp(6 + population / Math.max(1, police * 8) + incidents * 0.15, 4, 90);
+  const fireRisk = citySystems.environment.pollution + citySystems.environment.droughtIndex * 0.4;
+  state.emergency.fireResponseMinutes = clamp(7 + population / Math.max(1, fire * 10) + fireRisk * 12, 4, 90);
+  state.emergency.unmetDemand = Math.max(0, Math.ceil(incidents - police * 0.5) + Math.ceil(fireRisk * population * 0.002 - fire));
+}
+
 export function stepAdvancedSystems(state, society, citySystems, facilities, date, random = Math.random) {
   validateAdvancedState(state);
   const stamp = new Date(date).toISOString();
-  updateSocialNetwork(state, society, stamp, random);
+  updateSocialNetwork(state, society, facilities, stamp, random);
   updateHealth(state, society, citySystems, random);
   updateEducation(state, society, random);
   updateHouseholdEconomy(state, society, random);
@@ -287,6 +348,6 @@ export function getAdvancedSummary(state) {
     roadComponents: state.networks.roadComponents,
     roadConnectivity: state.networks.largestRoadComponentShare,
     turnout: state.civic.expectedTurnout,
-    socialCohesion: state.civic.socialCohesion
+    socialCohesion: state.civic.socialCohesion,\n    averageAssetCondition: state.assets.averageCondition,\n    maintenanceBacklog: state.assets.maintenanceBacklog,\n    annualMaintenanceEstimateCents: state.assets.annualMaintenanceEstimateCents,\n    policeResponseMinutes: state.emergency.policeResponseMinutes,\n    fireResponseMinutes: state.emergency.fireResponseMinutes
   };
 }
