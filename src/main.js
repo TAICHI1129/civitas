@@ -456,6 +456,7 @@ function disposeObjectMesh(mesh) {
 }
 
 function placeObject(type, x, z) {
+  if ($("#parcel-snap").checked) { x = Math.round(x / 10) * 10; z = Math.round(z / 10) * 10; }
   const definition = definitions[type];
   if (!definition) return;
   if (type === "transit" && !citySystems.technologies.includes("public-transit")) {
