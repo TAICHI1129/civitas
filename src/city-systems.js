@@ -12,6 +12,12 @@ export function configureCityCatalogs(catalogs) {
   eventDefinitions = Array.isArray(catalogs?.events) ? catalogs.events : [];
 }
 
+export function initializeCityCatalogState(state) {
+  state.policies = policyDefinitions.map((definition) => ({ id: definition.id, enabled: definition.defaultEnabled !== false }));
+  state.technologies = [...new Set([...(state.technologies || []), "basic-construction"])];
+  return state;
+}
+
 export function createSystemsState() {
   return {
     version: 1,
@@ -77,6 +83,8 @@ export function validateSystemsState(state) {
   if (!state.finance.appropriations || !state.finance.taxRates) throw new Error("Invalid municipal finance state");
   state.finance.spentByDepartment ??= {};
   state.construction ??= [];
+  if (!Array.isArray(state.policies) || !state.policies.length) initializeCityCatalogState(state);
+  for (const parcel of state.land.parcels) parcel.status ??= "completed";
   for (const parcel of state.land.parcels) parcel.status ??= "completed";
   return state;
 }
@@ -176,6 +184,43 @@ export function addPoliticalParty(state, name, platform = []) {
 export function setZoning(state, zone, enabled) {
   if (!state.government.authority.landUse || !(zone in state.land.zoning)) return false;
   state.land.zoning[zone] = Boolean(enabled);
+  const policy = state.policies.find((item) => item.id === zone + "-zoning");
+  if (policy) policy.enabled = Boolean(enabled);
+  return true;
+}
+
+export function setPolicy(state, id, enabled) {
+  const definition = policyDefinitions.find((item) => item.id === id);
+  if (!definition) return false;
+  let policy = state.policies.find((item) => item.id === id);
+  if (!policy) { policy = { id, enabled: Boolean(enabled) }; state.policies.push(policy); }
+  policy.enabled = Boolean(enabled);
+  const zone = id.endsWith("-zoning") ? id.slice(0, -7) : null;
+  if (zone && zone in state.land.zoning) state.land.zoning[zone] = Boolean(enabled);
+  if (id === "building-safety-code") {
+    state.land.buildingRules.maxHeight = enabled ? 60 : 200;
+    state.land.buildingRules.maxCoverage = enabled ? 0.7 : 1;
+    state.land.buildingRules.maxFloorAreaRatio = enabled ? 3 : 10;
+  }
+  return true;
+}
+
+export function researchTechnology(state, id) {
+  const technology = technologyDefinitions.find((item) => item.id === id);
+  if (!technology || state.technologies.includes(id)) return false;
+  const prerequisites = technology.prerequisites || [];
+  if (!prerequisites.every((item) => state.technologies.includes(item))) return false;
+  const cost = Number(technology.researchCostCents || 5000000);
+  const available = state.finance.treasuryCents - state.finance.committedCents;
+  const annualRemaining = state.finance.annualBudgetCents - state.finance.spentThisYearCents - state.finance.committedCents;
+  const remaining = (state.finance.appropriations.administration || 0) - (state.finance.spentByDepartment.administration || 0);
+  if (cost > available || cost > annualRemaining || cost > remaining) return false;
+  state.finance.treasuryCents -= cost;
+  state.finance.spentThisYearCents += cost;
+  state.finance.spentByDepartment.administration = (state.finance.spentByDepartment.administration || 0) + cost;
+  state.finance.accounts.push({ date: state.lastDate, type: "research", department: "administration", amountCents: -cost });
+  state.technologies.push(id);
+  state.history.push({ date: state.lastDate, type: "technology-researched", technologyId: id });
   return true;
 }
 
