@@ -5,6 +5,16 @@
     "commercial",
     "industrial",
     "road",
-    "park"
+    "park",
+    "power-plant",
+    "waterworks",
+    "sewage-plant",
+    "waste-facility",
+    "school",
+    "hospital",
+    "clinic",
+    "police",
+    "fire-station",
+    "transit"
   ]
 }
