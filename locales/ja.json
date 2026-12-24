@@ -102,5 +102,14 @@
   "electionSystem": "選挙制度",
   "electionProportional": "比例代表制",
   "electionPlurality": "多数決制",
-  "councilSeats": "議席数"
+  "councilSeats": "議席数",
+  "electricity": "電力供給率",
+  "water": "水道供給率",
+  "educationCoverage": "教育サービス充足率",
+  "healthCoverage": "医療サービス充足率",
+  "crime": "犯罪指数",
+  "unemployment": "失業率",
+  "ecosystem": "生態系の健全性",
+  "council": "議会 / 政党",
+  "worldRegions": "市外地域"
 }
