@@ -48,7 +48,17 @@ export function createSystemsState() {
 export function validateSystemsState(state) {
   if (!state || state.version !== 1 || !state.finance || !state.government || !state.environment) throw new Error("Invalid city systems state");
   const defaults = createSystemsState();
-  for (const key of Object.keys(defaults)) if (state[key] === undefined) state[key] = defaults[key];
+  for (const key of Object.keys(defaults)) {
+    if (state[key] === undefined) state[key] = defaults[key];
+    else if (defaults[key] && typeof defaults[key] === "object" && !Array.isArray(defaults[key]) && state[key] && typeof state[key] === "object") {
+      state[key] = { ...defaults[key], ...state[key] };
+    }
+  }
+  for (const [parent, child] of [
+    ["finance", "appropriations"], ["finance", "taxRates"],
+    ["government", "authority"], ["government", "elections"],
+    ["land", "zoning"], ["land", "buildingRules"]
+  ]) state[parent][child] = { ...defaults[parent][child], ...(state[parent][child] || {}) };
   if (!state.finance.appropriations || !state.finance.taxRates) throw new Error("Invalid municipal finance state");
   state.finance.spentByDepartment ??= {};
   return state;
