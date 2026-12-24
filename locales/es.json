@@ -117,5 +117,8 @@
   "eventHoliday": "Día festivo",
   "eventHearing": "Audiencia pública",
   "eventDrill": "Simulacro de emergencia",
-  "scheduleEvent": "Programar evento"
+  "scheduleEvent": "Programar evento",
+  "budgetProposal": "Presupuesto anual propuesto ($)",
+  "propose": "Proponer",
+  "councilVote": "Votación del consejo"
 }
