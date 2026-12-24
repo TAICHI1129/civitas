@@ -66,5 +66,15 @@
   "passOrdinance": "条例を制定",
   "partyName": "政党を設立",
   "create": "設立",
-  "municipalHint": "建設費は市の資金残高と部門別予算の範囲内に制限される。"
+  "municipalHint": "建設費は市の資金残高と部門別予算の範囲内に制限される。",
+  "powerPlant": "発電所",
+  "waterworks": "浄水場",
+  "sewagePlant": "下水処理場",
+  "wasteFacility": "廃棄物処理施設",
+  "school": "学校",
+  "hospital": "病院",
+  "clinic": "診療所",
+  "police": "警察署",
+  "fireStation": "消防署",
+  "transit": "交通ターミナル"
 }
