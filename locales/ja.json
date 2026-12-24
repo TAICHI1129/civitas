@@ -76,5 +76,12 @@
   "clinic": "診療所",
   "police": "警察署",
   "fireStation": "消防署",
-  "transit": "交通ターミナル"
+  "transit": "交通ターミナル",
+  "zoning": "用途地域の許可",
+  "residentialZone": "住宅",
+  "commercialZone": "商業",
+  "industrialZone": "工業",
+  "publicZone": "公共施設",
+  "projectTitle": "公共事業",
+  "startProject": "公共事業を承認"
 }
