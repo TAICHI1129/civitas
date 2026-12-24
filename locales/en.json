@@ -51,5 +51,20 @@
   "placeFacility": "Place {facility} on the terrain.",
   "households": "Households",
   "businesses": "Businesses",
-  "employment": "Employed"
+  "employment": "Employed",
+  "municipal": "Municipal government",
+  "treasury": "Treasury",
+  "annualBudget": "Annual budget",
+  "congestion": "Traffic congestion",
+  "airQuality": "Air quality",
+  "wellbeing": "Wellbeing",
+  "homeless": "Homeless residents",
+  "alerts": "Active alerts",
+  "propertyTax": "Property tax rate (%)",
+  "apply": "Apply",
+  "ordinanceTitle": "New ordinance",
+  "passOrdinance": "Pass ordinance",
+  "partyName": "Create political party",
+  "create": "Create",
+  "municipalHint": "Construction is restricted by available treasury funds and departmental appropriations."
 }
