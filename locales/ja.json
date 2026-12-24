@@ -117,5 +117,8 @@
   "eventHoliday": "祝日",
   "eventHearing": "公聴会",
   "eventDrill": "防災訓練",
-  "scheduleEvent": "イベントを予定"
+  "scheduleEvent": "イベントを予定",
+  "budgetProposal": "年間予算案（$）",
+  "propose": "提案",
+  "councilVote": "議会で採決"
 }
