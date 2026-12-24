@@ -48,5 +48,8 @@
   "toolIndustrial": "Click the terrain to place an industrial building.",
   "toolRoad": "Click the terrain to place a road segment.",
   "toolPark": "Click the terrain to place a park.",
-  "placeFacility": "Place {facility} on the terrain."
+  "placeFacility": "Place {facility} on the terrain.",
+  "households": "Households",
+  "businesses": "Businesses",
+  "employment": "Employed"
 }
