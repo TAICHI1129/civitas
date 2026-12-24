@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    { "id": "public-holiday", "category": "calendar", "durationDays": 1, "effects": ["work-hours", "visitor-activity"] },
+    { "id": "local-festival", "category": "social", "durationDays": 3, "effects": ["visitor-activity", "local-commerce"] },
+    { "id": "severe-rainfall", "category": "weather", "durationDays": 2, "effects": ["traffic", "flood-risk"] }
+  ]
+}
