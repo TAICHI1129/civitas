@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState, removeFacilityFromSimulation } from "./simulation.js";
+import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState, removeFacilityFromSimulation, nextSimulationRandom } from "./simulation.js";
 import { createSystemsState, validateSystemsState, authorizeConstruction, addCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject } from "./city-systems.js";
 
 const APP_VERSION = 1;
@@ -543,7 +543,7 @@ function simulationLoop() {
     updateClockDisplay();
     if (simulationDate.toISOString().slice(0, 10) !== previousDay) {
       stepSimulationDay(society, simulationDate);
-      stepCitySystems(citySystems, society, city.objects, simulationDate, Math.random);
+      stepCitySystems(citySystems, society, city.objects, simulationDate, () => nextSimulationRandom(society));
       updatePopulationDisplay();
       markDirty(false);
     }
