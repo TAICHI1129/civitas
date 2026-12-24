@@ -186,5 +186,10 @@
   "toastResearchUnavailable": "Technology prerequisites or research funding are unavailable.",
   "toastResearchComplete": "Technology researched.",
   "toastPartyName": "Enter a party name.",
-  "toastPartyCreated": "Political party created."
+  "toastPartyCreated": "Political party created.",
+  "placeholderOrdinance": "Ordinance title",
+  "placeholderPetition": "Petition subject",
+  "placeholderProject": "Project title",
+  "placeholderEvent": "Event title",
+  "placeholderParty": "Party name"
 }
