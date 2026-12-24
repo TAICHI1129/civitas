@@ -309,7 +309,15 @@ export function activateCityFacility(state, objectId) {
     state.housing.vacant = Math.max(0, state.housing.units - state.housing.occupied);
   }
   state.transport.roadCapacity += type === "road" ? 1200 : 0;
-  state.transport.transitCapacity += type === "transit" ? 3000 : 0;
+  if (type === "transit") {
+    const stations = state.land.parcels.filter((item) => item.objectType === "transit" && item.status === "completed" && item.id !== objectId);
+    if (stations.length) {
+      const nearest = stations.sort((a, b) => Math.hypot(a.x - parcel.x, a.z - parcel.z) - Math.hypot(b.x - parcel.x, b.z - parcel.z))[0];
+      const distance = Math.hypot(nearest.x - parcel.x, nearest.z - parcel.z);
+      state.transport.transitRoutes.push({ id: "route-" + state.nextId++, from: nearest.id, to: objectId, distanceKm: distance / 1000, capacity: 3000, frequencyMinutes: Math.max(5, Math.round(distance / 3)) });
+      state.transport.transitCapacity = state.transport.transitRoutes.reduce((sum, route) => sum + route.capacity, 0);
+    }
+  }
   state.services.parkArea += type === "park" ? parcel.width * parcel.depth : 0;
   if (type === "school") state.services.schoolSeats += parcel.serviceCapacity;
   if (type === "hospital") state.services.hospitalBeds += parcel.serviceCapacity;
@@ -341,7 +349,10 @@ export function removeCityFacility(state, objectId, society) {
   }
   if (parcel.status === "completed" && parcel.objectType === "road") state.transport.roadCapacity = Math.max(0, state.transport.roadCapacity - 1200);
   if (parcel.status === "completed" && parcel.objectType === "park") state.services.parkArea = Math.max(0, state.services.parkArea - parcel.width * parcel.depth);
-  if (parcel.status === "completed" && parcel.objectType === "transit") state.transport.transitCapacity = Math.max(0, state.transport.transitCapacity - 3000);
+  if (parcel.status === "completed" && parcel.objectType === "transit") {
+    state.transport.transitRoutes = state.transport.transitRoutes.filter((route) => route.from !== objectId && route.to !== objectId);
+    state.transport.transitCapacity = state.transport.transitRoutes.reduce((sum, route) => sum + route.capacity, 0);
+  }
   if (parcel.status === "completed") state.utilities.electricityCapacity = Math.max(0, state.utilities.electricityCapacity - (parcel.electricitySupply || 0));
   if (parcel.status === "completed") state.utilities.waterCapacity = Math.max(0, state.utilities.waterCapacity - (parcel.waterSupply || 0));
   if (parcel.status === "completed") state.utilities.sewageCapacity = Math.max(0, state.utilities.sewageCapacity - (parcel.sewageCapacity || 0));
