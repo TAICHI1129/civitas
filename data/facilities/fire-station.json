@@ -1,0 +1,17 @@
+{
+  "id": "fire-station",
+  "labelKey": "fireStation",
+  "category": "public_service",
+  "color": 14438476,
+  "constructionCostCents": 52000000,
+  "size": [
+    8,
+    4,
+    8
+  ],
+  "height": 4,
+  "landUse": "public",
+  "employment": 28,
+  "capacity": 80,
+  "icon": "♨"
+}
