@@ -435,6 +435,10 @@ function addVisualDetails(parent, type, definition) {
     add(new THREE.BoxGeometry(0.08, 0.22, 0.08), 0xb84743, 0, height * 0.28, depth / 2 + 0.06);
   } else if (type === "waterworks") {
     add(new THREE.CylinderGeometry(width * 0.24, width * 0.24, height * 0.8, 12), 0x8ea8ad, 0, height / 2 + height * 0.4, 0);
+  } else if (type === "solar-farm") {
+    for (const z of [-depth * 0.28, 0, depth * 0.28]) {
+      add(new THREE.BoxGeometry(width * 0.78, 0.1, depth * 0.18), 0x315a78, 0, height / 2 + 0.2, z);
+    }
   }
 }
 
