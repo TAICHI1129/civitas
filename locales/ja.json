@@ -191,5 +191,7 @@
   "placeholderPetition": "請願の件名",
   "placeholderProject": "事業名",
   "placeholderEvent": "イベント名",
-  "placeholderParty": "政党名"
+  "placeholderParty": "政党名",
+  "privateCapital": "民間開発資本",
+  "toastPrivateCapitalInsufficient": "民間開発資本が不足している。"
 }
