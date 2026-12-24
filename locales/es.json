@@ -151,5 +151,6 @@
   "referenda": "Referendos",
   "noOrdinances": "No hay ordenanzas activas",
   "mortgageRate": "Tipo de interés hipotecario (%)",
-  "rotateObject": "Girar 90°"
+  "rotateObject": "Girar 90°",
+  "parcelSnap": "Ajustar a parcelas de 10 m"
 }
