@@ -1231,7 +1231,7 @@ function bindUI() {
     if (!panel) return;
     heading.setAttribute("role", "button");
     heading.setAttribute("tabindex", "0");
-    heading.setAttribute("aria-expanded", "true");
+    heading.setAttribute("aria-expanded", String(!panel.classList.contains("collapsed")));
     heading.setAttribute("aria-controls", panel.id || `panel-content-${index}`);
     if (!panel.id) panel.id = `panel-content-${index}`;
     const toggle = () => {
