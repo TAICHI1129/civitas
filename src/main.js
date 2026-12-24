@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState, removeFacilityFromSimulation, nextSimulationRandom } from "./simulation.js";
+import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState, removeFacilityFromSimulation, nextSimulationRandom, configureSimulationCatalogs } from "./simulation.js";
 import { createSystemsState, validateSystemsState, authorizeConstruction, addCityFacility, activateCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent, proposeAnnualBudget, voteOnBudget } from "./city-systems.js";
 
 const APP_VERSION = 1;
@@ -64,6 +64,18 @@ async function loadFacilityDefinitions() {
 const $ = (selector) => document.querySelector(selector);
 const t = (key) => locale[key] ?? translations.en?.[key] ?? key;
 const money = (cents) => "$" + (cents / 100).toLocaleString(language, { maximumFractionDigits: 2 });
+
+
+async function loadSimulationCatalogs() {
+  const [occupationsResponse, industriesResponse] = await Promise.all([
+    fetch(new URL("../data/occupations/index.json", import.meta.url)),
+    fetch(new URL("../data/industries/index.json", import.meta.url))
+  ]);
+  if (!occupationsResponse.ok || !industriesResponse.ok) throw new Error("Simulation catalogs could not be loaded");
+  const [occupations, industries] = await Promise.all([occupationsResponse.json(), industriesResponse.json()]);
+  if (!Array.isArray(occupations.occupations) || !Array.isArray(industries.industries)) throw new Error("Invalid simulation catalogs");
+  configureSimulationCatalogs({ occupations: occupations.occupations, industries: industries.industries });
+}
 
 async function loadLocale(code) {
   const response = await fetch(new URL(`../locales/${code}.json`, import.meta.url));
@@ -1051,6 +1063,7 @@ async function init() {
     await loadLocale("en");
   }
   await loadFacilityDefinitions();
+  await loadSimulationCatalogs();
   renderBuildTools();
   $("#tool-note").textContent = toolHint(activeTool);
   try {
