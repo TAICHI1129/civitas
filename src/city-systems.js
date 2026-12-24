@@ -81,13 +81,16 @@ export function commitProject(state, project) {
 }
 
 export function setTaxRate(state, tax, rate) {
-  if (!(tax in state.finance.taxRates) || !Number.isFinite(rate) || rate < 0 || rate > 0.25) return false;
+  if (!state.government.authority.taxation || !(tax in state.finance.taxRates) || !Number.isFinite(rate) || rate < 0 || rate > 0.25) return false;
   state.finance.taxRates[tax] = rate;
   return true;
 }
 
 export function passOrdinance(state, ordinance) {
   if (!ordinance || typeof ordinance.title !== "string" || !ordinance.title.trim()) return false;
+  const authorityByCategory = { "land-use": "landUse", roads: "localRoads", water: "water", sanitation: "waste", health: "publicHealth", education: "schools", policing: "police" };
+  const authority = authorityByCategory[ordinance.category || "general"];
+  if (authority && !state.government.authority[authority]) return false;
   const id = "ord-" + state.nextId++;
   state.government.ordinances.push({ id, title: ordinance.title.trim(), category: ordinance.category || "general", enactedAt: state.lastDate, active: true, details: ordinance.details || "" });
   return id;
@@ -101,7 +104,7 @@ export function addPoliticalParty(state, name, platform = []) {
 }
 
 export function setZoning(state, zone, enabled) {
-  if (!(zone in state.land.zoning)) return false;
+  if (!state.government.authority.landUse || !(zone in state.land.zoning)) return false;
   state.land.zoning[zone] = Boolean(enabled);
   return true;
 }
