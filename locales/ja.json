@@ -139,5 +139,6 @@
   "researchTechnology": "技術を研究",
   "techTransit": "公共交通",
   "techRenewable": "再生可能エネルギー",
-  "research": "研究"
+  "research": "研究",
+  "buildingSafety": "建築安全基準"
 }
