@@ -150,5 +150,6 @@
   "review": "Review",
   "referenda": "Referenda",
   "noOrdinances": "No active ordinances",
-  "mortgageRate": "Mortgage interest rate (%)"
+  "mortgageRate": "Mortgage interest rate (%)",
+  "rotateObject": "Rotate 90°"
 }
