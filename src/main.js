@@ -73,6 +73,7 @@ async function loadLocale(code) {
   $("#export-button").textContent = t("export");
   $("#pause-button").textContent = simulationRunning ? t("running") : t("paused");
   $("#tool-note").textContent = toolHint(activeTool);
+  renderBuildTools();
   renderInspector();
 }
 
@@ -594,6 +595,8 @@ async function init() {
     await loadLocale("en");
   }
   await loadFacilityDefinitions();
+  renderBuildTools();
+  $("#tool-note").textContent = toolHint(activeTool);
   try {
     db = await openDatabase();
     const saved = await databaseRead();
