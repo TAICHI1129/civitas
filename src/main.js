@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState, removeFacilityFromSimulation, nextSimulationRandom } from "./simulation.js";
-import { createSystemsState, validateSystemsState, authorizeConstruction, addCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject } from "./city-systems.js";
+import { createSystemsState, validateSystemsState, authorizeConstruction, addCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent } from "./city-systems.js";
 
 const APP_VERSION = 1;
 const DB_NAME = "civitas-local";
@@ -695,6 +695,19 @@ function bindMunicipalControls() {
     }
     citySystems.government.elections.seats = seats;
     markDirty(true);
+  });
+  $("#schedule-event").addEventListener("click", () => {
+    const title = $("#event-title").value.trim();
+    const durationDays = Number($("#event-days").value);
+    const category = $("#event-category").value;
+    if (!title || !Number.isInteger(durationDays) || durationDays < 1 || durationDays > 30) {
+      showToast("Enter an event title and a duration from 1 to 30 days.");
+      return;
+    }
+    if (!scheduleCityEvent(citySystems, { title, category, durationDays })) return showToast("This event could not be scheduled.");
+    $("#event-title").value = "";
+    markDirty(true);
+    showToast("Civic event scheduled.");
   });
   $("#pass-ordinance").addEventListener("click", () => {
     const title = $("#ordinance-title").value.trim();
