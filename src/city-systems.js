@@ -21,7 +21,7 @@ export function createSystemsState() {
       spentThisYearCents: 0,
       revenueThisYearCents: 0,
       taxRates: { property: 0.012, income: 0.01, sales: 0.02, business: 0.015 },
-      appropriations: { administration: 120000000, roads: 180000000, water: 100000000, sanitation: 70000000, education: 150000000, health: 100000000, safety: 100000000, parks: 50000000, housing: 50000000, contingency: 80000000 },
+      appropriations: { administration: 90000000, roads: 150000000, water: 100000000, sanitation: 70000000, education: 150000000, health: 100000000, safety: 100000000, parks: 50000000, housing: 50000000, utilities: 110000000, contingency: 30000000 },
       accounts: []
     },
     land: { parcels: [], zoning: { residential: true, commercial: true, industrial: true, public: true, agricultural: true }, buildingRules: { maxHeight: 60, maxCoverage: 0.7, maxFloorAreaRatio: 3 }, ownership: "municipal-unassigned" },
