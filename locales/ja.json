@@ -193,5 +193,20 @@
   "placeholderEvent": "イベント名",
   "placeholderParty": "政党名",
   "privateCapital": "民間開発資本",
-  "toastPrivateCapitalInsufficient": "民間開発資本が不足している。"
+  "toastPrivateCapitalInsufficient": "民間開発資本が不足している。",
+  "advancedSystems": "高度なシミュレーション指標",
+  "relationships": "社会的人間関係",
+  "activeCases": "疾病の感染者数",
+  "enrollment": "就学者数",
+  "attainment": "教育到達度",
+  "dailyConsumption": "世帯の一日当たり消費",
+  "foodRisk": "食料不安リスク",
+  "dailyTrips": "一日の移動回数",
+  "averageCommute": "平均通勤距離",
+  "heatIsland": "ヒートアイランド強度",
+  "noiseIndex": "騒音指数",
+  "greenSpace": "住民一人当たり緑地面積",
+  "roadConnectivity": "道路網接続率",
+  "expectedTurnout": "予測投票率",
+  "socialCohesion": "社会的結束度"
 }
