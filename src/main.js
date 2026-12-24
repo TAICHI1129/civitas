@@ -271,7 +271,16 @@ function setTool(tool) {
 function placeObject(type, x, z) {
   const definition = definitions[type];
   if (!definition) return;
-  const department = type === "residential" ? "housing" : type === "park" ? "parks" : type === "road" ? "roads" : "administration";
+  const landUse = definition.landUse || type;
+  if (citySystems.land.zoning[landUse] === false) {
+    showToast("This land use is currently prohibited by zoning.");
+    return;
+  }
+  const department = type === "residential" ? "housing" : type === "park" ? "parks" : type === "road" ? "roads"
+    : type === "school" ? "education" : type === "hospital" || type === "clinic" ? "health"
+    : type === "police" || type === "fire-station" ? "safety"
+    : ["power-plant", "waterworks", "sewage-plant", "waste-facility"].includes(type) ? "utilities"
+    : type === "transit" ? "roads" : "administration";
   const authorization = authorizeConstruction(citySystems, definition.constructionCostCents, department);
   if (!authorization.ok) {
     showToast(authorization.reason === "insufficient-treasury" ? "Insufficient municipal funds." : "Department appropriation exceeded.");
@@ -439,6 +448,10 @@ function restoreCity(data) {
   }
   society = data.society ? validateSimulationState(data.society) : createSimulationState();
   citySystems = data.citySystems ? validateSystemsState(data.citySystems) : createSystemsState();
+  for (const zone of ["residential", "commercial", "industrial", "public"]) {
+    const checkbox = $("#zone-" + zone);
+    if (checkbox) checkbox.checked = citySystems.land.zoning[zone] !== false;
+  }
   for (const item of [...city.objects]) {
     scene.remove(item.mesh);
     item.mesh.geometry.dispose();
@@ -590,6 +603,28 @@ function bindMunicipalControls() {
     $("#ordinance-title").value = "";
     markDirty(true);
     showToast("Ordinance passed by the council.");
+  });
+  for (const zone of ["residential", "commercial", "industrial", "public"]) {
+    const checkbox = $("#zone-" + zone);
+    checkbox.checked = citySystems.land.zoning[zone] !== false;
+    checkbox.addEventListener("change", () => {
+      setZoning(citySystems, zone, checkbox.checked);
+      markDirty(true);
+    });
+  }
+  $("#start-project").addEventListener("click", () => {
+    const title = $("#project-title").value.trim();
+    const dollars = Number($("#project-cost").value);
+    const days = Number($("#project-days").value);
+    if (!title || !Number.isFinite(dollars) || dollars <= 0 || !Number.isInteger(days) || days < 1 || days > 3650) {
+      showToast("Enter a title, positive cost, and duration from 1 to 3650 days.");
+      return;
+    }
+    const accepted = commitProject(citySystems, { title, amountCents: Math.round(dollars * 100), durationDays: days, department: "roads" });
+    if (!accepted) return showToast("The project exceeds available uncommitted funds.");
+    $("#project-title").value = "";
+    markDirty(true);
+    showToast("Public works project authorized.");
   });
   $("#create-party").addEventListener("click", () => {
     const name = $("#party-name").value.trim();
