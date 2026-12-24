@@ -120,5 +120,10 @@
   "scheduleEvent": "Programmer l’événement",
   "budgetProposal": "Budget annuel proposé ($)",
   "propose": "Proposer",
-  "councilVote": "Vote du conseil"
+  "councilVote": "Vote du conseil",
+  "courtCases": "Affaires judiciaires en attente",
+  "welfareRecipients": "Bénéficiaires de l’aide sociale",
+  "monthlyRent": "Loyer mensuel moyen",
+  "travelTime": "Temps de trajet moyen",
+  "temperature": "Température"
 }
