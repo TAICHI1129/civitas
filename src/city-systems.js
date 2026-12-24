@@ -82,18 +82,22 @@ export function voteOnBudget(state) {
     return { seat: member.seat, partyId: member.partyId, yes: Boolean(supports) };
   });
   const yes = votes.filter((vote) => vote.yes).length;
-  const passed = yes > votes.length / 2;
+  let passed = yes > votes.length / 2
+    && proposal >= state.finance.spentThisYearCents + state.finance.committedCents;
   if (passed) {
-    const oldTotal = Object.values(state.finance.appropriations).reduce((sum, value) => sum + value, 0) || 1;
-    const keys = Object.keys(state.finance.appropriations);
-    let allocated = 0;
-    for (const key of keys) {
-      const amount = Math.floor(proposal * state.finance.appropriations[key] / oldTotal);
-      state.finance.appropriations[key] = amount;
-      allocated += amount;
+    const oldAppropriations = { ...state.finance.appropriations };
+    const oldTotal = Object.values(oldAppropriations).reduce((sum, value) => sum + value, 0) || 1;
+    const allocations = Object.fromEntries(Object.entries(oldAppropriations).map(([key, value]) => [key, Math.floor(proposal * value / oldTotal)]));
+    for (const key of Object.keys(allocations)) {
+      const reserved = state.events.filter((event) => event.type === "public-project" && event.department === key).reduce((sum, event) => sum + event.amountCents, 0);
+      if (allocations[key] < (state.finance.spentByDepartment?.[key] || 0) + reserved) passed = false;
     }
-    state.finance.appropriations.contingency += proposal - allocated;
-    state.finance.annualBudgetCents = proposal;
+    if (passed) {
+      const allocated = Object.values(allocations).reduce((sum, value) => sum + value, 0);
+      allocations.contingency = (allocations.contingency || 0) + proposal - allocated;
+      state.finance.appropriations = allocations;
+      state.finance.annualBudgetCents = proposal;
+    }
   }
   state.finance.accounts.push({ date: state.lastDate, type: "budget-vote", amountCents: proposal, passed, yesVotes: yes, totalVotes: votes.length });
   state.finance.budgetProposalCents = null;
