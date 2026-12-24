@@ -66,5 +66,15 @@
   "passOrdinance": "Pass ordinance",
   "partyName": "Create political party",
   "create": "Create",
-  "municipalHint": "Construction is restricted by available treasury funds and departmental appropriations."
+  "municipalHint": "Construction is restricted by available treasury funds and departmental appropriations.",
+  "powerPlant": "Power plant",
+  "waterworks": "Waterworks",
+  "sewagePlant": "Sewage plant",
+  "wasteFacility": "Waste facility",
+  "school": "School",
+  "hospital": "Hospital",
+  "clinic": "Clinic",
+  "police": "Police station",
+  "fireStation": "Fire station",
+  "transit": "Transit station"
 }
