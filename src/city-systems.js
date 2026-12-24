@@ -475,11 +475,12 @@ export function stepCitySystems(state, society, objects, date, random) {
     state.events = state.events.filter((event) => event.daysRemaining > 0);
     const year = new Date(d).getUTCFullYear();
     if (year !== previous.getUTCFullYear() && n === 0 || (n > 0 && new Date(d).getUTCMonth() === 0 && new Date(d).getUTCDate() === 1)) {
-      state.finance.annualBudgetCents = Math.max(10000000, Math.round(state.finance.revenueThisYearCents * 1.05));
+      state.finance.budgetProposalCents = Math.max(10000000, Math.round(state.finance.revenueThisYearCents * 1.05));
       state.finance.spentThisYearCents = 0;
       state.finance.spentByDepartment = {};
       state.finance.revenueThisYearCents = 0;
-      state.finance.accounts.push({ date: d, type: "annual-close", amountCents: 0 });
+      const budgetVote = voteOnBudget(state);
+      state.finance.accounts.push({ date: d, type: "annual-close", amountCents: 0, budgetApproved: budgetVote.passed });
       if (year - new Date(state.government.elections.lastDate).getUTCFullYear() >= state.government.elections.intervalYears) {
         runElection(state, society, d, random);
       }
