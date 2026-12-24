@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { createAdvancedState, validateAdvancedState, stepAdvancedSystems, getAdvancedSummary } from "./advanced-systems.js";
 import { createSimulationState, addFacilityToSimulation, stepSimulationDay, getPopulation, validateSimulationState, removeFacilityFromSimulation, nextSimulationRandom, configureSimulationCatalogs } from "./simulation.js";
 import { createSystemsState, validateSystemsState, authorizeConstruction, authorizePrivateConstruction, addCityFacility, activateCityFacility, removeCityFacility, stepCitySystems, getSystemsSummary, setZoning, commitProject, scheduleCityEvent, proposeAnnualBudget, voteOnBudget, configureCityCatalogs, initializeCityCatalogState, researchTechnology, setPolicy, submitPetition, requestJudicialReview } from "./city-systems.js";
 
@@ -38,6 +39,7 @@ const city = {
 
 let definitions = {};
 let society = createSimulationState();
+let advancedState = createAdvancedState();
 let citySystems = createSystemsState();
 let interiorView = null;
 let previousView = null;
@@ -688,6 +690,21 @@ function updateObjectCount() {
 
 function updatePopulationDisplay() {
   $("#population-value").textContent = getPopulation(society).toLocaleString(language);
+  const advanced = getAdvancedSummary(advancedState);
+  $("#relationships-value").textContent = advanced.relationships.toLocaleString(language);
+  $("#cases-value").textContent = advanced.activeCases.toLocaleString(language);
+  $("#enrollment-value").textContent = advanced.educationEnrollment.toLocaleString(language);
+  $("#attainment-value").textContent = Math.round(advanced.averageAttainment * 100) + "%";
+  $("#consumption-value").textContent = money(advanced.dailyConsumptionCents);
+  $("#food-risk-value").textContent = Math.round(advanced.foodInsecurity * 100) + "%";
+  $("#trips-value").textContent = Math.round(advanced.dailyTrips).toLocaleString(language);
+  $("#commute-value").textContent = advanced.averageCommuteKm.toFixed(1) + " km";
+  $("#heat-value").textContent = advanced.heatIslandC.toFixed(1) + " °C";
+  $("#noise-value").textContent = Math.round(advanced.noiseIndex * 100) + "%";
+  $("#green-value").textContent = advanced.greenSpacePerResident.toFixed(1) + " m²";
+  $("#road-connectivity-value").textContent = Math.round(advanced.roadConnectivity * 100) + "%";
+  $("#turnout-value").textContent = Math.round(advanced.turnout * 100) + "%";
+  $("#cohesion-value").textContent = Math.round(advanced.socialCohesion * 100) + "%";
   $("#household-value").textContent = society.households.length.toLocaleString(language);
   $("#business-value").textContent = society.businesses.filter((business) => business.operating).length.toLocaleString(language);
   $("#employment-value").textContent = society.statistics.employed.toLocaleString(language);
@@ -786,7 +803,8 @@ function snapshotCity() {
     objects: city.objects.map(({ id, type, x, y, z, rotation }) => ({ id, type, x, y, z, rotation })),
     terrainEdits: city.terrainEdits,
     society,
-    citySystems
+    citySystems,
+    advancedState
   };
 }
 
@@ -802,6 +820,7 @@ function restoreCity(data) {
   }
   society = data.society ? validateSimulationState(data.society) : createSimulationState();
   citySystems = data.citySystems ? validateSystemsState(data.citySystems) : createSystemsState();
+  advancedState = data.advancedState ? validateAdvancedState(data.advancedState) : createAdvancedState();
   for (const zone of ["residential", "commercial", "industrial", "public"]) {
     const checkbox = $("#zone-" + zone);
     if (checkbox) checkbox.checked = citySystems.land.zoning[zone] !== false;
@@ -922,6 +941,7 @@ function simulationLoop() {
     if (simulationDate.toISOString().slice(0, 10) !== previousDay) {
       stepSimulationDay(society, simulationDate, citySystems);
       const completed = stepCitySystems(citySystems, society, city.objects, simulationDate, () => nextSimulationRandom(society));
+      stepAdvancedSystems(advancedState, society, citySystems, city.objects, simulationDate, () => nextSimulationRandom(society));
       for (const objectId of completed) {
         const object = city.objects.find((entry) => entry.id === objectId);
         if (object) {
