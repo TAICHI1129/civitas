@@ -464,6 +464,11 @@ function updatePopulationDisplay() {
   $("#ecosystem-value").textContent = Math.round(citySystems.environment.ecosystemHealth * 100) + "%";
   $("#council-value").textContent = citySystems.government.council.length + " / " + citySystems.government.parties.length;
   $("#regions-value").textContent = citySystems.world.regions.length.toLocaleString(language);
+  $("#court-value").textContent = citySystems.justice.casesPending.toLocaleString(language);
+  $("#welfare-value").textContent = citySystems.welfare.recipients.toLocaleString(language);
+  $("#rent-value").textContent = money(citySystems.housing.averageMonthlyRentCents);
+  $("#travel-value").textContent = Math.round(citySystems.transport.averageTravelTimeMinutes) + " min";
+  $("#temperature-value").textContent = citySystems.environment.temperatureC.toFixed(1) + "°C";
 }
 
 function openDatabase() {
