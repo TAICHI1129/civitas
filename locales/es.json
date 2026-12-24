@@ -149,5 +149,6 @@
   "judicialReview": "Solicitar revisión judicial",
   "review": "Revisar",
   "referenda": "Referendos",
-  "noOrdinances": "No hay ordenanzas activas"
+  "noOrdinances": "No hay ordenanzas activas",
+  "mortgageRate": "Tipo de interés hipotecario (%)"
 }
