@@ -139,5 +139,6 @@
   "researchTechnology": "Research technology",
   "techTransit": "Public transit",
   "techRenewable": "Renewable electricity",
-  "research": "Research"
+  "research": "Research",
+  "buildingSafety": "Building safety code"
 }
