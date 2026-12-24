@@ -146,6 +146,26 @@ export function stepSimulationDay(state, date) {
   }
 }
 
+
+export function removeFacilityFromSimulation(state, facilityId) {
+  for (const household of state.households) {
+    if (household.homeObjectId === facilityId) household.homeObjectId = null;
+  }
+  const business = state.businesses.find((item) => item.facilityObjectId === facilityId);
+  if (business) {
+    business.operating = false;
+    for (const person of state.people) {
+      if (person.employerId === business.id) {
+        person.employerId = null;
+        person.occupationId = null;
+        person.incomeCents = 0;
+      }
+    }
+    business.employees = [];
+  }
+  assignJobs(state);
+}
+
 export function getPopulation(state) {
   return state.people.reduce((sum, person) => sum + (person.alive ? 1 : 0), 0);
 }
