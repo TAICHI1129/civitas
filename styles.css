@@ -5,3 +5,4 @@
 @media(max-width:760px){.workspace{height:auto;min-height:calc(100vh - 66px);grid-template-columns:1fr}.sidebar{max-height:none;overflow:visible}.viewport-shell{height:65vh;min-height:430px;order:-1}.topbar{height:auto;min-height:66px;flex-wrap:wrap;padding:12px}.top-actions{flex-wrap:wrap}.save-status{display:none}}
 
 .snap-toggle{display:flex;align-items:center;gap:7px;margin:8px 0;color:var(--muted);font-size:11px}.snap-toggle input{accent-color:var(--accent)}
+\n.advanced-panel .sim-row strong{font-variant-numeric:tabular-nums}.advanced-panel{border-top:1px solid var(--line)}\n
