@@ -1,0 +1,15 @@
+{
+  "id": "commercial",
+  "labelKey": "commercial",
+  "category": "commerce",
+  "color": 7909793,
+  "constructionCostCents": 18500000,
+  "size": [
+    5,
+    7,
+    5
+  ],
+  "height": 7,
+  "landUse": "commercial",
+  "employment": []
+}
