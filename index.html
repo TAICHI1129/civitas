@@ -79,6 +79,24 @@
           </div>
           <p class="hint" data-i18n="simulationHint">One real hour represents one simulation day. The simulation starts paused.</p>
         </section>
+        <section class="panel municipal-panel">
+          <div class="panel-heading"><span data-i18n="municipal">Municipal government</span><span class="eyebrow">05</span></div>
+          <div class="sim-row"><span data-i18n="treasury">Treasury</span><strong id="treasury-value">$10,000,000</strong></div>
+          <div class="sim-row"><span data-i18n="annualBudget">Annual budget</span><strong id="budget-value">$10,000,000</strong></div>
+          <div class="sim-row"><span data-i18n="congestion">Traffic congestion</span><strong id="congestion-value">0%</strong></div>
+          <div class="sim-row"><span data-i18n="airQuality">Air quality</span><strong id="air-value">98%</strong></div>
+          <div class="sim-row"><span data-i18n="wellbeing">Wellbeing</span><strong id="wellbeing-value">65%</strong></div>
+          <div class="sim-row"><span data-i18n="homeless">Homeless residents</span><strong id="homeless-value">0</strong></div>
+          <div class="sim-row"><span data-i18n="alerts">Active alerts</span><strong id="alert-value">0</strong></div>
+          <label class="field-label" for="property-tax" data-i18n="propertyTax">Property tax rate (%)</label>
+          <div class="control-row"><input id="property-tax" type="number" min="0" max="25" step="0.1" value="1.2"><button id="apply-tax" class="button button-quiet" type="button" data-i18n="apply">Apply</button></div>
+          <label class="field-label" for="ordinance-title" data-i18n="ordinanceTitle">New ordinance</label>
+          <input id="ordinance-title" type="text" maxlength="100" placeholder="Ordinance title">
+          <button id="pass-ordinance" class="button button-quiet full-button" type="button" data-i18n="passOrdinance">Pass ordinance</button>
+          <label class="field-label" for="party-name" data-i18n="partyName">Create political party</label>
+          <div class="control-row"><input id="party-name" type="text" maxlength="60" placeholder="Party name"><button id="create-party" class="button button-quiet" type="button" data-i18n="create">Create</button></div>
+          <p class="hint" data-i18n="municipalHint">Construction is restricted by available treasury funds and departmental appropriations.</p>
+        </section>
       </aside>
 
       <section class="viewport-shell" aria-label="3D city viewport">
