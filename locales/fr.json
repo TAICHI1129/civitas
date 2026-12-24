@@ -151,5 +151,6 @@
   "referenda": "Référendums",
   "noOrdinances": "Aucune ordonnance active",
   "mortgageRate": "Taux d’intérêt hypothécaire (%)",
-  "rotateObject": "Tourner de 90°"
+  "rotateObject": "Tourner de 90°",
+  "parcelSnap": "Aligner sur des parcelles de 10 m"
 }
