@@ -35,7 +35,21 @@ Three.js and OrbitControls are loaded from jsDelivr. Google Fonts are loaded sep
 - Public payroll charged to the corresponding municipal department appropriation.
 - Basic market demand, price pressure, household savings interest, and external trade aggregates.
 
-### Advanced social and urban systems\n- Persistent social relationship network for family and coworker ties, with trust and relationship strength.\n- Daily health-condition progression, infection exposure, recovery, healthcare capacity constraints, and cumulative case statistics.\n- School-age enrollment, education progression, graduation, and dropout risk.\n- Household consumption, disposable income, food-insecurity risk, and mortgage debt indicators.\n- Commute-distance estimation and mode allocation across walking, transit, and private vehicles, plus freight trip demand.\n- Road-network connected-component analysis, transit stop connectivity, and utility reliability indicators.\n- Urban heat-island, noise, air-pollution, and green-space-per-resident indicators.\n- Expected voter turnout and social-cohesion indicators derived from resident and municipal conditions.\n- Persistent personal memory records for illness, recovery, and educational milestones.\n- Neighborhood relationship formation, infrastructure asset deterioration, maintenance backlog and annual maintenance estimates.\n- Estimated police and fire response times based on population, municipal capacity, incident pressure, and environmental risk.\n- Advanced-system state is included in JSON exports and browser saves; older saves are migrated with defaults.\n\n### Municipal government and finance
+### Advanced social and urban systems
+- Persistent social relationship network for family and coworker ties, with trust and relationship strength.
+- Daily health-condition progression, infection exposure, recovery, healthcare capacity constraints, and cumulative case statistics.
+- School-age enrollment, education progression, graduation, and dropout risk.
+- Household consumption, disposable income, food-insecurity risk, and mortgage debt indicators.
+- Commute-distance estimation and mode allocation across walking, transit, and private vehicles, plus freight trip demand.
+- Road-network connected-component analysis, transit stop connectivity, and utility reliability indicators.
+- Urban heat-island, noise, air-pollution, and green-space-per-resident indicators.
+- Expected voter turnout and social-cohesion indicators derived from resident and municipal conditions.
+- Persistent personal memory records for illness, recovery, and educational milestones.
+- Neighborhood relationship formation, infrastructure asset deterioration, maintenance backlog and annual maintenance estimates.
+- Estimated police and fire response times based on population, municipal capacity, incident pressure, and environmental risk.
+- Advanced-system state is included in JSON exports and browser saves; older saves are migrated with defaults.
+
+### Municipal government and finance
 - Mayor, elected council, political parties, configurable council size, proportional and plurality election systems, and citizen political preferences.
 - Ordinances, petitions, public hearings, referenda, and judicial review.
 - Municipal taxation for property, income, sales, and business activity.
@@ -118,4 +132,12 @@ The current city is stored locally in the browser. It is not synchronized betwee
 ## Development status
 
 This repository is a working prototype with an expanding simulation foundation. A feature appearing in the interface does not imply that its underlying model is complete or empirically validated.
-\n\n## Automated tests\n\nRun the advanced-system tests with Node.js 20 or later:\n\n```sh\nnode --test tests/advanced-systems.test.js\n```\n
+
+
+## Automated tests
+
+Run the advanced-system tests with Node.js 20 or later:
+
+```sh
+node --test tests/advanced-systems.test.js
+```
