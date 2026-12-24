@@ -663,13 +663,28 @@ async function importSave(file) {
 
 function bindMunicipalControls() {
   $("#apply-tax").addEventListener("click", () => {
-    const rate = Number($("#property-tax").value) / 100;
-    if (!Number.isFinite(rate) || !Number.isFinite(Number($("#property-tax").value)) || !setTaxRate(citySystems, "property", rate)) {
-      showToast("Enter a property tax rate from 0 to 25%.");
+    const rate = Number($("#tax-rate").value) / 100;
+    if (!Number.isFinite(rate) || !Number.isFinite(Number($("#tax-rate").value)) || !setTaxRate(citySystems, $("#tax-type").value, rate)) {
+      showToast("Enter a tax rate from 0 to 25%.");
       return;
     }
     markDirty(true);
     showToast("Property tax rate updated.");
+  });
+  $("#election-system").value = citySystems.government.elections.system;
+  $("#council-seats").value = String(citySystems.government.elections.seats);
+  $("#election-system").addEventListener("change", () => {
+    citySystems.government.elections.system = $("#election-system").value;
+    markDirty(true);
+  });
+  $("#council-seats").addEventListener("change", () => {
+    const seats = Number($("#council-seats").value);
+    if (!Number.isInteger(seats) || seats < 3 || seats > 25 || seats % 2 === 0) {
+      $("#council-seats").value = String(citySystems.government.elections.seats);
+      return showToast("Council size must be an odd number from 3 to 25.");
+    }
+    citySystems.government.elections.seats = seats;
+    markDirty(true);
   });
   $("#pass-ordinance").addEventListener("click", () => {
     const title = $("#ordinance-title").value.trim();
