@@ -66,5 +66,15 @@
   "passOrdinance": "Adopter l’ordonnance",
   "partyName": "Créer un parti politique",
   "create": "Créer",
-  "municipalHint": "La construction est limitée par les fonds disponibles et les crédits départementaux."
+  "municipalHint": "La construction est limitée par les fonds disponibles et les crédits départementaux.",
+  "powerPlant": "Centrale électrique",
+  "waterworks": "Usine de traitement de l’eau",
+  "sewagePlant": "Station d’épuration",
+  "wasteFacility": "Centre de traitement des déchets",
+  "school": "École",
+  "hospital": "Hôpital",
+  "clinic": "Clinique",
+  "police": "Commissariat",
+  "fireStation": "Caserne de pompiers",
+  "transit": "Station de transport"
 }
