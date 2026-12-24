@@ -165,6 +165,66 @@
         "fr": "Agent d’entretien routier",
         "ja": "道路作業員"
       }
+    },
+    {
+      "id": "water-technician",
+      "sector": "waterworks",
+      "education": "secondary",
+      "minimumAge": 18,
+      "retirementAge": 67,
+      "monthlyWageCents": 390000,
+      "workingHoursPerWeek": 40,
+      "labels": {
+        "en": "Water technician",
+        "es": "Técnico de agua",
+        "fr": "Technicien de l’eau",
+        "ja": "水道技術者"
+      }
+    },
+    {
+      "id": "sewage-technician",
+      "sector": "sewage-plant",
+      "education": "secondary",
+      "minimumAge": 18,
+      "retirementAge": 67,
+      "monthlyWageCents": 380000,
+      "workingHoursPerWeek": 40,
+      "labels": {
+        "en": "Wastewater technician",
+        "es": "Técnico de aguas residuales",
+        "fr": "Technicien des eaux usées",
+        "ja": "下水処理技術者"
+      }
+    },
+    {
+      "id": "waste-operator",
+      "sector": "waste-facility",
+      "education": "secondary",
+      "minimumAge": 18,
+      "retirementAge": 67,
+      "monthlyWageCents": 340000,
+      "workingHoursPerWeek": 40,
+      "labels": {
+        "en": "Waste facility operator",
+        "es": "Operador de residuos",
+        "fr": "Agent de traitement des déchets",
+        "ja": "廃棄物処理作業員"
+      }
+    },
+    {
+      "id": "transit-operator",
+      "sector": "transit",
+      "education": "secondary",
+      "minimumAge": 18,
+      "retirementAge": 67,
+      "monthlyWageCents": 330000,
+      "workingHoursPerWeek": 40,
+      "labels": {
+        "en": "Transit operator",
+        "es": "Operador de transporte",
+        "fr": "Agent de transport",
+        "ja": "交通運転士"
+      }
     }
   ]
 }
