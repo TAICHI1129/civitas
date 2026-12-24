@@ -948,6 +948,7 @@ async function importSave(file) {
 function bindMunicipalControls() {
   $("#budget-proposal").value = String(citySystems.finance.annualBudgetCents / 100);
   $("#tax-rate").value = String((citySystems.finance.taxRates[$("#tax-type").value] ?? 0) * 100);
+  $("#mortgage-rate").value = String(citySystems.housing.mortgageRate * 100);
   $("#tax-type").addEventListener("change", () => {
     $("#tax-rate").value = String((citySystems.finance.taxRates[$("#tax-type").value] ?? 0) * 100);
   });
@@ -967,6 +968,13 @@ function bindMunicipalControls() {
     markDirty(true);
     showToast(result.passed ? "Budget approved by council." : "Budget proposal rejected by council.");
     updatePopulationDisplay();
+  });
+  $("#apply-mortgage").addEventListener("click", () => {
+    const rate = Number($("#mortgage-rate").value);
+    if (!Number.isFinite(rate) || rate < 0 || rate > 20) return showToast("Enter a mortgage rate from 0 to 20%.");
+    citySystems.housing.mortgageRate = rate / 100;
+    markDirty(true);
+    showToast("Mortgage rate updated.");
   });
   $("#apply-tax").addEventListener("click", () => {
     const rate = Number($("#tax-rate").value) / 100;
