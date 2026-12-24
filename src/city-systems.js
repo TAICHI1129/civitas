@@ -15,6 +15,16 @@ export function configureCityCatalogs(catalogs) {
 export function initializeCityCatalogState(state) {
   state.policies = policyDefinitions.map((definition) => ({ id: definition.id, enabled: definition.defaultEnabled !== false }));
   state.technologies = [...new Set([...(state.technologies || []), "basic-construction"])];
+  const stock = {
+    electricity: state.resources?.electricityKwh || 0,
+    "fresh-water": state.resources?.waterM3 || 0,
+    "construction-materials": state.resources?.constructionMaterialsTonnes || 0,
+    food: state.resources?.foodTonnes || 0
+  };
+  state.resources.catalog = resourceDefinitions.map((definition) => ({
+    id: definition.id, unit: definition.unit, renewable: Boolean(definition.renewable),
+    quantity: stock[definition.id] ?? 0
+  }));
   return state;
 }
 
@@ -477,6 +487,13 @@ export function stepCitySystems(state, society, objects, date, random) {
     state.resources.waterM3 = Math.max(0, state.utilities.waterCapacity - state.utilities.waterDemand);
     state.resources.foodTonnes = Math.max(0, population * 0.0008);
     state.resources.constructionMaterialsTonnes = Math.min(500, state.resources.constructionMaterialsTonnes + 0.8);
+    state.resources.catalog = (state.resources.catalog || []).map((resource) => ({
+      ...resource,
+      quantity: resource.id === "electricity" ? state.resources.electricityKwh
+        : resource.id === "fresh-water" ? state.resources.waterM3
+        : resource.id === "construction-materials" ? state.resources.constructionMaterialsTonnes
+        : resource.id === "food" ? state.resources.foodTonnes : resource.quantity
+    }));
     const households = society.households;
     state.housing.vacant = Math.max(0, state.housing.units - state.housing.occupied);
     const housingDemandRatio = population / Math.max(1, state.housing.units * 2.2);
