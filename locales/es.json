@@ -102,5 +102,14 @@
   "electionSystem": "Sistema electoral",
   "electionProportional": "Representación proporcional",
   "electionPlurality": "Pluralidad",
-  "councilSeats": "Escaños del consejo"
+  "councilSeats": "Escaños del consejo",
+  "electricity": "Cobertura eléctrica",
+  "water": "Cobertura de agua",
+  "educationCoverage": "Cobertura educativa",
+  "healthCoverage": "Cobertura sanitaria",
+  "crime": "Índice de delincuencia",
+  "unemployment": "Desempleo",
+  "ecosystem": "Salud del ecosistema",
+  "council": "Consejo / partidos",
+  "worldRegions": "Regiones externas"
 }
