@@ -334,6 +334,7 @@ function onViewportPointerUp(event) {
   pointerStart = null;
   if (moved > 5) return;
   const raycaster = pointerIntersection(event);
+  if (activeTool === "select" && interiorView) closeInteriorView();
   const objectMeshes = city.objects.map((item) => item.mesh).filter(Boolean);
   const objectHit = raycaster.intersectObjects(objectMeshes, true)[0];
   if (activeTool === "select") {
@@ -356,6 +357,7 @@ function onViewportPointerUp(event) {
 }
 
 function setTool(tool) {
+  if (interiorView && tool !== "select") closeInteriorView();
   activeTool = tool;
   document.querySelectorAll(".tool-button").forEach((button) => {
     button.classList.toggle("active", button.dataset.tool === tool);
