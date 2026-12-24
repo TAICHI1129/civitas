@@ -88,11 +88,17 @@
           <div class="sim-row"><span data-i18n="wellbeing">Wellbeing</span><strong id="wellbeing-value">65%</strong></div>
           <div class="sim-row"><span data-i18n="homeless">Homeless residents</span><strong id="homeless-value">0</strong></div>
           <div class="sim-row"><span data-i18n="alerts">Active alerts</span><strong id="alert-value">0</strong></div>
-          <label class="field-label" for="property-tax" data-i18n="propertyTax">Property tax rate (%)</label>
-          <div class="control-row"><input id="property-tax" type="number" min="0" max="25" step="0.1" value="1.2"><button id="apply-tax" class="button button-quiet" type="button" data-i18n="apply">Apply</button></div>
+          <label class="field-label" for="tax-type" data-i18n="taxType">Tax type</label>
+          <select id="tax-type" class="full-select"><option value="property">Property</option><option value="income">Income</option><option value="sales">Sales</option><option value="business">Business</option></select>
+          <label class="field-label" for="tax-rate" data-i18n="taxRate">Tax rate (%)</label>
+          <div class="control-row"><input id="tax-rate" type="number" min="0" max="25" step="0.1" value="1.2"><button id="apply-tax" class="button button-quiet" type="button" data-i18n="apply">Apply</button></div>
           <label class="field-label" for="ordinance-title" data-i18n="ordinanceTitle">New ordinance</label>
           <input id="ordinance-title" type="text" maxlength="100" placeholder="Ordinance title">
           <button id="pass-ordinance" class="button button-quiet full-button" type="button" data-i18n="passOrdinance">Pass ordinance</button>
+          <label class="field-label" for="election-system" data-i18n="electionSystem">Electoral system</label>
+          <select id="election-system" class="full-select"><option value="proportional">Proportional representation</option><option value="plurality">Plurality</option></select>
+          <label class="field-label" for="council-seats" data-i18n="councilSeats">Council seats</label>
+          <input id="council-seats" type="number" min="3" max="25" step="2" value="5">
           <label class="field-label" for="party-name" data-i18n="partyName">Create political party</label>
           <div class="control-row"><input id="party-name" type="text" maxlength="60" placeholder="Party name"><button id="create-party" class="button button-quiet" type="button" data-i18n="create">Create</button></div>
           <div class="zoning-controls">
