@@ -27,7 +27,8 @@ function makePerson(state, householdId, age, date) {
     occupationId: null, employerId: null,
     incomeCents: 0, savingsCents: Math.round(random(state) * 120000),
     health: 0.75 + random(state) * 0.25,
-    personality: { sociability: random(state), conscientiousness: random(state), openness: random(state) },\n    politicalPreferences: { publicServices: random(state), taxTolerance: random(state), environmentalPriority: random(state) },
+    personality: { sociability: random(state), conscientiousness: random(state), openness: random(state) },
+    politicalPreferences: { publicServices: random(state), taxTolerance: random(state), environmentalPriority: random(state) },
     bornAt: new Date(date).toISOString(), alive: true
   };
 }
