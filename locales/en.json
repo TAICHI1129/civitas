@@ -191,5 +191,7 @@
   "placeholderPetition": "Petition subject",
   "placeholderProject": "Project title",
   "placeholderEvent": "Event title",
-  "placeholderParty": "Party name"
+  "placeholderParty": "Party name",
+  "privateCapital": "Private development capital",
+  "toastPrivateCapitalInsufficient": "Private development capital is insufficient."
 }
