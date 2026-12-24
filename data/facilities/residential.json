@@ -1,0 +1,15 @@
+{
+  "id": "residential",
+  "labelKey": "residential",
+  "category": "housing",
+  "color": 12953211,
+  "constructionCostCents": 12000000,
+  "size": [
+    5,
+    5,
+    5
+  ],
+  "height": 5,
+  "landUse": "residential",
+  "employment": []
+}
