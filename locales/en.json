@@ -46,7 +46,7 @@
   "toolResidential": "Click the terrain to place a residential building.",
   "toolCommercial": "Click the terrain to place a commercial building.",
   "toolIndustrial": "Click the terrain to place an industrial building.",
-  "toolRoad": "Click the terrain to place a road segment.",
+  "toolRoad": "Drag across the terrain to draw a continuous road.",
   "toolPark": "Click the terrain to place a park.",
   "placeFacility": "Place {facility} on the terrain.",
   "households": "Households",
@@ -259,5 +259,6 @@
   "loanApproved": "Business credit approved",
   "loanDenied": "Credit application denied",
   "startResearch": "Start research project",
-  "researchStarted": "Research project started"
+  "researchStarted": "Research project started",
+  "roadDrawn": "Road drawn ({count} segments)."
 }
