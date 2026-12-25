@@ -16,6 +16,7 @@ Three.js and OrbitControls are loaded from jsDelivr. Google Fonts are loaded sep
 - Procedural city terrain and lower-detail surrounding-world terrain.
 - Local terrain raising, lowering, and flattening, with edits included in saves.
 - Placement, selection, inspection, and demolition of data-defined facilities.
+- Drag-to-draw road construction that creates connected, rotated road segments along the drawn path.
 - Basic overlap, slope, height, zoning, and municipal-funding checks.
 - Construction schedules with material consumption, workforce constraints, progress, and facility activation on completion.
 - Distinct visual details for roads, parks, homes, commercial buildings, industrial facilities, utilities, and public services.
