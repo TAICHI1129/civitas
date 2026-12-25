@@ -46,7 +46,7 @@
   "toolResidential": "地形をクリックして住宅を配置。",
   "toolCommercial": "地形をクリックして商業施設を配置。",
   "toolIndustrial": "地形をクリックして工業施設を配置。",
-  "toolRoad": "地形をクリックして道路を配置。",
+  "toolRoad": "地面をドラッグして道路を連続して引く。",
   "toolPark": "地形をクリックして公園を配置。",
   "placeFacility": "地形をクリックして{facility}を配置。",
   "households": "世帯",
@@ -213,5 +213,6 @@
   "maintenanceBacklog": "修繕が必要な施設数",
   "maintenanceCost": "年間維持修繕費の推計",
   "policeResponse": "警察の推定応答時間",
-  "fireResponse": "消防の推定応答時間"
+  "fireResponse": "消防の推定応答時間",
+  "roadDrawn": "道路を敷設した（{count}区間）。"
 }
