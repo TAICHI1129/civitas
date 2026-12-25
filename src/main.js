@@ -21,6 +21,7 @@ let savedRevision = 0;
 let saveInProgress = false;
 let saveRequested = false;
 let pointerStart = null;
+let roadStrokeStart = null;
 let simulationRunning = false;
 let simulationSpeed = 1;
 let simulationDate = new Date("2026-01-01T00:00:00Z");
@@ -277,8 +278,15 @@ function initScene() {
   scene.add(water);
 
   renderer.domElement.addEventListener("pointerdown", (event) => {
-    if (event.button === 0) pointerStart = { x: event.clientX, y: event.clientY };
-  });
+    if (event.button !== 0) return;
+    pointerStart = { x: event.clientX, y: event.clientY };
+    if (activeTool === "road") {
+      controls.enabled = false;
+      const hit = pointerIntersection(event).intersectObject(terrain, false)[0];
+      roadStrokeStart = hit ? { x: hit.point.x, z: hit.point.z } : null;
+      renderer.domElement.setPointerCapture?.(event.pointerId);
+    }
+  }, true);
   renderer.domElement.addEventListener("pointerup", onViewportPointerUp);
   renderer.domElement.addEventListener("pointermove", onViewportPointerMove);
   window.addEventListener("resize", resizeRenderer);
@@ -364,6 +372,15 @@ function onViewportPointerUp(event) {
   if (event.button !== 0 || !pointerStart) return;
   const moved = Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y);
   pointerStart = null;
+  if (activeTool === "road") {
+    controls.enabled = true;
+    const start = roadStrokeStart;
+    roadStrokeStart = null;
+    const endHit = pointerIntersection(event).intersectObject(terrain, false)[0];
+    if (!start || !endHit) return;
+    drawRoadStroke(start, { x: endHit.point.x, z: endHit.point.z });
+    return;
+  }
   if (moved > 5) return;
   const raycaster = pointerIntersection(event);
   if (activeTool === "select" && interiorView) closeInteriorView();
@@ -389,6 +406,8 @@ function onViewportPointerUp(event) {
 }
 
 function setTool(tool) {
+  if (controls) controls.enabled = true;
+  roadStrokeStart = null;
   if (interiorView && tool !== "select") { closeInteriorView(); renderInspector(); }
   activeTool = tool;
   document.querySelectorAll(".tool-button").forEach((button) => {
@@ -462,6 +481,36 @@ function disposeObjectMesh(mesh) {
       else node.material.dispose();
     }
   });
+}
+
+function drawRoadStroke(start, end) {
+  const dx = end.x - start.x;
+  const dz = end.z - start.z;
+  const length = Math.hypot(dx, dz);
+  const segmentCount = Math.max(1, Math.min(200, Math.ceil(length / 9.5)));
+  const rotation = Math.atan2(dx, dz);
+  let placed = 0;
+
+  for (let index = 0; index < segmentCount; index++) {
+    const fraction = (index + 0.5) / segmentCount;
+    const x = start.x + dx * fraction;
+    const z = start.z + dz * fraction;
+    const previousCount = city.objects.length;
+    placeObject("road", x, z);
+    if (city.objects.length === previousCount) break;
+    const road = city.objects[city.objects.length - 1];
+    road.rotation = rotation;
+    road.mesh.rotation.y = rotation;
+    placed++;
+  }
+
+  if (placed > 0) {
+    selectedObjectId = city.objects[city.objects.length - 1].id;
+    updateObjectCount();
+    renderInspector();
+    markDirty(true);
+    showToast(t("roadDrawn").replace("{count}", String(placed)));
+  }
 }
 
 function placeObject(type, x, z) {
