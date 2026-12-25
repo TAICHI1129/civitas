@@ -46,7 +46,7 @@
   "toolResidential": "Haz clic en el terreno para construir una vivienda.",
   "toolCommercial": "Haz clic en el terreno para construir un comercio.",
   "toolIndustrial": "Haz clic en el terreno para construir una industria.",
-  "toolRoad": "Haz clic en el terreno para colocar una carretera.",
+  "toolRoad": "Arrastra sobre el terreno para trazar una carretera continua.",
   "toolPark": "Haz clic en el terreno para crear un parque.",
   "placeFacility": "Coloca {facility} en el terreno.",
   "households": "Hogares",
@@ -213,5 +213,6 @@
   "maintenanceBacklog": "Mantenimiento pendiente",
   "maintenanceCost": "Estimación anual de mantenimiento",
   "policeResponse": "Tiempo estimado de respuesta policial",
-  "fireResponse": "Tiempo estimado de respuesta de bomberos"
+  "fireResponse": "Tiempo estimado de respuesta de bomberos",
+  "roadDrawn": "Carretera trazada ({count} segmentos)."
 }
